@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
+import { useUnreadNotificationsCount } from '@/store/notifications';
 
 interface HomeTopBarProps {
   onOpenMenu?: () => void;
@@ -9,10 +10,14 @@ interface HomeTopBarProps {
   onBack?: () => void;
   onOpenSearch?: () => void;
   onOpenNotifications?: () => void;
+  /** Highlights the notification bell button in brand crimson (when viewing Notifications). */
+  notificationsActive?: boolean;
   /** 'onBrand' = white icons on the crimson header (Home); 'onLight' = dark icons on a light/dark canvas. */
   tone?: 'onBrand' | 'onLight';
   /** Icon / chip colour for tone="onLight" (pass a theme token). */
   ink?: string;
+  /** Overrides the chip background (e.g. a darker chip on a bright banner). */
+  chipColor?: string;
 }
 
 /**
@@ -26,12 +31,17 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
   onBack,
   onOpenSearch,
   onOpenNotifications,
+  notificationsActive = false,
   tone = 'onBrand',
   ink = '#3A3A3A',
+  chipColor,
 }) => {
+  const unreadCount = useUnreadNotificationsCount();
   const onBrand = tone === 'onBrand';
   const iconColor = onBrand ? '#FFFFFF' : ink;
-  const chipBg = onBrand ? 'rgba(255, 255, 255, 0.1)' : 'rgba(128, 128, 128, 0.14)';
+  const chipBg = chipColor ?? (onBrand ? 'rgba(255, 255, 255, 0.1)' : 'rgba(128, 128, 128, 0.14)');
+  const bellChipBg = notificationsActive ? '#EC2029' : chipBg;
+  const bellIconColor = notificationsActive ? '#FFFFFF' : iconColor;
 
   return (
     <View style={styles.topBar}>
@@ -90,9 +100,15 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
           activeOpacity={0.75}
           accessibilityRole="button"
           accessibilityLabel="Notifications"
-          style={[styles.iconButton, { backgroundColor: chipBg }]}>
-          <Ionicons name="notifications-outline" size={19} color={iconColor} />
-          <View style={[styles.notificationDot, { backgroundColor: onBrand ? '#FFFFFF' : '#EC2029' }]} />
+          style={[styles.iconButton, { backgroundColor: bellChipBg }]}>
+          <Ionicons
+            name={notificationsActive ? 'notifications' : 'notifications-outline'}
+            size={19}
+            color={bellIconColor}
+          />
+          {unreadCount > 0 && !notificationsActive && (
+            <View style={[styles.notificationDot, { backgroundColor: onBrand ? '#FFFFFF' : '#EC2029' }]} />
+          )}
         </TouchableOpacity>
 
         <View style={[styles.coinPill, { backgroundColor: chipBg }]}>

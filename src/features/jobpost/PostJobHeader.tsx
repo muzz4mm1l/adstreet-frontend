@@ -5,7 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { BrandColors, Shadows } from '@/constants/theme';
+import { HomeTopBar } from '@/features/home/HomeTopBar';
+import { BrandColors, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 
@@ -69,93 +70,17 @@ export const PostJobHeader: React.FC<PostJobHeaderProps> = ({
       end={{ x: 0.5, y: 1 }}
       style={[
         styles.headerContainer,
-        { paddingTop: Math.max(insets.top, 12) + 4 },
+        { paddingTop: Math.max(insets.top, 16) },
       ]}>
-      {/* TopNav */}
-      <View style={styles.topBar}>
-        <View style={styles.topLeftGroup}>
-          <HapticPressable
-            haptic="none"
-            borderRadius={18}
-            onPress={onMenuOrBack}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel={showBackInTopNav ? 'Go back' : 'Open menu'}
-            style={styles.topCircleBtn}>
-            {showBackInTopNav ? (
-              <Ionicons
-                name="arrow-back"
-                size={18}
-                color={isDark ? theme.text : JOBPOST_PALETTE.ink}
-              />
-            ) : (
-              <View style={styles.hamburgerIcon}>
-                <View style={[styles.hamburgerBar, { width: 14 }]} />
-                <View style={[styles.hamburgerBar, { width: 11.5 }]} />
-                <View style={[styles.hamburgerBar, { width: 8 }]} />
-              </View>
-            )}
-          </HapticPressable>
-
-          <View style={styles.brandBadge}>
-            <View style={styles.brandPill}>
-              <Text maxFontSizeMultiplier={1.2} style={styles.brandText}>
-                <Text style={styles.brandTextAd}>AD</Text>
-                <Text style={styles.brandTextStreet}>STREET</Text>
-              </Text>
-            </View>
-            <Image
-              source={require('@/assets/images/splash-logo-clean.png')}
-              style={styles.brandEmblem}
-              contentFit="contain"
-            />
-          </View>
-        </View>
-
-        <View style={styles.topRightGroup}>
-          <HapticPressable
-            haptic="none"
-            borderRadius={18}
-            onPress={onOpenSearch}
-            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-            accessibilityRole="button"
-            accessibilityLabel="Search"
-            style={styles.topCircleBtn}>
-            <Ionicons
-              name="search-outline"
-              size={16}
-              color={isDark ? theme.text : JOBPOST_PALETTE.ink}
-            />
-          </HapticPressable>
-
-          <HapticPressable
-            haptic="none"
-            borderRadius={18}
-            onPress={onOpenNotifications}
-            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-            accessibilityRole="button"
-            accessibilityLabel="Notifications"
-            style={styles.topCircleBtn}>
-            <Ionicons
-              name="notifications-outline"
-              size={17}
-              color={isDark ? theme.text : JOBPOST_PALETTE.ink}
-            />
-            <View style={styles.notificationDot} />
-          </HapticPressable>
-
-          <View style={styles.coinPill}>
-            <Image
-              source={require('@/assets/images/adstreet-coin.png')}
-              style={styles.coinImage}
-              contentFit="contain"
-            />
-            <Text maxFontSizeMultiplier={1.2} style={styles.coinCount}>
-              15
-            </Text>
-          </View>
-        </View>
-      </View>
+      {/* Same header row as Home / AdBazaar (shared component) */}
+      <HomeTopBar
+        tone="onLight"
+        ink={isDark ? theme.text : JOBPOST_PALETTE.ink}
+        onOpenMenu={showBackInTopNav ? undefined : onMenuOrBack}
+        onBack={showBackInTopNav ? onMenuOrBack : undefined}
+        onOpenSearch={onOpenSearch}
+        onOpenNotifications={onOpenNotifications}
+      />
 
       {/* Optional ADBAZAAR Pill Badge Row */}
       {showAdBazaarBadge ? (
@@ -196,7 +121,7 @@ const createStyles = (t: AppTheme) => {
 
   return StyleSheet.create({
     headerContainer: {
-      paddingHorizontal: 16,
+      paddingHorizontal: 20,
       paddingBottom: 16,
       borderBottomLeftRadius: 20,
       borderBottomRightRadius: 20,
@@ -226,7 +151,7 @@ const createStyles = (t: AppTheme) => {
       borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.86)',
       alignItems: 'center',
       justifyContent: 'center',
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     hamburgerIcon: {
       gap: 3.5,
@@ -293,7 +218,7 @@ const createStyles = (t: AppTheme) => {
       paddingStart: 8,
       paddingEnd: 11,
       gap: 5,
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     coinImage: {
       width: 20,

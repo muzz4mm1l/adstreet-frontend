@@ -29,6 +29,10 @@ export interface GlassSurfaceProps {
   colorScheme?: 'auto' | 'light' | 'dark';
 }
 
+const isOpaqueColor = (c: unknown) =>
+  typeof c === 'string' &&
+  (/^#[0-9a-f]{6}$/i.test(c) || /^rgb\(/i.test(c) || /^rgba\([^)]*,\s*1(\.0+)?\)$/i.test(c));
+
 /**
  * AdStreet Adaptive Glass Surface
  * - iOS 26+: Native Liquid Glass via `expo-glass-effect`
@@ -141,7 +145,8 @@ export const GlassSurface: React.FC<GlassSurfaceProps> = ({
         {
           backgroundColor: fallbackColor,
           borderColor: SurfaceColors.borderHairline,
-          elevation,
+          // Elevation shadows bleed through translucent fills on Android (faceted shapes): skip them.
+          ...(isOpaqueColor(fallbackColor) ? { elevation } : null),
         },
         style,
       ]}>

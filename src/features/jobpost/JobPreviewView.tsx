@@ -1,10 +1,11 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { DisplayFont } from '@/constants/fonts';
 import { Shadows } from '@/constants/theme';
@@ -36,6 +37,7 @@ export const JobPreviewView: React.FC<JobPreviewViewProps> = ({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const isDark = theme.scheme === 'dark';
+  const sticky = useStickyBar(200);
 
   const initials = makeCompanyInitials(draft.company || 'Grey Advertising');
 
@@ -50,7 +52,10 @@ export const JobPreviewView: React.FC<JobPreviewViewProps> = ({
         styles.root,
         { backgroundColor: isDark ? theme.canvas : JOBPOST_PALETTE.lightCanvas },
       ]}>
-      <ScrollView
+      <Animated.ScrollView
+        ref={sticky.scrollRef}
+        onScroll={sticky.onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}>
         <PostJobHeader
@@ -61,7 +66,7 @@ export const JobPreviewView: React.FC<JobPreviewViewProps> = ({
           showBackChevronOnBadge
           onBackChevron={onEdit}>
           <Text style={styles.screenTitle} accessibilityRole="header">
-            Job Preview
+            Ad Preview
           </Text>
         </PostJobHeader>
 
@@ -154,7 +159,7 @@ export const JobPreviewView: React.FC<JobPreviewViewProps> = ({
               borderRadius={16}
               onPress={onEdit}
               accessibilityRole="button"
-              accessibilityLabel="Edit job details"
+              accessibilityLabel="Edit ad details"
               style={styles.editBtn}>
               <Text maxFontSizeMultiplier={1.3} style={styles.editBtnText}>
                 Edit
@@ -167,7 +172,7 @@ export const JobPreviewView: React.FC<JobPreviewViewProps> = ({
               borderRadius={16}
               onPress={handlePublish}
               accessibilityRole="button"
-              accessibilityLabel="Publish job post"
+              accessibilityLabel="Publish ad post"
               style={styles.publishBtn}>
               <Text maxFontSizeMultiplier={1.3} style={styles.publishBtnText}>
                 Publish
@@ -175,7 +180,8 @@ export const JobPreviewView: React.FC<JobPreviewViewProps> = ({
             </HapticPressable>
           </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <StickyTopBar logo="adbazaar" sticky={sticky} title="Preview Ad" onBack={onEdit} onOpenSearch={onOpenSearch} />
     </View>
   );
 };

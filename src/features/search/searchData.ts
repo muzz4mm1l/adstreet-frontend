@@ -218,7 +218,7 @@ export const EXPLORE_CATEGORY_BUBBLES: ExploreCategoryBubble[] = [
   {
     id: 'cat-tech',
     label: 'Tech & Data',
-    jobsCount: '27 Jobs',
+    jobsCount: '27 Ads',
     color: '#4F46E5',
     filterKey: 'Digital Marketing',
     rotateDeg: -26,
@@ -228,7 +228,7 @@ export const EXPLORE_CATEGORY_BUBBLES: ExploreCategoryBubble[] = [
   {
     id: 'cat-pr',
     label: 'PR & Communications',
-    jobsCount: '18 Jobs',
+    jobsCount: '18 Ads',
     color: '#17B233',
     filterKey: 'PR & Comms',
     rotateDeg: 8,
@@ -238,7 +238,7 @@ export const EXPLORE_CATEGORY_BUBBLES: ExploreCategoryBubble[] = [
   {
     id: 'cat-content',
     label: 'Content & Copywriting',
-    jobsCount: '18 Jobs',
+    jobsCount: '18 Ads',
     color: '#C83391',
     filterKey: 'Content',
     rotateDeg: -15.7,
@@ -248,7 +248,7 @@ export const EXPLORE_CATEGORY_BUBBLES: ExploreCategoryBubble[] = [
   {
     id: 'cat-strategy',
     label: 'Strategy & Consulting',
-    jobsCount: '27 Jobs',
+    jobsCount: '27 Ads',
     color: '#10B981',
     filterKey: 'Strategy',
     rotateDeg: -2.1,
@@ -258,7 +258,7 @@ export const EXPLORE_CATEGORY_BUBBLES: ExploreCategoryBubble[] = [
   {
     id: 'cat-production',
     label: 'Production & Events',
-    jobsCount: '18 Jobs',
+    jobsCount: '18 Ads',
     color: '#F59E0B',
     filterKey: 'Creative',
     rotateDeg: -28,
@@ -268,7 +268,7 @@ export const EXPLORE_CATEGORY_BUBBLES: ExploreCategoryBubble[] = [
   {
     id: 'cat-digital',
     label: 'Digital Marketing',
-    jobsCount: '62 Jobs',
+    jobsCount: '62 Ads',
     color: '#0EA5E9',
     filterKey: 'Digital Marketing',
     rotateDeg: 36.4,
@@ -278,7 +278,7 @@ export const EXPLORE_CATEGORY_BUBBLES: ExploreCategoryBubble[] = [
   {
     id: 'cat-media',
     label: 'Media Buying & Planning',
-    jobsCount: '31 Jobs',
+    jobsCount: '31 Ads',
     color: '#F97316',
     filterKey: 'Media Buying',
     rotateDeg: 20.3,
@@ -288,7 +288,7 @@ export const EXPLORE_CATEGORY_BUBBLES: ExploreCategoryBubble[] = [
   {
     id: 'cat-creative',
     label: 'Creative & Design',
-    jobsCount: '48 Jobs',
+    jobsCount: '48 Ads',
     color: '#C92F35',
     filterKey: 'Creative',
     rotateDeg: 0,

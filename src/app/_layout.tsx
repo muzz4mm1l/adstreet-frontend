@@ -8,6 +8,8 @@ import { StyleSheet } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { loadThemePreference } from '@/theme/themePreference';
+import { loadUserRole } from '@/store/userRole';
+import { loadProviderProfile } from '@/store/freelancer';
 import { PlayfairDisplay_600SemiBold, PlayfairDisplay_700Bold } from '@expo-google-fonts/playfair-display';
 
 // Prevent native splash screen from autohiding until app is mounted
@@ -17,7 +19,7 @@ export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ PlayfairDisplay_600SemiBold, PlayfairDisplay_700Bold });
   const [themeReady, setThemeReady] = React.useState(false);
   useEffect(() => {
-    loadThemePreference().finally(() => setThemeReady(true));
+    Promise.all([loadThemePreference(), loadUserRole(), loadProviderProfile()]).finally(() => setThemeReady(true));
   }, []);
   const ready = (fontsLoaded || !!fontError) && themeReady;
 

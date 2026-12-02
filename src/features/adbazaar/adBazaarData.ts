@@ -301,7 +301,7 @@ export const ADBAZAAR_CATEGORY_CLOUD: AdBazaarCloudCategory[] = [
   {
     id: 'cloud-tech',
     label: 'Tech & Data',
-    jobsCount: '27 Jobs',
+    jobsCount: '27 Ads',
     color: '#2563EB',
     filterKey: 'Digital Marketing',
     rotateDeg: -26,
@@ -311,7 +311,7 @@ export const ADBAZAAR_CATEGORY_CLOUD: AdBazaarCloudCategory[] = [
   {
     id: 'cloud-pr',
     label: 'PR & Communications',
-    jobsCount: '18 Jobs',
+    jobsCount: '18 Ads',
     color: '#17B233',
     filterKey: 'PR & Comms',
     rotateDeg: 8,
@@ -321,7 +321,7 @@ export const ADBAZAAR_CATEGORY_CLOUD: AdBazaarCloudCategory[] = [
   {
     id: 'cloud-content',
     label: 'Content & Copywriting',
-    jobsCount: '18 Jobs',
+    jobsCount: '18 Ads',
     color: '#C83391',
     filterKey: 'Content',
     rotateDeg: -15.7,
@@ -331,7 +331,7 @@ export const ADBAZAAR_CATEGORY_CLOUD: AdBazaarCloudCategory[] = [
   {
     id: 'cloud-strategy',
     label: 'Strategy & Consulting',
-    jobsCount: '27 Jobs',
+    jobsCount: '27 Ads',
     color: '#10B981',
     filterKey: 'Strategy',
     rotateDeg: -2.1,
@@ -341,7 +341,7 @@ export const ADBAZAAR_CATEGORY_CLOUD: AdBazaarCloudCategory[] = [
   {
     id: 'cloud-production',
     label: 'Production & Events',
-    jobsCount: '18 Jobs',
+    jobsCount: '18 Ads',
     color: '#F59E0B',
     filterKey: 'Creative',
     rotateDeg: -28,
@@ -351,7 +351,7 @@ export const ADBAZAAR_CATEGORY_CLOUD: AdBazaarCloudCategory[] = [
   {
     id: 'cloud-digital',
     label: 'Digital Marketing',
-    jobsCount: '62 Jobs',
+    jobsCount: '62 Ads',
     color: '#0EA5E9',
     filterKey: 'Digital Marketing',
     rotateDeg: 36.4,
@@ -361,7 +361,7 @@ export const ADBAZAAR_CATEGORY_CLOUD: AdBazaarCloudCategory[] = [
   {
     id: 'cloud-media',
     label: 'Media Buying & Planning',
-    jobsCount: '31 Jobs',
+    jobsCount: '31 Ads',
     color: '#F97316',
     filterKey: 'Media Buying',
     rotateDeg: 20.3,
@@ -371,7 +371,7 @@ export const ADBAZAAR_CATEGORY_CLOUD: AdBazaarCloudCategory[] = [
   {
     id: 'cloud-creative',
     label: 'Creative & Design',
-    jobsCount: '48 Jobs',
+    jobsCount: '48 Ads',
     color: '#C92F35',
     filterKey: 'Creative',
     rotateDeg: 0,

@@ -1,36 +1,30 @@
-import React, { useState } from 'react';
-import { FlatList, I18nManager, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
 import Animated, {
   FadeIn,
   FadeInDown,
-  useAnimatedStyle,
   useReducedMotion,
-  useSharedValue,
-  withSpring,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { DisplayFont } from '@/constants/fonts';
-import { AnimationPresets, Shadows } from '@/constants/theme';
+import { Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
-import { JobListingStatus, MyGigItem, PostedJobItem } from './jobPostData';
+import { JobListingStatus, PostedJobItem } from './jobPostData';
 import { JOBPOST_PALETTE, PostJobHeader } from './PostJobHeader';
-
-type ListingsTab = 'jobs' | 'gigs';
 
 interface MyListingsViewProps {
   jobs: PostedJobItem[];
-  gigs: MyGigItem[];
   justPublishedId?: string | null;
   onEditJob: (job: PostedJobItem) => void;
   onCloseJob: (id: string) => void;
   onRenewJob: (id: string) => void;
   onCreateNewJob: () => void;
-  onOpenTalentProfile: () => void;
+  onOpenAd: (job: PostedJobItem) => void;
   onOpenMenu: () => void;
   onOpenSearch?: () => void;
   onOpenNotifications?: () => void;
@@ -52,13 +46,12 @@ const getStatusColor = (status: JobListingStatus) => {
 /** AdBazaar "My Listings" screen (Figma 05 - AdBazaar - 06 / node 205:838). */
 export const MyListingsView: React.FC<MyListingsViewProps> = ({
   jobs,
-  gigs,
   justPublishedId,
   onEditJob,
   onCloseJob,
   onRenewJob,
   onCreateNewJob,
-  onOpenTalentProfile,
+  onOpenAd,
   onOpenMenu,
   onOpenSearch,
   onOpenNotifications,
@@ -68,24 +61,7 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const isDark = theme.scheme === 'dark';
-
-  const [tab, setTab] = useState<ListingsTab>('jobs');
-  const toggleX = useSharedValue(0);
-  const [segmentW, setSegmentW] = useState(86);
-
-  const switchTab = (next: ListingsTab) => {
-    if (next === tab) return;
-    Haptics.selectionAsync().catch(() => {});
-    setTab(next);
-    const dir = I18nManager.isRTL ? -1 : 1;
-    const target = (next === 'jobs' ? 0 : segmentW) * dir;
-    toggleX.value = reduceMotion ? target : withSpring(target, AnimationPresets.spring);
-  };
-
-  const indicatorStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: toggleX.value }],
-    width: segmentW,
-  }));
+  const sticky = useStickyBar(200);
 
   const headerNode = (
     <>
@@ -99,50 +75,10 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
             My Listings
           </Text>
 
-          {/* Segmented Pill Toggle: My Jobs | My Gigs */}
-          <View style={styles.segmentedTrack}>
-            <Animated.View style={[styles.segmentedActiveBg, indicatorStyle]} />
-            <HapticPressable
-              haptic="none"
-              scaleTo={0.96}
-              borderRadius={50}
-              onPress={() => switchTab('jobs')}
-              onLayout={(e) => setSegmentW(Math.max(e.nativeEvent.layout.width, 78))}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === 'jobs' }}
-              style={styles.segmentBtn}>
-              <Text
-                maxFontSizeMultiplier={1.25}
-                style={[
-                  styles.segmentText,
-                  tab === 'jobs' && styles.segmentTextActive,
-                ]}>
-                My Jobs
-              </Text>
-            </HapticPressable>
-
-            <HapticPressable
-              haptic="none"
-              scaleTo={0.96}
-              borderRadius={50}
-              onPress={() => switchTab('gigs')}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: tab === 'gigs' }}
-              style={styles.segmentBtn}>
-              <Text
-                maxFontSizeMultiplier={1.25}
-                style={[
-                  styles.segmentText,
-                  tab === 'gigs' && styles.segmentTextActive,
-                ]}>
-                My Gigs
-              </Text>
-            </HapticPressable>
-          </View>
         </View>
       </PostJobHeader>
 
-      {justPublishedId && tab === 'jobs' ? (
+      {justPublishedId ? (
         <Animated.View
           entering={reduceMotion ? undefined : FadeIn.duration(220)}
           style={styles.publishedBanner}>
@@ -152,7 +88,7 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
             color={JOBPOST_PALETTE.statusActive}
           />
           <Text style={styles.publishedBannerText}>
-            Your job post is now live on AdBazaar.
+            Your ad post is now live on AdBazaar.
           </Text>
           <HapticPressable
             haptic="light"
@@ -175,107 +111,14 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
             style={styles.quickActionPill}>
             <Ionicons name="add-circle" size={16} color={JOBPOST_PALETTE.accent} />
             <Text maxFontSizeMultiplier={1.25} style={styles.quickActionText}>
-              Post a New Job
+              Post a New Ad
             </Text>
           </HapticPressable>
 
-          <HapticPressable
-            haptic="light"
-            scaleTo={0.96}
-            borderRadius={999}
-            onPress={onOpenTalentProfile}
-            style={styles.quickActionPill}>
-            <Ionicons name="person-circle-outline" size={16} color={JOBPOST_PALETTE.accent} />
-            <Text maxFontSizeMultiplier={1.25} style={styles.quickActionText}>
-              Talent Profile
-            </Text>
-          </HapticPressable>
         </View>
       )}
     </>
   );
-
-  if (tab === 'gigs') {
-    return (
-      <View
-        style={[
-          styles.root,
-          { backgroundColor: isDark ? theme.canvas : JOBPOST_PALETTE.lightCanvas },
-        ]}>
-        <FlatList
-          data={gigs}
-          keyExtractor={(item) => item.id}
-          showsVerticalScrollIndicator={false}
-          ListHeaderComponent={headerNode}
-          contentContainerStyle={{
-            paddingBottom: insets.bottom + 96,
-            gap: 12,
-          }}
-          renderItem={({ item, index }) => (
-            <View style={styles.cardPad}>
-              <Animated.View
-                entering={
-                  reduceMotion || index >= 4
-                    ? undefined
-                    : FadeInDown.duration(280).delay(index * 45)
-                }>
-                <HapticPressable
-                  haptic="light"
-                  scaleTo={0.985}
-                  borderRadius={20}
-                  onPress={onOpenTalentProfile}
-                  style={styles.jobCard}>
-                  <LinearGradient
-                    colors={[theme.washPink, theme.surface, theme.washBlue]}
-                    locations={[0, 0.48, 1]}
-                    start={{ x: 0, y: 0.1 }}
-                    end={{ x: 1, y: 0.9 }}
-                    style={StyleSheet.absoluteFill}
-                  />
-                  <View style={styles.cardTopSplit}>
-                    <Text style={styles.jobTitle} numberOfLines={1}>
-                      {item.title}
-                    </Text>
-                    <View style={styles.statusGlassBadge}>
-                      <Text
-                        maxFontSizeMultiplier={1.2}
-                        style={[
-                          styles.statusText,
-                          { color: getStatusColor(item.status) },
-                        ]}>
-                        {item.status}
-                      </Text>
-                    </View>
-                  </View>
-                  <Text style={styles.gigSummary} numberOfLines={3}>
-                    {item.summary}
-                  </Text>
-                  <View style={styles.gigMetaRow}>
-                    <View style={styles.metaGlassPill}>
-                      <Text maxFontSizeMultiplier={1.2} style={styles.metaLabel}>
-                        Starts from:{' '}
-                      </Text>
-                      <Text maxFontSizeMultiplier={1.2} style={styles.metaValue}>
-                        {item.startsFrom}
-                      </Text>
-                    </View>
-                    <View style={styles.metaGlassPill}>
-                      <Text maxFontSizeMultiplier={1.2} style={styles.metaLabel}>
-                        Delivery time:{' '}
-                      </Text>
-                      <Text maxFontSizeMultiplier={1.2} style={styles.metaValue}>
-                        {item.deliveryTime}
-                      </Text>
-                    </View>
-                  </View>
-                </HapticPressable>
-              </Animated.View>
-            </View>
-          )}
-        />
-      </View>
-    );
-  }
 
   return (
     <View
@@ -283,7 +126,10 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
         styles.root,
         { backgroundColor: isDark ? theme.canvas : JOBPOST_PALETTE.lightCanvas },
       ]}>
-      <FlatList
+      <Animated.FlatList
+        ref={sticky.scrollRef}
+        onScroll={sticky.onScroll}
+        scrollEventThrottle={16}
         data={jobs}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
@@ -296,7 +142,14 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
           const isTagGreen = item.category.toLowerCase().includes('pr');
           const statusColor = getStatusColor(item.status);
           const cardContent = (
-            <View style={styles.jobCard}>
+            <HapticPressable
+              haptic="light"
+              scaleTo={0.985}
+              borderRadius={20}
+              onPress={() => onOpenAd(item)}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${item.title} ad`}
+              style={styles.jobCard}>
               {index === 0 ? (
                 <LinearGradient
                   colors={[theme.washPink, theme.surface, theme.washBlue]}
@@ -309,11 +162,7 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
 
               {/* Header: Avatar + Title/Company + Status Pill */}
               <View style={styles.cardTopSplit}>
-                <HapticPressable
-                  haptic="light"
-                  borderRadius={12}
-                  onPress={onOpenTalentProfile}
-                  style={styles.cardIdentityRow}>
+                <View style={styles.cardIdentityRow}>
                   <LinearGradient
                     colors={item.avatarColors}
                     start={{ x: 0, y: 0 }}
@@ -331,7 +180,7 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
                       {item.company}
                     </Text>
                   </View>
-                </HapticPressable>
+                </View>
 
                 <View style={styles.statusGlassBadge}>
                   <Text
@@ -340,12 +189,6 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
                     {item.status}
                   </Text>
                 </View>
-              </View>
-
-              {/* Location */}
-              <View style={styles.locationRow}>
-                <Ionicons name="location" size={12} color={JOBPOST_PALETTE.accent} />
-                <Text style={styles.locationText}>{item.location}</Text>
               </View>
 
               {/* Footer Split: Category + Just now | Budget + Last day */}
@@ -454,7 +297,7 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
                   </Text>
                 </HapticPressable>
               </View>
-            </View>
+            </HapticPressable>
           );
 
           return (
@@ -470,6 +313,7 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
           );
         }}
       />
+      <StickyTopBar logo="adbazaar" sticky={sticky} title="My Listings" onOpenMenu={onOpenMenu} onOpenSearch={onOpenSearch} />
     </View>
   );
 };
@@ -508,7 +352,7 @@ const createStyles = (t: AppTheme) => {
       borderRadius: 50,
       padding: 4,
       position: 'relative',
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     segmentedActiveBg: {
       position: 'absolute',
@@ -548,7 +392,7 @@ const createStyles = (t: AppTheme) => {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 8,
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     publishedBannerText: {
       flex: 1,
@@ -588,7 +432,7 @@ const createStyles = (t: AppTheme) => {
       backgroundColor: isDark ? t.surface : 'rgba(255, 255, 255, 0.72)',
       borderWidth: 1,
       borderColor: glassBorder,
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     quickActionText: {
       fontSize: 12.5,
@@ -606,7 +450,7 @@ const createStyles = (t: AppTheme) => {
       padding: 16,
       gap: 14,
       overflow: 'hidden',
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     cardTopSplit: {
       flexDirection: 'row',
@@ -660,7 +504,7 @@ const createStyles = (t: AppTheme) => {
       backgroundColor: isDark ? t.surfaceAlt : 'rgba(255, 255, 255, 0.75)',
       borderWidth: 1,
       borderColor: glassBorder,
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     statusText: {
       fontSize: 12,
@@ -742,7 +586,6 @@ const createStyles = (t: AppTheme) => {
       shadowOffset: { width: 0, height: 3 },
       shadowOpacity: 0.16,
       shadowRadius: 6,
-      elevation: 2,
     },
     outlineActionText: {
       fontSize: 12,

@@ -5,13 +5,18 @@ import { useLocalSearchParams } from 'expo-router';
 import { SplashScreenView } from '@/features/splash/SplashScreenView';
 import { OnboardingScreenView } from '@/features/onboarding/OnboardingScreenView';
 import { SignUpFlow } from '@/features/auth/SignUpFlow';
-import { HomeScreenView } from '@/features/home/HomeScreenView';
+import { HomeScreenView, HomeMenuHandlers } from '@/features/home/HomeScreenView';
+import { HomeMenuHost } from '@/features/home/HomeMenuHost';
 import { AdBazaarScreenView } from '@/features/adbazaar/AdBazaarScreenView';
+import { AdLeaksFlowView, AdLeaksStep } from '@/features/adleaks/AdLeaksFlowView';
+import { AccountFlowView } from '@/features/account/AccountFlowView';
+import type { AccountSubRoute } from '@/features/account/AccountSettingsView';
 import { AdBazaarCategoryScreenView } from '@/features/adbazaar/AdBazaarCategoryScreenView';
 import {
   ADBAZAAR_QUICK_CATEGORIES,
   AdBazaarQuickCategory,
 } from '@/features/adbazaar/adBazaarData';
+import { addProposal } from '@/store/freelancer';
 import { ApplyJobScreenView } from '@/features/adbazaar/ApplyJobScreenView';
 import { JobDetailsScreenView } from '@/features/adbazaar/JobDetailsScreenView';
 import { JobListing } from '@/features/adbazaar/PopularJobs';
@@ -32,6 +37,8 @@ export default function AppEntry() {
     open?: string;
     tab?: string;
     jobStep?: string;
+    leakStep?: string;
+    accountStep?: string;
   }>();
   const devScreen = __DEV__ ? APP_SCREENS.find((s) => s === params.screen) : undefined;
   const devStep = __DEV__ ? Number(params.step) : NaN;
@@ -40,9 +47,30 @@ export default function AppEntry() {
     (params.jobStep === 'form' ||
       params.jobStep === 'preview' ||
       params.jobStep === 'listings' ||
-      params.jobStep === 'profile')
+      params.jobStep === 'ad')
       ? params.jobStep
       : undefined;
+  const devLeakStep: AdLeaksStep | undefined =
+    __DEV__ &&
+    (params.leakStep === 'feed' ||
+      params.leakStep === 'article' ||
+      params.leakStep === 'submit')
+      ? params.leakStep
+      : undefined;
+  const VALID_ACCOUNT_STEPS: readonly AccountSubRoute[] = [
+    'profile',
+    'edit-profile',
+    'settings',
+    'notif-prefs',
+    'lang-region',
+    'payments',
+    'privacy',
+    'security',
+    'help',
+  ];
+  const devAccountStep = __DEV__
+    ? VALID_ACCOUNT_STEPS.find((s) => s === params.accountStep)
+    : undefined;
   const initialScreen: AppScreen = devScreen ?? 'splash';
   const initialSignUpStep = (
     Number.isInteger(devStep) && devStep >= 1 && devStep <= 12 ? devStep : 11
@@ -50,29 +78,49 @@ export default function AppEntry() {
 
   const [currentScreen, setCurrentScreen] = useState<AppScreen>(initialScreen);
   // Category page shown on top of Home (Home stays mounted underneath, so back is a pure slide-off).
-  // Dev deep link: /?screen=home&open=adbazaar
-  const [openCategory, setOpenCategory] = useState<'adbazaar' | null>(
-    __DEV__ && (params.open === 'adbazaar' || params.open === 'creators') ? 'adbazaar' : null,
+  // Dev deep link: /?screen=home&open=adbazaar or /?screen=home&open=adleaks
+  const [openCategory, setOpenCategory] = useState<'adbazaar' | 'adleaks' | null>(
+    __DEV__ && (params.open === 'adbazaar' || params.open === 'creators')
+      ? 'adbazaar'
+      : __DEV__ && params.open === 'adleaks'
+        ? 'adleaks'
+        : null,
   );
   const [selectedBazaarCategory, setSelectedBazaarCategory] = useState<AdBazaarQuickCategory | null>(
     __DEV__ && params.open === 'creators' ? ADBAZAAR_QUICK_CATEGORIES[0] : null,
   );
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
   const [applyJob, setApplyJob] = useState<JobListing | null>(null);
+  const [openAccountStep, setOpenAccountStep] = useState<AccountSubRoute | null>(
+    __DEV__ && params.open === 'account' ? (devAccountStep ?? 'profile') : null,
+  );
   // Floating tab bar tapped on an inner page: close every pushed page and show that Home tab.
   const [homeTab, setHomeTab] = useState<HomeTab>(
     __DEV__ && params.tab === 'search'
       ? 'search'
-      : __DEV__ && params.tab === 'add'
-        ? 'add'
-        : 'home',
+      : __DEV__ && params.tab === 'notifications'
+        ? 'notifications'
+        : __DEV__ && params.tab === 'add'
+          ? 'add'
+          : 'home',
   );
   const blurTargetRef = useRef<React.ComponentRef<typeof View>>(null);
+  const [addTapKey, setAddTapKey] = useState(0);
+  // Tapping + on the floating bar while AdLeaks is open starts a new article.
+  const [leakSubmitKey, setLeakSubmitKey] = useState(0);
+  // Side menu is hosted here, outside the blur target: on Android a Modal inside it never shows.
+  const menuHandlersRef = useRef<HomeMenuHandlers | null>(null);
   const goToHomeTab = (tab: HomeTab) => {
+    if (tab === 'add' && openCategory === 'adleaks') {
+      setLeakSubmitKey((k) => k + 1);
+      return;
+    }
+    if (tab === 'add') setAddTapKey((k) => k + 1);
     setApplyJob(null);
     setSelectedJob(null);
     setSelectedBazaarCategory(null);
     setOpenCategory(null);
+    setOpenAccountStep(null);
     setHomeTab(tab);
   };
   const [isSplashMounted, setIsSplashMounted] = useState(initialScreen === 'splash');
@@ -166,20 +214,51 @@ export default function AppEntry() {
       {currentScreen === 'home' && (
         <View style={StyleSheet.absoluteFill}>
           <HomeScreenView
+            menuHandlersRef={menuHandlersRef}
             tab={homeTab}
+            addTapKey={addTapKey}
             initialJobStep={devJobStep}
             onTabChange={setHomeTab}
             onBack={handleBackToSignup}
             renderPreviousScreen={() => (
               <SignUpFlow initialStep={initialSignUpStep} instantEntry />
             )}
-            onLogout={() => setCurrentScreen('signup')}
+            onLogout={() => {
+              setOpenAccountStep(null);
+              setOpenCategory(null);
+              setCurrentScreen('signup');
+            }}
+            onMenuSelect={(item) => {
+              setOpenCategory(null);
+              setSelectedBazaarCategory(null);
+              setSelectedJob(null);
+              setApplyJob(null);
+              if (item === 'settings') setOpenAccountStep('settings');
+              else if (item === 'profile') setOpenAccountStep('profile');
+              else if (item === 'help') setOpenAccountStep('help');
+            }}
+            onOpenNotifications={() => goToHomeTab('notifications')}
             onSelectCategory={(cat) => {
+              setOpenAccountStep(null);
               if (cat.type === 'adbazaar') setOpenCategory('adbazaar');
+              else if (cat.type === 'adleaks') setOpenCategory('adleaks');
               else console.log('Selected category:', cat.name);
             }}
             onPressJob={(job) => setSelectedJob(job)}
             onOpenAdBazaar={() => setOpenCategory('adbazaar')}
+            onOpenAdLeaks={() => setOpenCategory('adleaks')}
+          />
+        </View>
+      )}
+
+      {/* 5. AdLeaks global page (over Home) */}
+      {currentScreen === 'home' && openCategory === 'adleaks' && (
+        <View style={StyleSheet.absoluteFill}>
+          <AdLeaksFlowView
+            initialStep={devLeakStep}
+            submitRequestKey={leakSubmitKey}
+            onBack={() => setOpenCategory(null)}
+            renderPreviousScreen={() => <HomeScreenView />}
           />
         </View>
       )}
@@ -248,6 +327,11 @@ export default function AppEntry() {
           <ApplyJobScreenView
             job={applyJob}
             onBack={() => setApplyJob(null)}
+            onSubmitted={(job, d) => {
+              addProposal(job, d.message, d.budget);
+              // brief beat to show "Proposal Sent", then land on My Proposals
+              setTimeout(() => goToHomeTab('add'), 700);
+            }}
             renderPreviousScreen={() => (
               <JobDetailsScreenView job={selectedJob} onBack={() => {}} />
             )}
@@ -255,11 +339,38 @@ export default function AppEntry() {
         </View>
       )}
 
+      {/* 8. Account, My Profile & Settings flow (over Home) */}
+      {currentScreen === 'home' && openAccountStep && (
+        <View style={StyleSheet.absoluteFill}>
+          <AccountFlowView
+            initialStep={openAccountStep}
+            onBack={() => setOpenAccountStep(null)}
+            onOpenSearch={() => goToHomeTab('search')}
+            onOpenNotifications={() => goToHomeTab('notifications')}
+            onLogoutComplete={() => {
+              setOpenAccountStep(null);
+              setOpenCategory(null);
+              setCurrentScreen('signup');
+            }}
+            renderPreviousScreen={() => <HomeScreenView />}
+          />
+        </View>
+      )}
+
       </BlurTargetView>
+
+      {currentScreen === 'home' && (
+        <HomeMenuHost handlersRef={menuHandlersRef} />
+      )}
 
       {/* One floating tab bar for every page */}
       {currentScreen === 'home' && (
-        <GlobalTabBar active={homeTab} onChange={goToHomeTab} androidBlurTarget={blurTargetRef} />
+        <GlobalTabBar
+          active={homeTab}
+          onChange={goToHomeTab}
+          androidBlurTarget={blurTargetRef}
+          showAdd={openCategory === 'adbazaar' || openCategory === 'adleaks' || homeTab === 'add'}
+        />
       )}
 
       {/* Dev helper pill for fast UI inspection */}

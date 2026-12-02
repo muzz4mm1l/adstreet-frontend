@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   I18nManager,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -21,10 +20,11 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { DisplayFont } from '@/constants/fonts';
-import { AnimationPresets, Shadows } from '@/constants/theme';
+import { AnimationPresets, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { TALENT_PROFILE, TalentPortfolioItem } from './jobPostData';
@@ -42,6 +42,10 @@ interface TalentProfileViewProps {
   onBack: () => void;
   onOpenSearch?: () => void;
   onOpenNotifications?: () => void;
+  /** Rendered at the top of the header (e.g. a Proposal / Provider Profile switch). */
+  headerExtra?: React.ReactNode;
+  /** Overrides the displayed provider name (the sender of a proposal). */
+  providerName?: string;
 }
 
 /** Talent / Creator Profile with About | Services | Portfolio | Reviews tabs (Figma 208:1117..1542). */
@@ -49,12 +53,16 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
   onBack,
   onOpenSearch,
   onOpenNotifications,
+  headerExtra,
+  providerName,
 }) => {
+  const displayName = providerName ?? TALENT_PROFILE.name;
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const isDark = theme.scheme === 'dark';
+  const sticky = useStickyBar(220);
 
   const [activeTab, setActiveTab] = useState<ProfileTab>('about');
   const [tabWidth, setTabWidth] = useState(86);
@@ -89,7 +97,10 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
         styles.root,
         { backgroundColor: isDark ? theme.canvas : JOBPOST_PALETTE.lightCanvas },
       ]}>
-      <ScrollView
+      <Animated.ScrollView
+        ref={sticky.scrollRef}
+        onScroll={sticky.onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}>
         {/* Header with Profile Identity + Hire Me & Chat */}
@@ -99,6 +110,7 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
           onOpenSearch={onOpenSearch}
           onOpenNotifications={onOpenNotifications}
           showAdBazaarBadge={false}>
+          {headerExtra}
           <View style={styles.profileRow}>
             <View style={styles.avatarFrame}>
               <Image
@@ -110,7 +122,7 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
             <View style={styles.profileInfo}>
               <View style={styles.nameBadgeRow}>
                 <Text style={styles.profileName} numberOfLines={1}>
-                  {TALENT_PROFILE.name}
+                  {displayName}
                 </Text>
                 <View style={styles.rankBadgeBox}>
                   <Image
@@ -151,7 +163,7 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
               }}
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
               accessibilityRole="button"
-              accessibilityLabel="Message Abdullah Amir"
+              accessibilityLabel={`Message ${displayName}`}
               style={styles.chatIconBtn}>
               <Ionicons
                 name="chatbubble-ellipses-outline"
@@ -323,13 +335,19 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
             ))}
           </View>
         ) : null}
-      </ScrollView>
+      </Animated.ScrollView>
+      <StickyTopBar logo="adbazaar"
+        sticky={sticky}
+        title={providerName ?? 'Profile'}
+        onBack={onBack}
+        onOpenSearch={onOpenSearch}
+      />
 
       {/* Hire Confirmation Sheet */}
       <BottomSheet visible={hireSheetOpen} onClose={() => setHireSheetOpen(false)}>
         <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
           <View style={styles.sheetHeaderRow}>
-            <Text style={styles.sheetTitle}>Hire {TALENT_PROFILE.name}</Text>
+            <Text style={styles.sheetTitle}>Hire {displayName}</Text>
             <TouchableOpacity
               onPress={() => setHireSheetOpen(false)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -363,7 +381,7 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
       <BottomSheet visible={chatSheetOpen} onClose={() => setChatSheetOpen(false)}>
         <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
           <View style={styles.sheetHeaderRow}>
-            <Text style={styles.sheetTitle}>Message {TALENT_PROFILE.name}</Text>
+            <Text style={styles.sheetTitle}>Message {displayName}</Text>
             <TouchableOpacity
               onPress={() => setChatSheetOpen(false)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -479,7 +497,7 @@ const createStyles = (t: AppTheme) => {
       backgroundColor: isDark ? t.surfaceAlt : 'rgba(255, 255, 255, 0.72)',
       alignItems: 'center',
       justifyContent: 'center',
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     rankBadgeImg: {
       width: 17,
@@ -525,7 +543,7 @@ const createStyles = (t: AppTheme) => {
       borderColor: glassBorder,
       alignItems: 'center',
       justifyContent: 'center',
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     tabsContainer: {
       paddingHorizontal: 16,
@@ -541,7 +559,7 @@ const createStyles = (t: AppTheme) => {
       borderRadius: 10,
       padding: 4,
       position: 'relative',
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     tabsActiveBg: {
       position: 'absolute',

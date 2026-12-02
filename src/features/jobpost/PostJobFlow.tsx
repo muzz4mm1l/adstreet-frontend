@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { playSound } from '@/store/sound';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeInLeft,
@@ -9,40 +10,54 @@ import Animated, {
   FadeOutRight,
   useReducedMotion,
 } from 'react-native-reanimated';
+import {
+  BackSource,
+  SwipeBackContainer,
+  SwipeBackHandle,
+} from '@/components/navigation/SwipeBackContainer';
+import { useAppTheme } from '@/theme/useAppTheme';
+import { formatValidTillDate } from './CalendarPickerSheet';
 import { JobPreviewView } from './JobPreviewView';
 import { MyListingsView } from './MyListingsView';
 import { PostJobFormView } from './PostJobFormView';
-import { TalentProfileView } from './TalentProfileView';
+import { AdDetailsView } from './AdDetailsView';
+import { ProposalDetailsView } from './ProposalDetailsView';
 import {
   INITIAL_POSTED_JOBS,
+  AdProposal,
   JobPostDraft,
-  MY_INITIAL_GIGS,
-  MyGigItem,
+  ProposalStatus,
   PostedJobItem,
   makeCompanyInitials,
 } from './jobPostData';
 
-export type JobPostScreenKey = 'form' | 'preview' | 'listings' | 'profile';
+export type JobPostScreenKey = 'form' | 'preview' | 'listings' | 'ad' | 'proposal';
 
 interface PostJobFlowProps {
   initialScreen?: JobPostScreenKey;
+  /** Changes every time the + tab is tapped: jump back to the Post an Ad form from anywhere. */
+  resetToken?: number;
   onClose: () => void;
   onOpenMenu: () => void;
   onOpenSearch?: () => void;
   onOpenNotifications?: () => void;
 }
 
-const createEmptyDraft = (): JobPostDraft => ({
-  title: '',
-  company: '',
-  category: 'Creative',
-  duration: '2 Month(s)',
-  location: 'Karachi',
-  budget: '70k-80k',
-  validTillDate: '26-Sep-2026',
-  description: '',
-  photoUri: null,
-});
+const createEmptyDraft = (): JobPostDraft => {
+  const defaultValid = new Date();
+  defaultValid.setDate(defaultValid.getDate() + 30);
+  return {
+    title: '',
+    company: '',
+    category: 'Creative',
+    duration: '2 Month(s)',
+    location: 'Karachi',
+    budget: '70k-80k',
+    validTillDate: formatValidTillDate(defaultValid),
+    description: '',
+    photoUri: null,
+  };
+};
 
 const AVATAR_PALETTES: readonly (readonly [string, string])[] = [
   ['#EC2029', '#781016'],
@@ -53,10 +68,11 @@ const AVATAR_PALETTES: readonly (readonly [string, string])[] = [
 
 /**
  * Orchestrates the AdBazaar "+" Add a Job Post flow:
- * Post a Job -> Job Preview -> My Listings (My Jobs | My Gigs) -> Talent Profile.
+ * Post a Job -> Job Preview -> My Listings -> Ad details (info + proposals).
  */
 export const PostJobFlow: React.FC<PostJobFlowProps> = ({
   initialScreen = 'form',
+  resetToken,
   onClose,
   onOpenMenu,
   onOpenSearch,
@@ -67,45 +83,67 @@ export const PostJobFlow: React.FC<PostJobFlowProps> = ({
   const [screen, setScreen] = useState<JobPostScreenKey>(initialScreen);
   const [history, setHistory] = useState<JobPostScreenKey[]>([]);
   const [navDir, setNavDir] = useState<'forward' | 'back'>('forward');
+  // True when the swipe container already played the slide: swap screens with no own animation.
+  const [instant, setInstant] = useState(false);
+  const swipeRef = React.useRef<SwipeBackHandle>(null);
+  const theme = useAppTheme();
 
   const [draft, setDraft] = useState<JobPostDraft>(createEmptyDraft);
   const [jobs, setJobs] = useState<PostedJobItem[]>(INITIAL_POSTED_JOBS);
-  const [gigs] = useState<MyGigItem[]>(MY_INITIAL_GIGS);
+  const [selectedAdId, setSelectedAdId] = useState<string | null>(null);
+  const [selectedProposal, setSelectedProposal] = useState<AdProposal | null>(null);
+  const [proposalStatuses, setProposalStatuses] = useState<Record<string, ProposalStatus>>({});
   const [justPublishedId, setJustPublishedId] = useState<string | null>(null);
+
+  const lastReset = React.useRef(resetToken);
+  useEffect(() => {
+    if (resetToken === lastReset.current) return;
+    lastReset.current = resetToken;
+    setNavDir('back');
+    setInstant(false);
+    setHistory([]);
+    setDraft(createEmptyDraft());
+    setScreen('form');
+  }, [resetToken]);
 
   const navigateForward = useCallback(
     (next: JobPostScreenKey) => {
       setNavDir('forward');
+      setInstant(false);
       setHistory((prev) => [...prev, screen]);
       setScreen(next);
     },
     [screen],
   );
 
-  const navigateBack = useCallback(() => {
-    setNavDir('back');
-    if (history.length > 0) {
-      const target = history[history.length - 1];
-      setHistory((prev) => prev.slice(0, -1));
-      setScreen(target);
-      return true;
-    }
-    onClose();
-    return true;
-  }, [history, onClose]);
-
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (screen !== 'form' || history.length > 0) {
-        return navigateBack();
+  const navigateBack = useCallback(
+    (slid = false) => {
+      setNavDir('back');
+      setInstant(slid);
+      if (history.length > 0) {
+        const target = history[history.length - 1];
+        setHistory((prev) => prev.slice(0, -1));
+        setScreen(target);
+        return;
       }
       onClose();
-      return true;
-    });
-    return () => sub.remove();
-  }, [history.length, navigateBack, onClose, screen]);
+    },
+    [history, onClose],
+  );
+
+  // Header button / hardware back / edge swipe all go through the container's slide.
+  const goBack = useCallback(() => {
+    if (swipeRef.current) swipeRef.current.goBack();
+    else navigateBack(false);
+  }, [navigateBack]);
+
+  const handleContainerBack = useCallback(
+    (_source: BackSource, slid: boolean) => navigateBack(slid),
+    [navigateBack],
+  );
 
   const handlePublishJob = useCallback(() => {
+    playSound('success');
     const cleanTitle = draft.title.trim() || 'Senior Designer';
     const cleanCompany = draft.company.trim() || 'Grey Advertising';
     const cleanLocation = draft.location.trim() || 'Karachi';
@@ -161,6 +199,7 @@ export const PostJobFlow: React.FC<PostJobFlowProps> = ({
 
     setDraft(createEmptyDraft());
     setNavDir('forward');
+    setInstant(false);
     setHistory(['form']);
     setScreen('listings');
   }, [draft, jobs.length]);
@@ -179,6 +218,7 @@ export const PostJobFlow: React.FC<PostJobFlowProps> = ({
       photoUri: job.photoUri ?? null,
     });
     setNavDir('back');
+    setInstant(false);
     setHistory(['listings']);
     setScreen('form');
   }, []);
@@ -203,97 +243,121 @@ export const PostJobFlow: React.FC<PostJobFlowProps> = ({
     setDraft(createEmptyDraft());
     setJustPublishedId(null);
     setNavDir('back');
+    setInstant(false);
     setHistory([]);
     setScreen('form');
   }, []);
 
-  const enteringAnim = reduceMotion
-    ? FadeIn.duration(120)
-    : (navDir === 'forward' ? FadeInRight : FadeInLeft).duration(220);
+  const selectedJob = jobs.find((j) => j.id === selectedAdId) ?? null;
 
-  const exitingAnim = reduceMotion
-    ? FadeOut.duration(120)
-    : (navDir === 'forward' ? FadeOutLeft : FadeOutRight).duration(180);
+  const enteringAnim =
+    instant
+      ? undefined
+      : reduceMotion
+        ? FadeIn.duration(120)
+        : (navDir === 'forward' ? FadeInRight : FadeInLeft).duration(220);
 
-  return (
-    <View style={styles.root}>
-      {screen === 'form' && (
-        <Animated.View
-          key="jobpost-form"
-          entering={enteringAnim}
-          exiting={exitingAnim}
-          style={styles.stage}>
+  const exitingAnim =
+    instant
+      ? undefined
+      : reduceMotion
+        ? FadeOut.duration(120)
+        : (navDir === 'forward' ? FadeOutLeft : FadeOutRight).duration(180);
+
+  const renderScreen = (key: JobPostScreenKey) => {
+    switch (key) {
+      case 'form':
+        return (
           <PostJobFormView
             draft={draft}
             isEditing={Boolean(draft.id)}
             onChangeDraft={setDraft}
             onReviewJob={() => navigateForward('preview')}
-            onBack={navigateBack}
+            onBack={goBack}
             onOpenMyListings={() => navigateForward('listings')}
             onOpenMenu={onOpenMenu}
             onOpenSearch={onOpenSearch}
             onOpenNotifications={onOpenNotifications}
           />
-        </Animated.View>
-      )}
-
-      {screen === 'preview' && (
-        <Animated.View
-          key="jobpost-preview"
-          entering={enteringAnim}
-          exiting={exitingAnim}
-          style={styles.stage}>
+        );
+      case 'preview':
+        return (
           <JobPreviewView
             draft={draft}
-            onEdit={() => {
-              setNavDir('back');
-              setHistory((prev) => (prev[prev.length - 1] === 'form' ? prev.slice(0, -1) : prev));
-              setScreen('form');
-            }}
+            onEdit={goBack}
             onPublish={handlePublishJob}
             onOpenMenu={onOpenMenu}
             onOpenSearch={onOpenSearch}
             onOpenNotifications={onOpenNotifications}
           />
-        </Animated.View>
-      )}
-
-      {screen === 'listings' && (
-        <Animated.View
-          key="jobpost-listings"
-          entering={enteringAnim}
-          exiting={exitingAnim}
-          style={styles.stage}>
+        );
+      case 'listings':
+        return (
           <MyListingsView
             jobs={jobs}
-            gigs={gigs}
             justPublishedId={justPublishedId}
             onEditJob={handleEditJobFromList}
             onCloseJob={handleCloseJob}
             onRenewJob={handleRenewJob}
             onCreateNewJob={handleCreateNewJob}
-            onOpenTalentProfile={() => navigateForward('profile')}
+            onOpenAd={(job) => {
+              setSelectedAdId(job.id);
+              navigateForward('ad');
+            }}
             onOpenMenu={onOpenMenu}
             onOpenSearch={onOpenSearch}
             onOpenNotifications={onOpenNotifications}
           />
-        </Animated.View>
-      )}
-
-      {screen === 'profile' && (
-        <Animated.View
-          key="jobpost-profile"
-          entering={enteringAnim}
-          exiting={exitingAnim}
-          style={styles.stage}>
-          <TalentProfileView
-            onBack={navigateBack}
+        );
+      case 'ad':
+        return selectedJob ? (
+          <AdDetailsView
+            job={selectedJob}
+            onBack={goBack}
+            onEdit={handleEditJobFromList}
+            statusOverrides={proposalStatuses}
+            onOpenProposal={(p) => {
+              setSelectedProposal(p);
+              navigateForward('proposal');
+            }}
             onOpenSearch={onOpenSearch}
             onOpenNotifications={onOpenNotifications}
           />
+        ) : null;
+      case 'proposal':
+        return selectedProposal ? (
+          <ProposalDetailsView
+            proposal={selectedProposal}
+            status={proposalStatuses[selectedProposal.id] ?? selectedProposal.status}
+            onSetStatus={(id, status) => setProposalStatuses((prev) => ({ ...prev, [id]: status }))}
+            onBack={goBack}
+            onOpenSearch={onOpenSearch}
+            onOpenNotifications={onOpenNotifications}
+          />
+        ) : null;
+    }
+  };
+
+  const previousKey = history.length > 0 ? history[history.length - 1] : null;
+
+  return (
+    <SwipeBackContainer
+      ref={swipeRef}
+      onBack={handleContainerBack}
+      backgroundColor={theme.canvas}
+      resetKey={`${screen}-${history.length}`}
+      previousMounted={!previousKey}
+      renderPrevious={previousKey ? () => renderScreen(previousKey) : () => null}>
+      <View style={styles.root}>
+        <Animated.View
+          key={`jobpost-${screen}`}
+          entering={enteringAnim}
+          exiting={exitingAnim}
+          style={styles.stage}>
+          {renderScreen(screen)}
         </Animated.View>
-      )}
-    </View>
+      </View>
+    </SwipeBackContainer>
   );
 };
 

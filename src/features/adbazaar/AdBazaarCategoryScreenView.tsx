@@ -1,13 +1,10 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  FlatList,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
   Text,
   TextInput,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -19,9 +16,12 @@ import Animated, {
   FadeInDown,
   FadeInRight,
   FadeOutUp,
+  useAnimatedScrollHandler,
   useReducedMotion,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { ScreenStatusBar } from '@/components/navigation/ScreenStatusBar';
 import {
   SwipeBackContainer,
@@ -31,18 +31,17 @@ import {
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { DisplayFont } from '@/constants/fonts';
-import { BrandColors, Radii, Shadows } from '@/constants/theme';
+import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { useUserRole } from '@/store/userRole';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { JobListing } from './PopularJobs';
 import {
   ADBAZAAR_LATEST_LISTINGS,
-  ADBAZAAR_LOCATION_FILTERS,
   ADBAZAAR_QUICK_CATEGORIES,
   ADBAZAAR_SORT_OPTIONS,
-  AdBazaarLocationFilter,
   AdBazaarOpportunity,
   AdBazaarQuickCategory,
   AdBazaarSortOption,
@@ -80,6 +79,7 @@ const CategoryListingCard: React.FC<{
   onPressCard: () => void;
   onApply: () => void;
 }> = React.memo(({ item, index, applied, reduceMotion, onPressCard, onApply }) => {
+  const isProvider = useUserRole() === 'provider';
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   const card = (
@@ -109,13 +109,10 @@ const CategoryListingCard: React.FC<{
           <Text style={styles.jobCompany} numberOfLines={1}>
             {item.company}
           </Text>
-          <View style={styles.locationRow}>
-            <Ionicons name="location" size={12} color={CATEGORY_PALETTE.accent} />
-            <Text style={styles.locationText}>{item.location}</Text>
-          </View>
         </HapticPressable>
 
-        <HapticPressable
+        {isProvider ? (
+<HapticPressable
           haptic={applied ? 'none' : 'medium'}
           scaleTo={0.94}
           borderRadius={10}
@@ -128,6 +125,7 @@ const CategoryListingCard: React.FC<{
             {applied ? 'Applied' : 'Apply'}
           </Text>
         </HapticPressable>
+) : null}
       </View>
 
       <View style={styles.jobFooterSplitRow}>
@@ -177,19 +175,31 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
   const reduceMotion = useReducedMotion();
   const swipeBackRef = useRef<SwipeBackHandle>(null);
   const inPeek = useIsPeek();
-  const trackScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    lastScrollY = e.nativeEvent.contentOffset.y;
+  const sticky = useStickyBar(200);
+  const trackScrollY = (y: number) => {
+    if (inPeek) return;
+    lastScrollY = y;
   };
+  const onScrollTrack = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      sticky.scrollY.value = e.contentOffset.y;
+      scheduleOnRN(trackScrollY, e.contentOffset.y);
+    },
+    onEndDrag: (e) => {
+      scheduleOnRN(trackScrollY, e.contentOffset.y);
+    },
+    onMomentumEnd: (e) => {
+      scheduleOnRN(trackScrollY, e.contentOffset.y);
+    },
+  });
   React.useEffect(() => {
     if (!inPeek) lastScrollY = 0; // a freshly opened page starts at the top
   }, [inPeek]);
 
   const [sortBy, setSortBy] = useState<AdBazaarSortOption>('default');
-  const [locationFilter, setLocationFilter] = useState<AdBazaarLocationFilter>('All Locations');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortSheetOpen, setSortSheetOpen] = useState(false);
-  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [appliedJobIds, setAppliedJobIds] = useState<Record<string, boolean>>({});
   const [showAllListings, setShowAllListings] = useState(true);
@@ -208,17 +218,10 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
   const filteredAndSortedListings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = ADBAZAAR_LATEST_LISTINGS.filter((item) => {
-      if (
-        locationFilter !== 'All Locations' &&
-        item.location.toLowerCase() !== locationFilter.toLowerCase()
-      ) {
-        return false;
-      }
       if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
         item.company.toLowerCase().includes(q) ||
-        item.location.toLowerCase().includes(q) ||
         item.tag.toLowerCase().includes(q)
       );
     });
@@ -232,21 +235,15 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
     }
 
     return showAllListings ? list : list.slice(0, 4);
-  }, [locationFilter, searchQuery, sortBy, showAllListings]);
+  }, [searchQuery, sortBy, showAllListings]);
 
   const handleApplyInline = (item: AdBazaarOpportunity) => {
-    if (appliedJobIds[item.id]) {
-      onPressJob?.(toAdBazaarJobListing(item));
-      return;
-    }
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    setAppliedJobIds((prev) => ({ ...prev, [item.id]: true }));
+    onPressJob?.(toAdBazaarJobListing(item));
   };
 
   const resetFilters = () => {
     Haptics.selectionAsync().catch(() => {});
     setSortBy('default');
-    setLocationFilter('All Locations');
     setSearchQuery('');
     setShowAllListings(true);
   };
@@ -255,7 +252,7 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
   const topWashColors: readonly [string, string] = isDark
     ? [CATEGORY_PALETTE.darkTopWash, theme.canvas]
     : [CATEGORY_PALETTE.lightTopWash, CATEGORY_PALETTE.lightCanvas];
-  const hasActiveFilter = locationFilter !== 'All Locations' || sortBy !== 'default';
+  const hasActiveFilter = sortBy !== 'default';
 
   const listHeader = (
     <>
@@ -329,17 +326,6 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
             />
           </HapticPressable>
 
-          <HapticPressable
-            haptic="light"
-            scaleTo={0.94}
-            borderRadius={16}
-            onPress={() => setFilterSheetOpen(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Filter listings by location"
-            style={styles.filterBtn}>
-            <Ionicons name="funnel-outline" size={17} color={CATEGORY_PALETTE.accent} />
-            {locationFilter !== 'All Locations' ? <View style={styles.filterBadgeDot} /> : null}
-          </HapticPressable>
         </View>
       </LinearGradient>
 
@@ -382,7 +368,7 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
       {/* Section Header: Job Listings + View All */}
       <View style={styles.sectionHeaderRow}>
         <Text style={styles.sectionTitle} accessibilityRole="header">
-          <Text>Job </Text>
+          <Text>Ad </Text>
           <Text style={styles.sectionTitleAccent}>Listings</Text>
         </Text>
         <HapticPressable
@@ -429,19 +415,18 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
         <KeyboardAvoidingView
           style={styles.flexOne}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <FlatList
+          <Animated.FlatList
+        ref={sticky.scrollRef}
             data={filteredAndSortedListings}
             keyExtractor={(item) => item.id}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            scrollEventThrottle={64}
+            scrollEventThrottle={16}
             initialNumToRender={5}
             maxToRenderPerBatch={4}
             windowSize={7}
             removeClippedSubviews={Platform.OS === 'android'}
-            onScroll={inPeek ? undefined : trackScroll}
-            onScrollEndDrag={inPeek ? undefined : trackScroll}
-            onMomentumScrollEnd={inPeek ? undefined : trackScroll}
+            onScroll={onScrollTrack}
             contentOffset={inPeek ? { x: 0, y: lastScrollY } : undefined}
             ListHeaderComponent={listHeader}
             contentContainerStyle={{
@@ -453,7 +438,7 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
                 <Ionicons name="search-outline" size={30} color={CATEGORY_PALETTE.accent} />
                 <Text style={styles.emptyTitle}>No listings match this filter</Text>
                 <Text style={styles.emptySubtitle}>
-                  Adjust your location filter or search query to view all listings.
+                  Adjust your search query to view all listings.
                 </Text>
                 <HapticPressable
                   haptic="light"
@@ -480,13 +465,20 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
             )}
           />
         </KeyboardAvoidingView>
-
+        {inPeek ? null : (
+          <StickyTopBar logo="adbazaar"
+            sticky={sticky}
+            title={category.label}
+            onBack={handleHeaderBack}
+            onOpenSearch={() => setSearchOpen((prev) => !prev)}
+          />
+        )}
 
         {/* Sorting Sheet */}
         <BottomSheet visible={sortSheetOpen} onClose={() => setSortSheetOpen(false)}>
           <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
             <View style={styles.sheetHeaderRow}>
-              <Text style={styles.sheetTitle}>Sort Job Listings</Text>
+              <Text style={styles.sheetTitle}>Sort Ad Listings</Text>
               <TouchableOpacity
                 onPress={() => setSortSheetOpen(false)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -526,56 +518,6 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
                 );
               })}
             </View>
-          </View>
-        </BottomSheet>
-
-        {/* Location Filter Sheet */}
-        <BottomSheet visible={filterSheetOpen} onClose={() => setFilterSheetOpen(false)}>
-          <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
-            <View style={styles.sheetHeaderRow}>
-              <Text style={styles.sheetTitle}>Filter by Location</Text>
-              <TouchableOpacity
-                onPress={() => setFilterSheetOpen(false)}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                accessibilityRole="button"
-                accessibilityLabel="Close filter">
-                <Ionicons name="close" size={22} color={theme.textSecondary} />
-              </TouchableOpacity>
-            </View>
-            <View style={styles.sheetChipsWrap}>
-              {ADBAZAAR_LOCATION_FILTERS.map((loc) => {
-                const selected = locationFilter === loc;
-                return (
-                  <HapticPressable
-                    key={loc}
-                    haptic="selection"
-                    borderRadius={999}
-                    onPress={() => setLocationFilter(loc)}
-                    style={[
-                      styles.sheetChip,
-                      selected ? styles.sheetChipActive : styles.sheetChipIdle,
-                    ]}>
-                    <Text
-                      maxFontSizeMultiplier={1.3}
-                      style={[
-                        styles.sheetChipText,
-                        selected ? styles.sheetChipTextActive : styles.sheetChipTextIdle,
-                      ]}>
-                      {loc}
-                    </Text>
-                  </HapticPressable>
-                );
-              })}
-            </View>
-            <HapticPressable
-              haptic="medium"
-              borderRadius={14}
-              onPress={() => setFilterSheetOpen(false)}
-              style={styles.sheetPrimaryBtn}>
-              <Text maxFontSizeMultiplier={1.3} style={styles.sheetPrimaryBtnText}>
-                Apply Filter
-              </Text>
-            </HapticPressable>
           </View>
         </BottomSheet>
 
@@ -650,7 +592,7 @@ const createStyles = (t: AppTheme) => {
       borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.86)',
       alignItems: 'center',
       justifyContent: 'center',
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     brandBadge: {
       flexDirection: 'row',
@@ -708,7 +650,7 @@ const createStyles = (t: AppTheme) => {
       paddingStart: 8,
       paddingEnd: 11,
       gap: 5,
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     coinImage: {
       width: 20,

@@ -228,11 +228,11 @@ interface Audience {
 const AUDIENCES: Audience[] = [
   {
     id: 'pro',
-    tag: 'Professionals & Job Seekers',
+    tag: 'Professionals & Ad Seekers',
     tagColor: '#2A7CB8',
     tagBg: '#DCEEFA',
     title: 'Your Career, Accelerated.',
-    body: 'Find jobs, connect with Gurus, attend events, and keep learning. Everything you need to grow in Pakistan\'s marketing and advertising industry.',
+    body: 'Find ads, connect with Gurus, attend events, and keep learning. Everything you need to grow in Pakistan\'s marketing and advertising industry.',
     cta: 'Join as a Professional',
     image: require('@/assets/images/home/audience-professionals.jpg'),
   },
@@ -242,7 +242,7 @@ const AUDIENCES: Audience[] = [
     tagColor: '#139A6E',
     tagBg: '#D9F2E8',
     title: 'Find Talent. Build Visibility.',
-    body: 'Post jobs, list your company in Pakistan\'s most comprehensive industry directory, and connect with the right people.',
+    body: 'Post ads, list your company in Pakistan\'s most comprehensive industry directory, and connect with the right people.',
     cta: 'Join as a Company',
     image: require('@/assets/images/home/audience-companies.jpg'),
   },

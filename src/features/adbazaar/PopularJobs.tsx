@@ -112,7 +112,7 @@ export const PopularJobs: React.FC<PopularJobsProps> = ({ jobs = POPULAR_JOBS, o
   return (
   <View style={styles.section}>
     <Text style={styles.heading} accessibilityRole="header">
-      Popular Jobs
+      Popular Ads
     </Text>
     {jobs.map((job, i) => (
       <Animated.View key={job.id} entering={FadeInDown.duration(380).delay(Math.min(i, 5) * 70)}>

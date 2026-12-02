@@ -22,6 +22,7 @@ interface SignUp03ViewProps {
   onVerify: () => void;
   onChangeEmail: () => void;
   onResend?: () => void;
+  autoFocus?: boolean;
 }
 
 export const SignUp03View: React.FC<SignUp03ViewProps> = ({
@@ -31,6 +32,7 @@ export const SignUp03View: React.FC<SignUp03ViewProps> = ({
   onVerify,
   onChangeEmail,
   onResend,
+  autoFocus = true,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
@@ -104,7 +106,7 @@ export const SignUp03View: React.FC<SignUp03ViewProps> = ({
           status={status}
           onChange={handleCodeChange}
           onComplete={handleVerify}
-          autoFocus={true}
+          autoFocus={autoFocus}
           accentColor={BrandColors.primary}
           inkColor={BrandColors.primary}
           slotColor={theme.surface}

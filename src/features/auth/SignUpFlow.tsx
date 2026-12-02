@@ -334,7 +334,7 @@ export const SignUpFlow: React.FC<SignUpFlowProps> = ({
   // One full screen (background, header, step body) for `step`. Used for the live screen and,
   // with animations off, for the preview revealed underneath during a back slide.
   // (`step` intentionally shadows the state variable so the step blocks below read this one.)
-  const renderShell = (step: SignUpStep, animate: boolean) => {
+  const renderShell = (step: SignUpStep, animate: boolean, isPreview = false) => {
     // Symmetrical Bidirectional Motion (Strict Skill Standard)
     const enteringAnimation = !animate
       ? undefined
@@ -412,6 +412,7 @@ export const SignUpFlow: React.FC<SignUpFlowProps> = ({
                     code={otpCode}
                     onChangeCode={setOtpCode}
                     onVerify={handleVerifyOtp}
+                    autoFocus={!isPreview}
                     onChangeEmail={() => {
                       Haptics.selectionAsync().catch(() => {});
                       setDirection('backward');
@@ -620,7 +621,7 @@ export const SignUpFlow: React.FC<SignUpFlowProps> = ({
         resetKey={step}
         renderPrevious={
           previousStep !== null
-            ? () => renderShell(previousStep, false)
+            ? () => renderShell(previousStep, false, true)
             : renderPreviousScreen
         }>
         {renderShell(step, !instant)}

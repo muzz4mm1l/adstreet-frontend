@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
@@ -10,6 +11,7 @@ import { SwipeBackContainer, SwipeBackHandle } from '@/components/navigation/Swi
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { DisplayFont } from '@/constants/fonts';
+import { useUserRole } from '@/store/userRole';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
@@ -75,12 +77,14 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
   renderPreviousScreen,
   onApply,
 }) => {
+  const isProvider = useUserRole() === 'provider';
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const swipeBackRef = useRef<SwipeBackHandle>(null);
   const applied = false;
+  const sticky = useStickyBar(180);
 
   const isDark = theme.scheme === 'dark';
   const canvas = isDark ? theme.canvas : LIGHT_CANVAS;
@@ -113,7 +117,10 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
         style={[styles.root, { backgroundColor: canvas }]}>
         <ScreenStatusBar style={theme.statusBar} />
 
-        <ScrollView
+        <Animated.ScrollView
+          ref={sticky.scrollRef}
+          onScroll={sticky.onScroll}
+          scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE }}>
           <LinearGradient
@@ -148,7 +155,8 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
                   {company}
                 </Text>
               </View>
-              <HapticPressable
+              {isProvider ? (
+<HapticPressable
                 haptic={applied ? 'none' : 'medium'}
                 scaleTo={0.94}
                 borderRadius={10}
@@ -160,6 +168,7 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
                 style={[styles.applyBtn, applied && styles.applyBtnApplied]}>
                 <Text style={styles.applyBtnText}>{applied ? 'Applied' : 'Apply'}</Text>
               </HapticPressable>
+) : null}
             </View>
 
             <View style={styles.tagsRow}>
@@ -223,7 +232,8 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
               </View>
             </View>
           </Animated.View>
-        </ScrollView>
+        </Animated.ScrollView>
+        <StickyTopBar logo="adbazaar" sticky={sticky} title="Job Details" onBack={handleHeaderBack} />
 
       </Animated.View>
     </SwipeBackContainer>

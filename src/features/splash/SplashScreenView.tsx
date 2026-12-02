@@ -21,6 +21,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { GradientBackground } from '@/components/common/GradientBackground';
 import { AnimationPresets } from '@/constants/theme';
+import { playSound, preloadSounds } from '@/store/sound';
 
 const TRACK_WIDTH = 200;
 const LOADING_DURATION_MS = 1500; // 1.5s loading (0-100%)
@@ -43,6 +44,7 @@ export const SplashScreenView: React.FC<SplashScreenViewProps> = ({
   const [percent, setPercent] = useState(0);
   const [showLoader, setShowLoader] = useState(true);
   const isTransitioningRef = useRef(false);
+  const transitionTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // Exact matching geometry with Onboarding Radar hub
   const graphicSize = Math.min(windowWidth * 0.74, 300);
@@ -66,9 +68,15 @@ export const SplashScreenView: React.FC<SplashScreenViewProps> = ({
     if (isTransitioningRef.current) return;
     isTransitioningRef.current = true;
 
+    const scheduleTimer = (fn: () => void, ms: number) => {
+      const id = setTimeout(fn, ms);
+      transitionTimersRef.current.push(id);
+      return id;
+    };
+
     // 1. Instantly remove loading bar after 100%
     loaderOpacity.value = withTiming(0, { duration: 150 });
-    setTimeout(() => {
+    scheduleTimer(() => {
       setShowLoader(false);
     }, 150);
 
@@ -84,10 +92,12 @@ export const SplashScreenView: React.FC<SplashScreenViewProps> = ({
     });
 
     // 3. After 500ms lift, start the 1.5-second spinning animation
-    setTimeout(() => {
+    scheduleTimer(() => {
       // Wake up Onboarding elements underneath
       onTransitionStart?.();
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      // Soft landing chime right as the flip locks into Onboarding.
+      scheduleTimer(() => playSound('land'), SPIN_DURATION_MS - 40);
 
       // 3D Y-axis spin (0° to 360°) over 1.5 seconds
       spinY.value = withTiming(360, {
@@ -112,7 +122,7 @@ export const SplashScreenView: React.FC<SplashScreenViewProps> = ({
       });
 
       // 4. Clean unmount on JS thread once 1.5s spin completes
-      setTimeout(() => {
+      scheduleTimer(() => {
         onFinish?.();
       }, SPIN_DURATION_MS + 30);
     }, LIFT_DURATION_MS);
@@ -127,6 +137,8 @@ export const SplashScreenView: React.FC<SplashScreenViewProps> = ({
   ]);
 
   useEffect(() => {
+    preloadSounds();
+
     // 1. Logo Entrance Animation on UI thread
     logoOpacity.value = withTiming(1, { duration: 450 });
     logoScale.value = withSpring(1, AnimationPresets.spring);
@@ -165,6 +177,8 @@ export const SplashScreenView: React.FC<SplashScreenViewProps> = ({
     return () => {
       clearInterval(interval);
       if (timer) clearTimeout(timer);
+      transitionTimersRef.current.forEach(clearTimeout);
+      transitionTimersRef.current = [];
     };
   }, [
     autoAdvance,
@@ -202,8 +216,12 @@ export const SplashScreenView: React.FC<SplashScreenViewProps> = ({
   }));
 
   return (
-    <Animated.View style={[styles.outerContainer, animatedContainerStyle]}>
-      <GradientBackground style={styles.container}>
+    <View style={styles.outerContainer} pointerEvents="box-none">
+      {/* Only the backdrop fades; the logo stays opaque through the flip so it is the single logo on screen. */}
+      <Animated.View style={[styles.outerFill, animatedContainerStyle]}>
+        <GradientBackground style={styles.container} />
+      </Animated.View>
+      <View style={styles.container}>
         <StatusBar style="light" />
 
         {/* Tap anywhere to skip loading and immediately start lift & spin */}
@@ -254,8 +272,8 @@ export const SplashScreenView: React.FC<SplashScreenViewProps> = ({
             <View style={[styles.bottomSpacer, { height: 54 + bottomPadding }]} />
           </SafeAreaView>
         </TouchableOpacity>
-      </GradientBackground>
-    </Animated.View>
+      </View>
+    </View>
   );
 };
 
@@ -267,6 +285,13 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     zIndex: 10,
+  },
+  outerFill: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   container: {
     flex: 1,

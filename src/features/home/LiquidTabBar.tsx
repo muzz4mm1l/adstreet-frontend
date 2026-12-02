@@ -9,6 +9,8 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  ZoomIn,
+  ZoomOut,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
@@ -42,12 +44,12 @@ const LIQUID_SPRING = { damping: 15, stiffness: 210, mass: 0.85 } as const;
 const REDUCED_SPRING = { damping: 40, stiffness: 400, mass: 1 } as const;
 
 /** Nearest slot the lens may rest on (never the `add` slot). */
-const nearestRest = (p: number): number => {
+const nearestRest = (p: number, count: number, addIndex: number): number => {
   'worklet';
   let best = 0;
   let bestDist = 99;
-  for (let i = 0; i < 5; i++) {
-    if (i === ADD_INDEX) continue;
+  for (let i = 0; i < count; i++) {
+    if (i === addIndex) continue;
     const d = Math.abs(p - i);
     if (d < bestDist) {
       bestDist = d;
@@ -55,6 +57,36 @@ const nearestRest = (p: number): number => {
     }
   }
   return best;
+};
+
+/** One tab slot. Its left/width follow the animated slot width; the + pops in and out. */
+const BarSlot: React.FC<{
+  index: number;
+  slotSv: SharedValue<number>;
+  isAdd: boolean;
+  accessibilityLabel: string;
+  selected: boolean;
+  onAccessibilityTap: () => void;
+  children: React.ReactNode;
+}> = ({ index, slotSv, isAdd, accessibilityLabel, selected, onAccessibilityTap, children }) => {
+  const style = useAnimatedStyle(() => ({
+    left: PAD + index * slotSv.value,
+    width: slotSv.value,
+  }));
+  return (
+    <Animated.View
+      entering={isAdd ? ZoomIn.springify().damping(13).stiffness(220) : undefined}
+      exiting={isAdd ? ZoomOut.duration(160) : undefined}
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected }}
+      onAccessibilityTap={onAccessibilityTap}
+      pointerEvents="none"
+      style={[styles.slot, style]}>
+      {children}
+    </Animated.View>
+  );
 };
 
 const selectionHaptic = () => {
@@ -69,6 +101,8 @@ interface LiquidTabBarProps {
   onChange: (tab: HomeTab) => void;
   /** Sibling background container ref for Android SDK 31+ hardware blur. */
   androidBlurTarget?: React.RefObject<React.ComponentRef<typeof View> | null>;
+  /** Shows the raised + button (AdBazaar only). Without it the bar has four tabs. */
+  showAdd?: boolean;
 }
 
 /**
@@ -83,6 +117,7 @@ interface LiquidTabBarProps {
     active,
     onChange,
     androidBlurTarget,
+    showAdd = true,
   }) => {
     const theme = useAppTheme();
     const { width: windowWidth } = useWindowDimensions();
@@ -90,11 +125,20 @@ interface LiquidTabBarProps {
     const spring = reduceMotion ? REDUCED_SPRING : LIQUID_SPRING;
 
     const barWidth = Math.min(windowWidth - 40, 380);
-    const slotW = (barWidth - PAD * 2) / TABS.length;
-    const lensW = slotW - 4;
+    const tabs = showAdd ? TABS : TABS.filter((t) => t.id !== 'add');
+    const count = tabs.length;
+    const addIndex = showAdd ? ADD_INDEX : -1;
+    const maxSlot = count - 1;
+    const slotW = (barWidth - PAD * 2) / count;
+    // Slot width is animated, so tabs glide and the lens follows when the + appears / disappears.
+    const slotSv = useSharedValue(slotW);
 
-    const activeIndex = TABS.findIndex((t) => t.id === active);
-    const restIndex = activeIndex === ADD_INDEX || activeIndex < 0 ? 0 : activeIndex;
+    useEffect(() => {
+      slotSv.value = reduceMotion ? slotW : withSpring(slotW, { damping: 18, stiffness: 190, mass: 0.9 });
+    }, [slotW, reduceMotion, slotSv]);
+
+    const activeIndex = tabs.findIndex((t) => t.id === active);
+    const restIndex = activeIndex === addIndex || activeIndex < 0 ? 0 : activeIndex;
 
     const pos = useSharedValue(restIndex); // lens position in slot units (float)
     const target = useSharedValue(restIndex); // slot the lens is heading to / resting on
@@ -119,9 +163,9 @@ interface LiquidTabBarProps {
 
     const commit = useCallback(
       (index: number) => {
-        onChange(TABS[index].id);
+        onChange(tabs[index].id);
       },
-      [onChange],
+      [onChange, tabs],
     );
 
     const pan = usePanGesture({
@@ -132,8 +176,8 @@ interface LiquidTabBarProps {
         startX.value = e.x;
         startPos.value = pos.value;
         dragging.value = 0;
-        const slot = Math.floor((e.x - PAD) / slotW);
-        if (slot === ADD_INDEX) {
+        const slot = Math.floor((e.x - PAD) / slotSv.value);
+        if (slot === addIndex) {
           addPressed.value = withSpring(1, { damping: 18, stiffness: 400 });
         } else {
           pressed.value = withSpring(1, { damping: 14, stiffness: 300 });
@@ -148,13 +192,13 @@ interface LiquidTabBarProps {
       },
       onUpdate: (e) => {
         'worklet';
-        let p = startPos.value + e.translationX / slotW;
+        let p = startPos.value + e.translationX / slotSv.value;
         // rubber band beyond the first / last slot
         if (p < 0) p = p * 0.3;
-        else if (p > 4) p = 4 + (p - 4) * 0.3;
+        else if (p > maxSlot) p = maxSlot + (p - maxSlot) * 0.3;
         pos.value = p;
         stretch.value = Math.min(Math.abs(e.velocityX) / 3200, 0.28);
-        const idx = nearestRest(p);
+        const idx = nearestRest(p, count, addIndex);
         if (idx !== lastHaptic.value) {
           lastHaptic.value = idx;
           scheduleOnRN(selectionHaptic);
@@ -163,12 +207,12 @@ interface LiquidTabBarProps {
       onDeactivate: (e) => {
         'worklet';
         // a flick carries the lens at most one extra slot
-        const carry = Math.min(Math.max((e.velocityX / slotW) * 0.04, -1), 1);
+        const carry = Math.min(Math.max((e.velocityX / slotSv.value) * 0.04, -1), 1);
         const projected = pos.value + carry;
-        const idx = nearestRest(Math.min(Math.max(projected, 0), 4));
+        const idx = nearestRest(Math.min(Math.max(projected, 0), maxSlot), count, addIndex);
         stretch.value = withSpring(0, { damping: 12, stiffness: 260 });
         pressed.value = withSpring(0, { damping: 14, stiffness: 240 });
-        pos.value = withSpring(idx, { ...spring, velocity: e.velocityX / slotW });
+        pos.value = withSpring(idx, { ...spring, velocity: e.velocityX / slotSv.value });
         target.value = idx;
         lastHaptic.value = idx;
         scheduleOnRN(commit, idx);
@@ -180,10 +224,10 @@ interface LiquidTabBarProps {
           return;
         }
         // plain tap: the touch never became a drag
-        const slot = Math.min(Math.max(Math.floor((startX.value - PAD) / slotW), 0), 4);
+        const slot = Math.min(Math.max(Math.floor((startX.value - PAD) / slotSv.value), 0), maxSlot);
         pressed.value = withSpring(0, { damping: 14, stiffness: 240 });
         addPressed.value = withSpring(0, { damping: 12, stiffness: 300 });
-        if (slot === ADD_INDEX) {
+        if (slot === addIndex) {
           scheduleOnRN(lightHaptic);
         } else {
           target.value = slot;
@@ -203,8 +247,9 @@ interface LiquidTabBarProps {
       const inflate = 1 + pressed.value * 0.1;
       return {
         opacity: lensVisible.value * (0.96 - pressed.value * 0.14),
+        width: slotSv.value - 4,
         transform: [
-          { translateX: PAD + pos.value * slotW + (slotW - lensW) / 2 },
+          { translateX: PAD + pos.value * slotSv.value + 2 },
           { scaleX: inflate * (1 + stretch.value) },
           { scaleY: inflate * (1 - stretch.value * 0.5) },
         ],
@@ -220,19 +265,18 @@ interface LiquidTabBarProps {
         {/* the glass lens that travels under the active tab */}
         <Animated.View
           pointerEvents="none"
-          style={[styles.lens, { width: lensW, left: 0 }, lensStyle]}
+          style={[styles.lens, { left: 0 }, lensStyle]}
         />
 
-        {TABS.map((tab, i) => (
-          <View
+        {tabs.map((tab, i) => (
+          <BarSlot
             key={tab.id}
-            accessible
-            accessibilityRole="button"
+            index={i}
+            slotSv={slotSv}
+            isAdd={tab.id === 'add'}
             accessibilityLabel={tab.label}
-            accessibilityState={{ selected: active === tab.id }}
-            onAccessibilityTap={() => commit(i)}
-            pointerEvents="none"
-            style={[styles.slot, { left: PAD + i * slotW, width: slotW }]}>
+            selected={active === tab.id}
+            onAccessibilityTap={() => commit(i)}>
             {tab.id === 'add' ? (
               <Animated.View style={[styles.addButton, addStyle]}>
                 <Ionicons name="add" size={24} color="#FFFFFF" />
@@ -240,7 +284,7 @@ interface LiquidTabBarProps {
             ) : (
               <TabIcon tab={tab} index={i} pos={pos} visible={lensVisible} />
             )}
-          </View>
+          </BarSlot>
         ))}
       </View>
     );
@@ -355,12 +399,10 @@ const styles = StyleSheet.create({
   androidFallbackLight: {
     backgroundColor: 'rgba(196, 192, 192, 0.84)',
     borderColor: 'rgba(255, 255, 255, 0.45)',
-    elevation: 4,
   },
   androidFallbackDark: {
     backgroundColor: 'rgba(64, 64, 68, 0.86)',
     borderColor: 'rgba(255, 255, 255, 0.18)',
-    elevation: 4,
   },
   inner: {
     height: BAR_HEIGHT,

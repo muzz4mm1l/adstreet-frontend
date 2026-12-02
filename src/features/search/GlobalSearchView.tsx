@@ -25,11 +25,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { DisplayFont } from '@/constants/fonts';
-import { BrandColors, Shadows } from '@/constants/theme';
+import { BrandColors, Shadows, iosShadow } from '@/constants/theme';
 import { JobListing } from '@/features/adbazaar/PopularJobs';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
@@ -59,6 +60,7 @@ interface GlobalSearchViewProps {
   onOpenNotifications?: () => void;
   onPressJob?: (job: JobListing) => void;
   onOpenAdBazaar?: () => void;
+  onOpenAdLeaks?: () => void;
   onPostJob?: () => void;
 }
 
@@ -242,14 +244,16 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
   onOpenNotifications,
   onPressJob,
   onOpenAdBazaar,
+  onOpenAdLeaks,
   onPostJob,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
+  const sticky = useStickyBar(220);
 
   const searchInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
-  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
 
   const [query, setQuery] = useState('');
   const [selectedChip, setSelectedChip] = useState<SearchModuleChip>('AdBazaar');
@@ -370,6 +374,10 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
   };
 
   const handleModuleResultPress = (item: ModuleSearchResult) => {
+    if (item.module === 'AdLeaks' && onOpenAdLeaks) {
+      onOpenAdLeaks();
+      return;
+    }
     Alert.alert(item.title, `${item.subtitle}\n\n${item.meta}`);
   };
 
@@ -400,8 +408,10 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
       <KeyboardAvoidingView
         style={styles.flexOne}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
+        <Animated.ScrollView
           ref={scrollRef}
+          onScroll={sticky.onScroll}
+          scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}>
@@ -759,7 +769,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
                     <Text style={styles.sectionTitleAccent}>Right Talent?</Text>
                   </Text>
                   <Text style={styles.ctaSubtitle}>
-                    Post a job for free and reach thousands of professionals across Pakistan.
+                    Post an ad for free and reach thousands of professionals across Pakistan.
                   </Text>
                   <HapticPressable
                     haptic="medium"
@@ -770,21 +780,27 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
                         onPostJob();
                       } else {
                         Alert.alert(
-                          'Post a Job',
-                          'Job posting composer will open for verified employers & agencies.',
+                          'Post an Ad',
+                          'Ad posting composer will open for verified employers & agencies.',
                         );
                       }
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel="Post a Job"
+                    accessibilityLabel="Post an Ad"
                     style={styles.postJobBtn}>
-                    <Text style={styles.postJobBtnText}>Post a Job</Text>
+                    <Text style={styles.postJobBtnText}>Post an Ad</Text>
                   </HapticPressable>
                 </View>
               </View>
             </>
           ) : null}
-        </ScrollView>
+        </Animated.ScrollView>
+        <StickyTopBar
+          sticky={sticky}
+          title="Search"
+          onOpenMenu={onOpenMenu}
+          onOpenSearch={() => searchInputRef.current?.focus()}
+        />
       </KeyboardAvoidingView>
 
       {/* Filter Bottom Sheet */}
@@ -895,7 +911,7 @@ const createStyles = (t: AppTheme) => {
       borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)',
       alignItems: 'center',
       justifyContent: 'center',
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     hamburgerIcon: {
       gap: 3.5,
@@ -962,7 +978,7 @@ const createStyles = (t: AppTheme) => {
       paddingStart: 8,
       paddingEnd: 11,
       gap: 5,
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     coinImage: {
       width: 20,
@@ -1222,7 +1238,7 @@ const createStyles = (t: AppTheme) => {
       alignItems: 'center',
       justifyContent: 'center',
       gap: 4,
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     explorePillSelected: {
       borderColor: FIGMA_RED,

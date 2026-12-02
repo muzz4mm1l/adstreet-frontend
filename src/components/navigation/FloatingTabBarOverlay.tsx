@@ -10,17 +10,18 @@ interface Props {
   active: HomeTab;
   onChange: (tab: HomeTab) => void;
   androidBlurTarget?: React.ComponentProps<typeof LiquidTabBar>['androidBlurTarget'];
+  showAdd?: boolean;
 }
 
 /**
  * The single app-wide floating liquid-glass tab bar (the Home one). Mounted once in the app shell,
  * above every page, so it never slides or re-mounts while pages navigate underneath it.
  */
-export const GlobalTabBar: React.FC<Props> = ({ active, onChange, androidBlurTarget }) => {
+export const GlobalTabBar: React.FC<Props> = ({ active, onChange, androidBlurTarget, showAdd }) => {
   const insets = useSafeAreaInsets();
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) }]}>
-      <LiquidTabBar active={active} onChange={onChange} androidBlurTarget={androidBlurTarget} />
+      <LiquidTabBar active={active} onChange={onChange} androidBlurTarget={androidBlurTarget} showAdd={showAdd} />
     </View>
   );
 };

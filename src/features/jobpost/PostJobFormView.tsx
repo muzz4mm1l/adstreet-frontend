@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -22,23 +21,23 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { DisplayFont } from '@/constants/fonts';
-import { Radii, Shadows } from '@/constants/theme';
+import { Radii, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import {
   JobPostDraft,
   POST_JOB_BUDGETS,
   POST_JOB_CATEGORIES,
-  POST_JOB_DATES,
   POST_JOB_DURATIONS,
-  POST_JOB_LOCATIONS,
 } from './jobPostData';
+import { CalendarPickerSheet } from './CalendarPickerSheet';
 import { JOBPOST_PALETTE, PostJobHeader } from './PostJobHeader';
 
-type PickerField = 'category' | 'duration' | 'location' | 'budget' | 'validTillDate' | null;
+type PickerField = 'category' | 'duration' | 'budget' | 'validTillDate' | null;
 
 interface PostJobFormViewProps {
   draft: JobPostDraft;
@@ -69,6 +68,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const isDark = theme.scheme === 'dark';
+  const sticky = useStickyBar(200);
 
   const [activePicker, setActivePicker] = useState<PickerField>(null);
   const [focusedField, setFocusedField] = useState<'title' | 'description' | null>(null);
@@ -98,7 +98,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
     try {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!perm.granted) {
-        triggerValidationError('Allow photo library access to upload a job cover image.');
+        triggerValidationError('Allow photo library access to upload an ad cover image.');
         return;
       }
       const res = await ImagePicker.launchImageLibraryAsync({
@@ -117,15 +117,11 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
 
   const handleReviewPress = () => {
     if (!draft.title.trim()) {
-      triggerValidationError('Please enter a Job Title to continue.');
+      triggerValidationError('Please enter an Ad Title to continue.');
       return;
     }
     if (!draft.category.trim()) {
       triggerValidationError('Please select a Category.');
-      return;
-    }
-    if (!draft.location.trim()) {
-      triggerValidationError('Please select a Location.');
       return;
     }
     if (!draft.budget.trim()) {
@@ -137,7 +133,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
       return;
     }
     if (!draft.description.trim()) {
-      triggerValidationError('Please add a short Job Description.');
+      triggerValidationError('Please add a short Ad Description.');
       return;
     }
     setValidationError(null);
@@ -151,12 +147,8 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
         return { title: 'Select Category', options: [...POST_JOB_CATEGORIES], key: 'category' as const };
       case 'duration':
         return { title: 'Select Duration', options: [...POST_JOB_DURATIONS], key: 'duration' as const };
-      case 'location':
-        return { title: 'Select Location', options: [...POST_JOB_LOCATIONS], key: 'location' as const };
       case 'budget':
         return { title: 'Select Budget Range', options: [...POST_JOB_BUDGETS], key: 'budget' as const };
-      case 'validTillDate':
-        return { title: 'Valid Till Date', options: [...POST_JOB_DATES], key: 'validTillDate' as const };
       default:
         return null;
     }
@@ -171,7 +163,10 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
       <KeyboardAvoidingView
         style={styles.flexOne}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
+        <Animated.ScrollView
+        ref={sticky.scrollRef}
+          onScroll={sticky.onScroll}
+          scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}>
@@ -184,21 +179,8 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
             onBackChevron={onBack}>
             <View style={styles.titleRow}>
               <Text style={styles.screenTitle} accessibilityRole="header">
-                {isEditing ? 'Edit Job Post' : 'Post a Job'}
+                {isEditing ? 'Edit Ad Post' : 'Post an Ad'}
               </Text>
-              <HapticPressable
-                haptic="selection"
-                scaleTo={0.96}
-                borderRadius={Radii.pill}
-                onPress={onOpenMyListings}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                accessibilityRole="button"
-                accessibilityLabel="Open My Listings"
-                style={styles.listingsLinkPill}>
-                <Text maxFontSizeMultiplier={1.3} style={styles.listingsLinkText}>
-                  My Listings
-                </Text>
-              </HapticPressable>
             </View>
           </PostJobHeader>
 
@@ -210,7 +192,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                   source={
                     draft.photoUri
                       ? { uri: draft.photoUri }
-                      : require('@/assets/images/jobpost/avatar-sample.jpg')
+                      : require('@/assets/images/jobpost/ad-cover-placeholder.png')
                   }
                   style={StyleSheet.absoluteFill}
                   contentFit="cover"
@@ -223,7 +205,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                 onPress={handlePickPhoto}
                 hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                 accessibilityRole="button"
-                accessibilityLabel="Upload job cover photo"
+                accessibilityLabel="Upload ad cover photo"
                 style={styles.cameraBtn}>
                 <Ionicons name="camera-outline" size={18} color={JOBPOST_PALETTE.accent} />
               </HapticPressable>
@@ -245,12 +227,12 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                   }}
                   onFocus={() => setFocusedField('title')}
                   onBlur={() => setFocusedField(null)}
-                  placeholder="Job Title *"
+                  placeholder="Ad Title *"
                   placeholderTextColor={isDark ? theme.textMuted : JOBPOST_PALETTE.placeholder}
                   returnKeyType="next"
                   autoComplete="off"
                   style={styles.textInput}
-                  accessibilityLabel="Job Title"
+                  accessibilityLabel="Ad Title"
                 />
               </View>
 
@@ -296,28 +278,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                 />
               </HapticPressable>
 
-              {/* 4. Location * */}
-              <HapticPressable
-                haptic="selection"
-                scaleTo={0.99}
-                borderRadius={50}
-                onPress={() => setActivePicker('location')}
-                accessibilityRole="button"
-                accessibilityLabel="Select Location"
-                style={styles.pillField}>
-                <Text
-                  style={[styles.pickerText, !draft.location && styles.placeholderText]}
-                  numberOfLines={1}>
-                  {draft.location || 'Location *'}
-                </Text>
-                <Ionicons
-                  name="chevron-down"
-                  size={15}
-                  color={isDark ? theme.textMuted : JOBPOST_PALETTE.ink}
-                />
-              </HapticPressable>
-
-              {/* 5. Budget * */}
+              {/* 4. Budget * */}
               <HapticPressable
                 haptic="selection"
                 scaleTo={0.99}
@@ -338,7 +299,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                 />
               </HapticPressable>
 
-              {/* 6. Valid Till Date * */}
+              {/* 5. Valid Till Date * */}
               <HapticPressable
                 haptic="selection"
                 scaleTo={0.99}
@@ -359,7 +320,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                 />
               </HapticPressable>
 
-              {/* 7. Description * */}
+              {/* 6. Description * */}
               <View
                 style={[
                   styles.multilineField,
@@ -378,7 +339,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                   multiline
                   textAlignVertical="top"
                   style={styles.multilineInput}
-                  accessibilityLabel="Job Description"
+                  accessibilityLabel="Ad Description"
                 />
               </View>
             </View>
@@ -400,15 +361,16 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
               borderRadius={16}
               onPress={handleReviewPress}
               accessibilityRole="button"
-              accessibilityLabel="Review Job"
+              accessibilityLabel="Review Ad"
               style={styles.reviewBtn}>
               <Text maxFontSizeMultiplier={1.3} style={styles.reviewBtnText}>
-                Review Job
+                Review Ad
               </Text>
             </HapticPressable>
           </Animated.View>
-        </ScrollView>
+        </Animated.ScrollView>
       </KeyboardAvoidingView>
+      <StickyTopBar logo="adbazaar" sticky={sticky} title="Post an Ad" onBack={onBack} onOpenSearch={onOpenSearch} />
 
       {/* Selector Bottom Sheet */}
       <BottomSheet
@@ -467,6 +429,17 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
           </View>
         ) : null}
       </BottomSheet>
+
+      {/* Interactive Calendar Picker for Valid Till Date */}
+      <CalendarPickerSheet
+        visible={activePicker === 'validTillDate'}
+        value={draft.validTillDate}
+        onSelect={(formattedDate) => {
+          if (validationError) setValidationError(null);
+          onChangeDraft((prev) => ({ ...prev, validTillDate: formattedDate }));
+        }}
+        onClose={() => setActivePicker(null)}
+      />
     </View>
   );
 };
@@ -505,7 +478,7 @@ const createStyles = (t: AppTheme) => {
       backgroundColor: isDark ? t.surfaceAlt : 'rgba(255, 255, 255, 0.72)',
       borderWidth: 1,
       borderColor: isDark ? t.border : 'rgba(255, 255, 255, 0.9)',
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     listingsLinkText: {
       fontSize: 12,
@@ -541,7 +514,7 @@ const createStyles = (t: AppTheme) => {
       borderColor: fieldBorder,
       alignItems: 'center',
       justifyContent: 'center',
-      ...Shadows.card,
+      ...iosShadow(Shadows.card),
     },
     fieldsStack: {
       gap: 10,

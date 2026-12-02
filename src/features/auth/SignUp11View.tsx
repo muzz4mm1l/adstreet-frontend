@@ -15,6 +15,7 @@ import { GradientButton } from '@/components/ui/GradientButton';
 import { BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { setUserRole, useUserRole, UserRole } from '@/store/userRole';
 
 interface SignUp11ViewProps {
   email: string;
@@ -24,6 +25,11 @@ interface SignUp11ViewProps {
   onSignUp: () => void;
   onSocialLogin: (provider: SocialProvider) => void;
 }
+
+const ROLE_OPTIONS: { id: UserRole; title: string; sub: string; icon: React.ComponentProps<typeof Ionicons>['name'] }[] = [
+  { id: 'seeker', title: 'Post Ads', sub: 'Job Seeker', icon: 'megaphone-outline' },
+  { id: 'provider', title: 'Find Work', sub: 'Freelancer', icon: 'briefcase-outline' },
+];
 
 /**
  * Sign up 11 — Log in
@@ -41,6 +47,7 @@ export const SignUp11View: React.FC<SignUp11ViewProps> = ({
   const theme = useAppTheme();
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const role = useUserRole();
 
   const handleSignIn = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -132,6 +139,35 @@ export const SignUp11View: React.FC<SignUp11ViewProps> = ({
         </View>
       </View>
 
+      {/* Which side of AdStreet this account uses: ad creator or freelancer */}
+      <View style={styles.roleGroup}>
+        <Text style={styles.roleHeading}>Continue as</Text>
+        <View style={styles.roleRow} accessibilityRole="radiogroup">
+          {ROLE_OPTIONS.map((opt) => {
+            const active = role === opt.id;
+            return (
+              <TouchableOpacity
+                key={opt.id}
+                activeOpacity={0.85}
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => {});
+                  setUserRole(opt.id);
+                }}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={`${opt.title}, ${opt.sub}`}
+                style={[styles.roleOption, active && styles.roleOptionActive]}>
+                <Ionicons name={opt.icon} size={18} color={active ? '#FFFFFF' : BrandColors.primary} />
+                <View>
+                  <Text style={[styles.roleTitle, active && styles.roleTitleActive]}>{opt.title}</Text>
+                  <Text style={[styles.roleSub, active && styles.roleSubActive]}>{opt.sub}</Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
       {/* Primary Sign In CTA with Red Gradient & Arrow */}
       <GradientButton
         title="Sign in"
@@ -205,7 +241,51 @@ const createStyles = (t: AppTheme) =>
     paddingHorizontal: 16,
   },
   formGroup: {
+    marginBottom: 12,
+  },
+  roleGroup: {
     marginBottom: 16,
+    gap: 8,
+  },
+  roleHeading: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: t.textSecondary,
+  },
+  roleRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  roleOption: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: Radii.md,
+    backgroundColor: t.surfaceAlt,
+    borderWidth: 1,
+    borderColor: t.border,
+  },
+  roleOptionActive: {
+    backgroundColor: BrandColors.primary,
+    borderColor: BrandColors.primary,
+  },
+  roleTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: t.text,
+  },
+  roleTitleActive: {
+    color: '#FFFFFF',
+  },
+  roleSub: {
+    fontSize: 11,
+    color: t.textMuted,
+  },
+  roleSubActive: {
+    color: 'rgba(255,255,255,0.85)',
   },
   inputWrapper: {
     position: 'relative',

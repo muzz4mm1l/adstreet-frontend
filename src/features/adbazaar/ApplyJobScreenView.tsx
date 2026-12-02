@@ -1,8 +1,8 @@
 import React, { useRef, useState } from 'react';
+import { playSound } from '@/store/sound';
 import {
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -16,6 +16,7 @@ import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import Animated, { FadeInDown, FadeInRight, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { ScreenStatusBar } from '@/components/navigation/ScreenStatusBar';
 import { SwipeBackContainer, SwipeBackHandle } from '@/components/navigation/SwipeBackContainer';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
@@ -33,14 +34,13 @@ const LIGHT_WASH = '#F7CFD1';
 const DARK_WASH = '#3A1418';
 const ADCOIN_COST = 16;
 
-const RATE_OPTIONS = ['PKR 50,000 – 60,000', 'PKR 60,000 – 70,000', 'PKR 70,000 – 80,000', 'PKR 80,000 +'];
 const RATING_TAGS = ['Great communication', 'On time', 'Fair budget', 'Clear brief', 'Would work again'];
 
 interface Props {
   job: JobListing;
   onBack: () => void;
   renderPreviousScreen?: () => React.ReactNode;
-  onSubmitted?: (job: JobListing) => void;
+  onSubmitted?: (job: JobListing, details: { message: string; budget: string }) => void;
 }
 
 /** "26-September-2026" -> "26-Sep-2026". */
@@ -54,7 +54,7 @@ const initialsOf = (name: string) =>
     .map((w) => w[0]?.toUpperCase())
     .join('') || 'AD';
 
-/** A tappable field that expands an inline list of options (used for rate and rating tags). */
+/** A tappable field that expands an inline list of options (used for rating tags). */
 const SelectField: React.FC<{
   placeholder: string;
   value: string | null;
@@ -114,9 +114,10 @@ export const ApplyJobScreenView: React.FC<Props> = ({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const swipeBackRef = useRef<SwipeBackHandle>(null);
+  const sticky = useStickyBar(180);
 
   const [proposal, setProposal] = useState('');
-  const [rate, setRate] = useState<string | null>(null);
+  const [budget, setBudget] = useState('');
   const [attachment, setAttachment] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
@@ -148,12 +149,13 @@ export const ApplyJobScreenView: React.FC<Props> = ({
     return null;
   };
 
-  const canSubmit = proposal.trim().length > 0 && rate !== null;
+  const canSubmit = proposal.trim().length > 0 && budget.trim().length > 0;
   const submit = () => {
     if (!canSubmit || submitted) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     setSubmitted(true);
-    onSubmitted?.(job);
+    playSound('success');
+    onSubmitted?.(job, { message: proposal.trim(), budget: budget.trim() });
   };
 
   return (
@@ -169,7 +171,10 @@ export const ApplyJobScreenView: React.FC<Props> = ({
         <ScreenStatusBar style={theme.statusBar} />
 
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView
+          <Animated.ScrollView
+            ref={sticky.scrollRef}
+            onScroll={sticky.onScroll}
+            scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE + 12 }}>
@@ -207,12 +212,6 @@ export const ApplyJobScreenView: React.FC<Props> = ({
                 </View>
 
                 <View style={styles.summaryRow}>
-                  <View style={styles.locationRow}>
-                    <Ionicons name="location" size={11} color={ACCENT} />
-                    <Text style={styles.locationText} numberOfLines={1}>
-                      {job.location ?? 'Remote'}
-                    </Text>
-                  </View>
                   <View style={styles.factPill}>
                     <Text style={styles.factLabel}>Budget: </Text>
                     <Text style={styles.factValue}>{job.budgetShort ?? job.budget}</Text>
@@ -240,10 +239,30 @@ export const ApplyJobScreenView: React.FC<Props> = ({
               <Text style={styles.sectionTitle} accessibilityRole="header">
                 Apply to this role
               </Text>
+              <View style={styles.field} accessibilityLabel={`Ad name: ${job.title}`}>
+                <Text style={styles.fieldText} numberOfLines={1}>
+                  {job.title}
+                </Text>
+              </View>
+              <View style={styles.field}>
+                <TextInput
+                  value={budget}
+                  onChangeText={(v) => setBudget(v.replace(/[^0-9]/g, ''))}
+                  placeholder="Budget (PKR) *"
+                  placeholderTextColor={theme.textMuted}
+                  keyboardType="number-pad"
+                  underlineColorAndroid="transparent"
+                  selectionColor={ACCENT}
+                  cursorColor={ACCENT}
+                  editable={!submitted}
+                  style={styles.fieldInput}
+                  accessibilityLabel="Budget in PKR"
+                />
+              </View>
               <TextInput
                 value={proposal}
                 onChangeText={setProposal}
-                placeholder="Proposal Message"
+                placeholder="Proposal Content *"
                 placeholderTextColor={theme.textMuted}
                 multiline
                 textAlignVertical="top"
@@ -253,9 +272,8 @@ export const ApplyJobScreenView: React.FC<Props> = ({
                 cursorColor={ACCENT}
                 editable={!submitted}
                 style={styles.textArea}
-                accessibilityLabel="Proposal message"
+                accessibilityLabel="Proposal content"
               />
-              <SelectField placeholder="Proposed Rate *" value={rate} options={RATE_OPTIONS} onChange={setRate} />
 
               <Text style={[styles.sectionTitle, styles.sectionGap]}>Attachment Upload</Text>
               <View style={styles.field}>
@@ -296,9 +314,9 @@ export const ApplyJobScreenView: React.FC<Props> = ({
                 onPress={submit}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: !canSubmit || submitted }}
-                accessibilityLabel="Submit application"
+                accessibilityLabel="Submit proposal"
                 style={[styles.submitBtn, (!canSubmit || submitted) && styles.submitBtnOff, submitted && styles.submitBtnDone]}>
-                <Text style={styles.submitText}>{submitted ? 'Application Sent' : 'Submit Application'}</Text>
+                <Text style={styles.submitText}>{submitted ? 'Proposal Sent' : 'Submit Proposal'}</Text>
               </HapticPressable>
 
               {submitted ? (
@@ -310,7 +328,7 @@ export const ApplyJobScreenView: React.FC<Props> = ({
                     accessibilityRole="button"
                     style={styles.linkBtn}>
                     <Ionicons name="star-outline" size={15} color={ACCENT} />
-                    <Text style={styles.linkText}>Rate this job</Text>
+                    <Text style={styles.linkText}>Rate this ad</Text>
                   </HapticPressable>
                   <HapticPressable
                     haptic="selection"
@@ -319,19 +337,20 @@ export const ApplyJobScreenView: React.FC<Props> = ({
                     accessibilityRole="button"
                     style={styles.linkBtn}>
                     <Ionicons name="shield-checkmark-outline" size={15} color={ACCENT} />
-                    <Text style={styles.linkText}>Job dispute</Text>
+                    <Text style={styles.linkText}>Ad dispute</Text>
                   </HapticPressable>
                 </View>
               ) : null}
             </Animated.View>
-          </ScrollView>
+          </Animated.ScrollView>
         </KeyboardAvoidingView>
+        <StickyTopBar logo="adbazaar" sticky={sticky} title="Submit Proposal" onBack={handleHeaderBack} />
 
 
         {/* Ratings dialog */}
         <CenterModal visible={ratingOpen} onClose={() => setRatingOpen(false)}>
           <View style={styles.dialogHeader}>
-            <Text style={styles.dialogTitle}>Ratings to this job</Text>
+            <Text style={styles.dialogTitle}>Ratings to this ad</Text>
             <TouchableOpacity
               onPress={() => setRatingOpen(false)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -414,7 +433,7 @@ export const ApplyJobScreenView: React.FC<Props> = ({
         {/* Dispute dialog */}
         <CenterModal visible={disputeOpen} onClose={() => setDisputeOpen(false)}>
           <View style={styles.dialogHeader}>
-            <Text style={[styles.dialogTitle, styles.centered]}>Job Dispute</Text>
+            <Text style={[styles.dialogTitle, styles.centered]}>Ad Dispute</Text>
             <TouchableOpacity
               onPress={() => setDisputeOpen(false)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -545,6 +564,7 @@ const createStyles = (t: AppTheme) => {
       borderColor: line,
     },
     fieldText: { flex: 1, fontSize: 15, color: ink },
+    fieldInput: { flex: 1, fontSize: 15, color: ink, paddingVertical: 12 },
     fieldPlaceholder: { color: muted },
     optionList: {
       marginTop: 6,

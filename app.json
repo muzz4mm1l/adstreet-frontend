@@ -42,7 +42,9 @@
           "cameraPermission": "AdStreet uses your camera so you can take a profile picture.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-image",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true,

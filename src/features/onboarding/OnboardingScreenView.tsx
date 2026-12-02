@@ -32,7 +32,7 @@ const ONBOARDING_SLIDES: OnboardingSlide[] = [
   {
     id: '1',
     title: "First Industry Platform\nfor Marketing & Advertising\nProfessionals",
-    subtitle: 'One destination for jobs, Gurus, news,\nevents, courses, and podcasts.',
+    subtitle: 'One destination for ads, Gurus, news,\nevents, courses, and podcasts.',
   },
   {
     id: '2',
@@ -42,7 +42,7 @@ const ONBOARDING_SLIDES: OnboardingSlide[] = [
   {
     id: '3',
     title: 'Empower Your Advertising\n& Scale Your Creative\nCareer',
-    subtitle: 'Find top jobs, read breaking industry leaks,\nand showcase your portfolio.',
+    subtitle: 'Find top ads, read breaking industry leaks,\nand showcase your portfolio.',
   },
 ];
 

@@ -36,13 +36,18 @@ import { GlassSurface } from '@/components/ui/GlassSurface';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { SwipeBackContainer } from '@/components/navigation/SwipeBackContainer';
 import { HomeMenu, HomeMenuItem } from './HomeMenu';
+import { setHomeMenuOpen } from '@/store/homeMenu';
 import { BannerCarousel } from './BannerCarousel';
 import { HomeShelf, ShelfItem } from './HomeShelf';
 import type { HomeTab } from './LiquidTabBar';
 import { HomeTopBar } from './HomeTopBar';
 import { FeedError, HomeSkeleton, OfflineBanner, useHomeFeed } from './HomeStates';
 import { GlobalSearchView } from '@/features/search/GlobalSearchView';
+import { NotificationsScreenView } from '@/features/notifications/NotificationsScreenView';
 import { JobPostScreenKey, PostJobFlow } from '@/features/jobpost/PostJobFlow';
+import { RoleBadge } from '@/components/ui/RoleBadge';
+import { FreelancerFlow } from '@/features/freelancer/FreelancerFlow';
+import { useUserRole } from '@/store/userRole';
 import { JobListing } from '@/features/adbazaar/PopularJobs';
 // import { LockedOverlay } from './LockedOverlay'; // lock overlay disabled for now
 import {
@@ -221,7 +226,20 @@ const FEATURED_LISTINGS: ShelfItem[] = [
   },
 ];
 
+/** Latest side-menu actions of the live Home screen, read by the shell-level menu host. */
+export interface HomeMenuHandlers {
+  onSelectCategory: (id: string) => void;
+  onOpenAdsListing: () => void;
+  onSelectItem: (item: HomeMenuItem) => void;
+  onLogout: () => void;
+}
+
 interface HomeScreenViewProps {
+  /**
+   * When the app shell hosts the side menu (outside the Android blur target, where a Modal does
+   * not show), Home only toggles `menuOpen` and publishes its handlers here.
+   */
+  menuHandlersRef?: React.MutableRefObject<HomeMenuHandlers | null>;
   onSelectCategory?: (category: CategoryCardData) => void;
   onOpenMenu?: () => void;
   onOpenSearch?: () => void;
@@ -241,14 +259,19 @@ interface HomeScreenViewProps {
   /** Switch tab from outside (floating bar tapped on an inner page). `n` changes on every request. */
   /** Controlled active tab + change handler (the app shell owns the floating tab bar). */
   tab?: HomeTab;
+  /** Increments on every tap of the + tab (even when already on it). */
+  addTapKey?: number;
   onTabChange?: (tab: HomeTab) => void;
   /** Opens job details when user selects a job from Global Search. */
   onPressJob?: (job: JobListing) => void;
   /** Opens full AdBazaar page from Search's View All action. */
   onOpenAdBazaar?: () => void;
+  /** Opens global AdLeaks page from Home shelf or Global Search. */
+  onOpenAdLeaks?: () => void;
 }
 
 export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
+  menuHandlersRef,
   onSelectCategory,
   onOpenMenu,
   onOpenSearch,
@@ -261,13 +284,16 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   initialTab = 'home',
   initialJobStep,
   tab: tabProp,
+  addTapKey,
   onTabChange,
   onPressJob,
   onOpenAdBazaar,
+  onOpenAdLeaks,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   const feed = useHomeFeed();
+  const role = useUserRole();
 
   // Scroll-linked chrome: a slim sticky bar fades in once the big header has scrolled away, and a
   // back-to-top button appears further down. Scroll position lives in a shared value (UI thread);
@@ -301,7 +327,13 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
   const insets = useSafeAreaInsets();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const hostedMenu = !!menuHandlersRef;
+  const [localMenuOpen, setLocalMenuOpen] = useState(false);
+  const menuOpen = localMenuOpen;
+  const setMenuOpen = (open: boolean) => {
+    if (hostedMenu) setHomeMenuOpen(open);
+    else setLocalMenuOpen(open);
+  };
   // taps on locked cards, per category: drives the lock's rattle
   const [lockPings, setLockPings] = useState<Record<string, number>>({});
   const handleCategoryPress = (cat: CategoryCardData) => {
@@ -323,6 +355,13 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
     const category = CATEGORIES.find((c) => c.id === id);
     if (category) onSelectCategory?.(category);
   };
+  // Side menu > AdBazaar > Ads Listing: open the "+" flow straight on My Listings.
+  const [listingsRequested, setListingsRequested] = useState(false);
+  const handleOpenAdsListing = () => {
+    setMenuOpen(false);
+    setListingsRequested(true);
+    setActiveTab('add');
+  };
   const handleMenuItem = (item: HomeMenuItem) => {
     setMenuOpen(false);
     onMenuSelect?.(item);
@@ -339,6 +378,12 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   };
   const [internalTab, setInternalTab] = useState<HomeTab>(initialTab);
   const activeTab = tabProp ?? internalTab;
+  useEffect(() => {
+    setListingsRequested(false); // the + tab always starts on the Post an Ad form
+  }, [addTapKey]);
+  useEffect(() => {
+    if (activeTab !== 'add') setListingsRequested(false);
+  }, [activeTab]);
   const setActiveTab = (next: HomeTab) => {
     setInternalTab(next);
     onTabChange?.(next);
@@ -355,6 +400,16 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
 
   // The container plays the back haptic. From another tab, back just returns to the Home tab
   // (no screen change, so no slide); from the Home tab it leaves the screen.
+  useEffect(() => {
+    if (!menuHandlersRef) return;
+    menuHandlersRef.current = {
+      onSelectCategory: handleMenuCategory,
+      onOpenAdsListing: handleOpenAdsListing,
+      onSelectItem: handleMenuItem,
+      onLogout: handleLogout,
+    };
+  });
+
   const handleBack = () => {
     if (activeTab !== 'home') {
       setActiveTab('home');
@@ -469,11 +524,16 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   return (
     <SwipeBackContainer
       onBack={handleBack}
+      enabled={activeTab !== 'add'}
       backgroundColor={theme.canvas}
       renderPrevious={activeTab === 'home' && onBack ? renderPreviousScreen : undefined}>
       <View style={styles.rootContainer}>
         <ScreenStatusBar
-          style={activeTab === 'search' || activeTab === 'add' ? theme.statusBar : 'light'}
+          style={
+            activeTab === 'search' || activeTab === 'add' || activeTab === 'notifications'
+              ? theme.statusBar
+              : 'light'
+          }
         />
         <View style={styles.blurTarget}>
           <OfflineBanner top={insets.top + 8} />
@@ -510,7 +570,10 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
               <HomeTopBar
                 onOpenMenu={openMenu}
                 onOpenSearch={openGlobalSearch}
-                onOpenNotifications={onOpenNotifications}
+                onOpenNotifications={() => {
+                  setActiveTab('notifications');
+                  onOpenNotifications?.();
+                }}
               />
 
               {/* Hero banner carousel: coverflow with parallax and timed progress pill */}
@@ -519,7 +582,10 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
 
             {/* 2. Categories Section */}
             <View style={styles.bodySection}>
-              <Text style={styles.sectionHeading}>Categories</Text>
+              <View style={styles.headingRow}>
+                <Text style={[styles.sectionHeading, styles.headingText]}>Categories</Text>
+                <RoleBadge />
+              </View>
 
               {/* 2-Column Grid */}
               <View style={styles.gridContainer}>
@@ -630,7 +696,11 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
               {feed.status === 'ready' && (
                 <>
                   <SectionDivider />
-                  <HomeShelf title="Explore market's fresh leaks" items={FRESH_LEAKS} />
+                  <HomeShelf
+                    title="Explore market's fresh leaks"
+                    items={FRESH_LEAKS}
+                    onPressItem={() => onOpenAdLeaks?.()}
+                  />
                   <SectionDivider />
                   <HomeShelf title="Featured Listings" items={FEATURED_LISTINGS} />
 
@@ -713,6 +783,22 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
             </Animated.View>
           )}
 
+          {/* Notifications Tab Screen (renders above Home feed, beneath floating tab bar) */}
+          {activeTab === 'notifications' && (
+            <View style={[StyleSheet.absoluteFill, styles.searchOverlay]}>
+              <NotificationsScreenView
+                onOpenMenu={openMenu}
+                onOpenSearch={openGlobalSearch}
+                onNavigateTarget={(target) => {
+                  if (target === 'adbazaar') onOpenAdBazaar?.();
+                  else if (target === 'adleaks') onOpenAdLeaks?.();
+                  else if (target === 'payments') onMenuSelect?.('settings');
+                  else if (target === 'chat') setActiveTab('chat');
+                }}
+              />
+            </View>
+          )}
+
           {/* Global Search Tab Screen (renders above Home feed, beneath floating tab bar) */}
           {activeTab === 'search' && (
             <View style={[StyleSheet.absoluteFill, styles.searchOverlay]}>
@@ -724,6 +810,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                 }}
                 onPressJob={onPressJob}
                 onOpenAdBazaar={onOpenAdBazaar}
+                onOpenAdLeaks={onOpenAdLeaks}
                 onPostJob={() => setActiveTab('add')}
               />
             </View>
@@ -732,8 +819,21 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
           {/* Add a Job Post Flow (renders above Home feed when '+' tab is selected) */}
           {activeTab === 'add' && (
             <View style={[StyleSheet.absoluteFill, styles.searchOverlay]}>
-              <PostJobFlow
-                initialScreen={initialJobStep}
+              {role === 'provider' ? (
+                <FreelancerFlow
+                  onClose={() => setActiveTab('home')}
+                  onOpenMenu={openMenu}
+                  onOpenSearch={() => setActiveTab('search')}
+                  onOpenNotifications={() => {
+                    setActiveTab('notifications');
+                    onOpenNotifications?.();
+                  }}
+                  onBrowseJobs={onOpenAdBazaar}
+                />
+              ) : (
+                <PostJobFlow
+                initialScreen={listingsRequested ? 'listings' : initialJobStep}
+                resetToken={addTapKey}
                 onClose={() => setActiveTab('home')}
                 onOpenMenu={openMenu}
                 onOpenSearch={() => setActiveTab('search')}
@@ -742,18 +842,22 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                   onOpenNotifications?.();
                 }}
               />
+              )}
             </View>
           )}
         </View>
 
       </View>
-      <HomeMenu
-        visible={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onSelectCategory={handleMenuCategory}
-        onSelectItem={handleMenuItem}
-        onLogout={handleLogout}
-      />
+      {hostedMenu ? null : (
+        <HomeMenu
+          visible={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          onSelectCategory={handleMenuCategory}
+          onOpenAdsListing={handleOpenAdsListing}
+          onSelectItem={handleMenuItem}
+          onLogout={handleLogout}
+        />
+      )}
     </SwipeBackContainer>
   );
 };
@@ -966,6 +1070,17 @@ const createStyles = (t: AppTheme) =>
     bodySection: {
       paddingHorizontal: 20,
       paddingTop: 20,
+    },
+    headingRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 10,
+      marginBottom: 12,
+    },
+    headingText: {
+      marginBottom: 0,
+      flexShrink: 1,
     },
     sectionHeading: {
       fontSize: 26,

@@ -253,6 +253,13 @@ export const Shadows = {
 } as const;
 
 /**
+ * Android draws `elevation` shadows THROUGH translucent backgrounds (faceted hexagon/square shapes
+ * show up inside glass chips, cards and boxes). Wrap shadow tokens used on translucent surfaces:
+ * iOS keeps the soft shadow, Android gets none.
+ */
+export const iosShadow = (shadow: object | undefined) => (Platform.OS === 'android' ? undefined : shadow);
+
+/**
  * Backward-compatible exports for existing components
  */
 export const Colors = {

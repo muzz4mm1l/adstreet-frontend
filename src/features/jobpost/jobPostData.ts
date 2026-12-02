@@ -279,3 +279,72 @@ export const makeCompanyInitials = (name: string): string => {
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return `${words[0][0]}${words[1][0]}`.toUpperCase();
 };
+
+export type ProposalStatus = 'Pending' | 'Shortlisted' | 'Accepted' | 'Rejected';
+
+export interface AdProposal {
+  id: string;
+  name: string;
+  initials: string;
+  avatarColors: readonly [string, string];
+  role: string;
+  rating: number;
+  /** Proposal fields: Ad Name, Budget (PKR), Status, Proposal Content. */
+  adName: string;
+  budgetPkr: string;
+  status: ProposalStatus;
+  content: string;
+  timeAgo: string;
+}
+
+const PROPOSAL_POOL: AdProposal[] = [
+  {
+    id: 'p1',
+    name: 'Ayesha Khan',
+    initials: 'AK',
+    avatarColors: ['#EC2029', '#781016'],
+    role: 'Senior Copywriter',
+    rating: 4.9,
+    adName: '',
+    budgetPkr: '75,000',
+    status: 'Shortlisted',
+    content:
+      'I have 6 years of ATL/BTL experience with FMCG brands and can start this week. Happy to share relevant samples.',
+    timeAgo: '2h ago',
+  },
+  {
+    id: 'p2',
+    name: 'Hamza Raza',
+    initials: 'HR',
+    avatarColors: ['#2563EB', '#1E3A8A'],
+    role: 'Creative Strategist',
+    rating: 4.7,
+    adName: '',
+    budgetPkr: '70,000',
+    status: 'Pending',
+    content:
+      'Your brief fits my last three campaign launches. I can deliver the first concepts within 3 days.',
+    timeAgo: '5h ago',
+  },
+  {
+    id: 'p3',
+    name: 'Sana Malik',
+    initials: 'SM',
+    avatarColors: ['#0D9488', '#115E59'],
+    role: 'Brand Designer',
+    rating: 4.8,
+    adName: '',
+    budgetPkr: '80,000',
+    status: 'Pending',
+    content:
+      'Portfolio attached. I specialise in identity systems and social-first creative, and I work with fast turnarounds.',
+    timeAgo: 'Yesterday',
+  },
+];
+
+/** Placeholder until the API exists: proposals received for a posted ad. */
+export const getProposalsForAd = (job: PostedJobItem): AdProposal[] => {
+  if (job.status === 'Closed' || job.status === 'Expired') return PROPOSAL_POOL.slice(0, 1).map((p) => ({ ...p, adName: job.title, status: 'Rejected' as const }));
+  const n = job.id === 'my-job-1' ? 3 : job.id === 'my-job-2' ? 2 : job.id.startsWith('job-') ? 0 : 1;
+  return PROPOSAL_POOL.slice(0, n).map((p) => ({ ...p, adName: job.title }));
+};

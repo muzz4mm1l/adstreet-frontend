@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -19,11 +19,13 @@ import { HapticPressable } from '@/components/ui/HapticPressable';
 import { AnimationPresets, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { useUserRole } from '@/store/userRole';
+import { RoleBadge } from '@/components/ui/RoleBadge';
 import { RegionSelector } from './RegionSelector';
 import { LiquidThemeSwitch } from '@/components/ui/LiquidThemeSwitch';
 import { setThemePreference } from '@/theme/themePreference';
 
-export type HomeMenuItem = 'settings' | 'account' | 'help';
+export type HomeMenuItem = 'settings' | 'profile' | 'help';
 
 /** Ids match `CategoryCardData.type` on the Home screen. */
 const CATEGORY_LINKS = [
@@ -41,6 +43,8 @@ export interface HomeMenuProps {
   visible: boolean;
   onClose: () => void;
   onSelectCategory: (id: string) => void;
+  /** Job Seekers: AdBazaar > Ads Listing opens My Listings. */
+  onOpenAdsListing?: () => void;
   onSelectItem: (item: HomeMenuItem) => void;
   onLogout: () => void;
 }
@@ -53,6 +57,7 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
   visible,
   onClose,
   onSelectCategory,
+  onOpenAdsListing,
   onSelectItem,
   onLogout,
 }) => {
@@ -61,6 +66,8 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
   const reduceMotion = useReducedMotion();
   const [expanded, setExpanded] = useState(true);
   const chevron = useSharedValue(1);
+  const role = useUserRole();
+  const [bazaarOpen, setBazaarOpen] = useState(false);
 
   const toggleCategories = () => {
     const next = !expanded;
@@ -72,15 +79,16 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
   }));
 
   const enter = (index: number) =>
-    reduceMotion ? undefined : FadeInLeft.delay(80 + index * 35).duration(260);
+    reduceMotion || Platform.OS === 'android' ? undefined : FadeInLeft.delay(80 + index * 35).duration(260);
 
   return (
     <SideDrawer visible={visible} onClose={onClose}>
-      <View
-        style={[
-          styles.content,
-          { paddingTop: insets.top + 24, paddingBottom: Math.max(insets.bottom, 16) + 28 },
-        ]}>
+      <View style={styles.menuRoot}>
+      <ScrollView
+        style={styles.menuScroll}
+        showsVerticalScrollIndicator={false}
+        bounces={false}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 24 }]}>
         {/* Brand */}
         <Animated.View entering={enter(0)} style={styles.brandRow}>
           <Image
@@ -89,6 +97,8 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
             contentFit="contain"
           />
           <Text style={styles.brandText}>ADSTREET</Text>
+          <View style={styles.brandSpacer} />
+          <RoleBadge />
         </Animated.View>
 
         {/* Categories (expandable) */}
@@ -120,20 +130,59 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
               entering={FadeIn.duration(180)}
               exiting={FadeOut.duration(120)}
               style={styles.categoryList}>
-              {CATEGORY_LINKS.map((category) => (
-                <HapticPressable
-                  key={category.id}
-                  haptic="selection"
-                  scaleTo={0.98}
-                  borderRadius={Radii.sm}
-                  onPress={() => onSelectCategory(category.id)}
-                  accessibilityRole="button"
-                  accessibilityLabel={category.label}
-                  style={styles.categoryRow}>
-                  <View style={[styles.dot, { backgroundColor: category.color }]} />
-                  <Text style={styles.categoryText}>{category.label}</Text>
-                </HapticPressable>
-              ))}
+              {CATEGORY_LINKS.map((category) => {
+                const hasDropdown = category.id === 'adbazaar' && role === 'seeker';
+                return (
+                  <View key={category.id}>
+                    <View style={styles.categoryLine}>
+                      <HapticPressable
+                        haptic="selection"
+                        scaleTo={0.98}
+                        borderRadius={Radii.sm}
+                        onPress={() => onSelectCategory(category.id)}
+                        accessibilityRole="button"
+                        accessibilityLabel={category.label}
+                        style={[styles.categoryRow, styles.flexOne]}>
+                        <View style={[styles.dot, { backgroundColor: category.color }]} />
+                        <Text style={styles.categoryText}>{category.label}</Text>
+                      </HapticPressable>
+                      {hasDropdown ? (
+                        <HapticPressable
+                          haptic="selection"
+                          scaleTo={0.92}
+                          borderRadius={Radii.sm}
+                          onPress={() => setBazaarOpen((o) => !o)}
+                          hitSlop={6}
+                          accessibilityRole="button"
+                          accessibilityLabel="AdBazaar options"
+                          accessibilityState={{ expanded: bazaarOpen }}
+                          style={styles.dropdownToggle}>
+                          <Ionicons
+                            name={bazaarOpen ? 'chevron-up' : 'chevron-down'}
+                            size={16}
+                            color={BrandColors.primary}
+                          />
+                        </HapticPressable>
+                      ) : null}
+                    </View>
+                    {hasDropdown && bazaarOpen ? (
+                      <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(110)}>
+                        <HapticPressable
+                          haptic="selection"
+                          scaleTo={0.98}
+                          borderRadius={Radii.sm}
+                          onPress={() => onOpenAdsListing?.()}
+                          accessibilityRole="button"
+                          accessibilityLabel="Ads Listing"
+                          style={styles.subRow}>
+                          <Ionicons name="list-outline" size={15} color={BrandColors.primary} />
+                          <Text style={styles.subText}>Ads Listing</Text>
+                        </HapticPressable>
+                      </Animated.View>
+                    ) : null}
+                  </View>
+                );
+              })}
             </Animated.View>
           )}
         </Animated.View>
@@ -143,7 +192,7 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
           <View style={styles.divider} />
           <MenuRow icon="settings-outline" label="Settings" onPress={() => onSelectItem('settings')} />
           <View style={styles.divider} />
-          <MenuRow icon="person-outline" label="Account" onPress={() => onSelectItem('account')} />
+          <MenuRow icon="person-outline" label="My Profile" onPress={() => onSelectItem('profile')} />
           <View style={styles.divider} />
           <MenuRow icon="headset-outline" label="Help & Support" onPress={() => onSelectItem('help')} />
         </Animated.View>
@@ -160,6 +209,10 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
           <ThemeSwitcher />
         </Animated.View>
 
+      </ScrollView>
+
+      {/* Log out stays pinned at the bottom so it is never hidden */}
+      <View style={[styles.logoutFooter, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
         {/* Log out */}
         <Animated.View entering={enter(3)}>
           <HapticPressable
@@ -174,6 +227,7 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
             <Text style={styles.logoutText}>Log out</Text>
           </HapticPressable>
         </Animated.View>
+      </View>
       </View>
     </SideDrawer>
   );
@@ -216,8 +270,18 @@ const MenuRow: React.FC<{ icon: IconName; label: string; onPress: () => void }> 
 
 const createStyles = (t: AppTheme) =>
   StyleSheet.create({
-  content: {
+  menuRoot: {
     flex: 1,
+  },
+  menuScroll: {
+    flex: 1,
+  },
+  logoutFooter: {
+    paddingHorizontal: 18,
+    paddingTop: 4,
+  },
+  content: {
+    flexGrow: 1,
     paddingHorizontal: 18,
   },
   brandRow: {
@@ -230,6 +294,9 @@ const createStyles = (t: AppTheme) =>
     width: 30,
     height: 30,
     marginEnd: 8,
+  },
+  brandSpacer: {
+    flex: 1,
   },
   brandText: {
     fontSize: 16,
@@ -253,6 +320,32 @@ const createStyles = (t: AppTheme) =>
   categoryList: {
     paddingTop: 8,
     paddingBottom: 6,
+  },
+  flexOne: {
+    flex: 1,
+  },
+  categoryLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  dropdownToggle: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  subRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 40,
+    marginStart: 40,
+    paddingHorizontal: 10,
+  },
+  subText: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: t.text,
   },
   categoryRow: {
     flexDirection: 'row',
@@ -308,6 +401,7 @@ const createStyles = (t: AppTheme) =>
   },
   spacer: {
     flex: 1,
+    minHeight: 12,
   },
   logoutRow: {
     flexDirection: 'row',

@@ -150,6 +150,9 @@ export const RadarGraphic: React.FC<RadarGraphicProps> = ({
     const currentTranslateY = isSpinning ? emblemTranslateY.value : 0;
 
     return {
+      // While the Splash logo performs the flip, this emblem stays hidden: two logos flipping in
+      // lockstep read as a duplicate. It appears (already at rest) the moment Splash unmounts.
+      opacity: isSpinning ? 0 : 1,
       transform: [
         { perspective: 800 },
         { translateY: currentTranslateY },
