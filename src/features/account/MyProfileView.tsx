@@ -12,6 +12,7 @@ import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
 import { SocialLinkItem, useAccountState } from '@/store/account';
 import { AppTheme, withAlpha } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AccountProfileHeader } from './AccountProfileHeader';
 
 type ProfileTab = 'about' | 'services' | 'activity' | 'reviews';
@@ -123,6 +124,8 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
     ? undefined
     : (tabDir === 'forward' ? FadeInRight : FadeInLeft).duration(210);
 
+  const sticky = useStickyBar(160);
+
   return (
     <View style={styles.root}>
       <AccountProfileHeader
@@ -135,7 +138,10 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
         onPressSettings={onOpenSettings}
       />
 
-      <ScrollView
+      <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+        ref={sticky.scrollRef}
+        onScroll={sticky.onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -314,7 +320,8 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
             </View>
           )}
         </Animated.View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <StickyTopBar sticky={sticky} title="My Profile" logo="adstreet" onBack={onBack} />
     </View>
   );
 };

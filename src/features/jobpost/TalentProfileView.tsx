@@ -97,7 +97,7 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
         styles.root,
         { backgroundColor: isDark ? theme.canvas : JOBPOST_PALETTE.lightCanvas },
       ]}>
-      <Animated.ScrollView
+      <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         ref={sticky.scrollRef}
         onScroll={sticky.onScroll}
         scrollEventThrottle={16}

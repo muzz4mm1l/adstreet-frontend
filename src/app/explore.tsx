@@ -33,7 +33,7 @@ export default function TabTwoScreen() {
   });
 
   return (
-    <ScrollView
+    <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
       style={[styles.scrollView, { backgroundColor: theme.background }]}
       contentInset={insets}
       contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>

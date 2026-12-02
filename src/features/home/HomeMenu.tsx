@@ -84,7 +84,7 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
   return (
     <SideDrawer visible={visible} onClose={onClose}>
       <View style={styles.menuRoot}>
-      <ScrollView
+      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         style={styles.menuScroll}
         showsVerticalScrollIndicator={false}
         bounces={false}

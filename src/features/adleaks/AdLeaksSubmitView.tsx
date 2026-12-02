@@ -170,7 +170,7 @@ export const AdLeaksSubmitView: React.FC<AdLeaksSubmitViewProps> = ({
       <KeyboardAvoidingView
         style={styles.flexOne}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Animated.ScrollView
+        <Animated.ScrollView keyboardDismissMode="on-drag"
           ref={sticky.scrollRef}
           onScroll={sticky.onScroll}
           scrollEventThrottle={16}

@@ -171,7 +171,7 @@ export const ApplyJobScreenView: React.FC<Props> = ({
         <ScreenStatusBar style={theme.statusBar} />
 
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <Animated.ScrollView
+          <Animated.ScrollView keyboardDismissMode="on-drag"
             ref={sticky.scrollRef}
             onScroll={sticky.onScroll}
             scrollEventThrottle={16}

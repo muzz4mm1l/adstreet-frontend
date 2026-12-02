@@ -26,7 +26,7 @@ type Stops = readonly [string, string, ...string[]];
 const RED = BrandColors.primary;
 const SERIF = DisplayFont.bold;
 const PAGE_PAD = 20;
-const BANNER_RADIUS = 16;
+const BANNER_RADIUS = 0; // sharp corners, edge-to-edge
 const BANNER_ASPECT = 2.34; // advision-banner.jpg is 1170 x 500
 
 /* -------------------------------------------------------------------------- */

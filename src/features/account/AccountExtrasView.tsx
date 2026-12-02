@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -27,6 +26,8 @@ import {
 } from '@/store/account';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { appToast } from '@/lib/toast';
 import { AccountProfileHeader } from './AccountProfileHeader';
 
 interface SubViewProps {
@@ -64,12 +65,15 @@ export const PaymentMethodsView: React.FC<SubViewProps> = ({
       return;
     }
     setFormErr(null);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    const digits = cleanDigits.slice(-4);
     addPaymentMethod(brand, cleanDigits, expiry.trim());
     setLast4('');
     setExpiry('');
     setAddOpen(false);
+    appToast.success('Card added', `${brand} ending in ${digits} is now your default method.`);
   };
+
+  const sticky = useStickyBar(160);
 
   return (
     <View style={styles.root}>
@@ -82,7 +86,10 @@ export const PaymentMethodsView: React.FC<SubViewProps> = ({
         onPressEdit={onEditProfile}
       />
 
-      <ScrollView
+      <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+        ref={sticky.scrollRef}
+        onScroll={sticky.onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -146,7 +153,8 @@ export const PaymentMethodsView: React.FC<SubViewProps> = ({
             </View>
           )}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <StickyTopBar sticky={sticky} title="Payment Methods" logo="adstreet" onBack={onBack} />
 
       <BottomSheet visible={addOpen} onClose={() => setAddOpen(false)}>
         <Text style={styles.sheetTitle}>Add Payment Card</Text>
@@ -210,6 +218,8 @@ export const SecuritySettingsView: React.FC<SubViewProps> = ({
   const account = useAccountState();
   const [passwordSent, setPasswordSent] = useState(false);
 
+  const sticky = useStickyBar(160);
+
   return (
     <View style={styles.root}>
       <AccountProfileHeader
@@ -221,7 +231,10 @@ export const SecuritySettingsView: React.FC<SubViewProps> = ({
         onPressEdit={onEditProfile}
       />
 
-      <ScrollView
+      <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+        ref={sticky.scrollRef}
+        onScroll={sticky.onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -294,7 +307,8 @@ export const SecuritySettingsView: React.FC<SubViewProps> = ({
             </View>
           </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <StickyTopBar sticky={sticky} title="Security" logo="adstreet" onBack={onBack} />
     </View>
   );
 };
@@ -331,13 +345,15 @@ export const HelpSupportView: React.FC<SubViewProps> = ({
 
   const handleSubmit = () => {
     if (!message.trim()) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
+      appToast.error('Message required', 'Please describe your question before sending.');
       return;
     }
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     setMessage('');
     setSent(true);
+    appToast.success('Request submitted', 'Our Karachi support team will reply within 24h.');
   };
+
+  const sticky = useStickyBar(160);
 
   return (
     <View style={styles.root}>
@@ -353,7 +369,10 @@ export const HelpSupportView: React.FC<SubViewProps> = ({
       <KeyboardAvoidingView
         style={styles.flexOne}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
+        <Animated.ScrollView keyboardDismissMode="on-drag"
+          ref={sticky.scrollRef}
+          onScroll={sticky.onScroll}
+          scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
@@ -418,8 +437,9 @@ export const HelpSupportView: React.FC<SubViewProps> = ({
               </HapticPressable>
             </View>
           </View>
-        </ScrollView>
+        </Animated.ScrollView>
       </KeyboardAvoidingView>
+      <StickyTopBar sticky={sticky} title="Help & Support" logo="adstreet" onBack={onBack} />
     </View>
   );
 };

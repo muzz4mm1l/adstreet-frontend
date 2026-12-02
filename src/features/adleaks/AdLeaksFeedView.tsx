@@ -366,7 +366,7 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
         styles.root,
         { backgroundColor: isDark ? theme.canvas : ADLEAKS_PALETTE.lightCanvas },
       ]}>
-      <Animated.FlatList
+      <Animated.FlatList keyboardDismissMode="on-drag"
         ref={sticky.scrollRef}
         data={listArticles}
         onScroll={sticky.onScroll}

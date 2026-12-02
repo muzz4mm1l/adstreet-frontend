@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
@@ -9,6 +10,7 @@ import { BrandColors, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { DeleteAccountModal, LogoutConfirmModal } from './AccountModals';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AccountProfileHeader } from './AccountProfileHeader';
 
 export type AccountSubRoute =
@@ -93,6 +95,8 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
     </View>
   );
 
+  const sticky = useStickyBar(160);
+
   return (
     <View style={styles.root}>
       <AccountProfileHeader
@@ -104,7 +108,10 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
         onPressEdit={onEditProfile}
       />
 
-      <ScrollView
+      <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+        ref={sticky.scrollRef}
+        onScroll={sticky.onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -145,7 +152,8 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <StickyTopBar sticky={sticky} title="Account Settings" logo="adstreet" onBack={onBack} />
 
       <LogoutConfirmModal
         visible={logoutModalOpen}

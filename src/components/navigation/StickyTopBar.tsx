@@ -2,6 +2,8 @@ import React, { useRef, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Animated, {
   Extrapolation,
+  ZoomIn,
+  ZoomOut,
   SharedValue,
   interpolate,
   useAnimatedReaction,
@@ -15,14 +17,18 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { HapticPressable } from '@/components/ui/HapticPressable';
 import { Shadows } from '@/constants/theme';
+import { openGlobalSearch } from '@/store/navActions';
+import { useAppTheme } from '@/theme/useAppTheme';
+
 
 /**
  * Scroll-linked slim header shared by every page: the page's big header scrolls away as usual and
  * this crimson bar (same look as Home's) fades in on top once `threshold` is passed.
  *
  *   const sticky = useStickyBar(120);
- *   <Animated.ScrollView onScroll={sticky.onScroll} scrollEventThrottle={16}> ... </Animated.ScrollView>
+ *   <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" onScroll={sticky.onScroll} scrollEventThrottle={16}> ... </Animated.ScrollView>
  *   <StickyTopBar sticky={sticky} title="My Listings" onBack={goBack} />
  *
  * The scroll position lives in a shared value (UI thread); React state only flips at the threshold.
@@ -31,6 +37,7 @@ export interface StickyBarState {
   scrollY: SharedValue<number>;
   onScroll: ReturnType<typeof useAnimatedScrollHandler>;
   compactOn: boolean;
+  topButtonOn: boolean;
   threshold: number;
   /** Attach to the page's scroller (`ref={sticky.scrollRef}`) so the bar's arrow can scroll to top. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -40,6 +47,7 @@ export interface StickyBarState {
 export const useStickyBar = (threshold = 120): StickyBarState => {
   const scrollY = useSharedValue(0);
   const [compactOn, setCompactOn] = useState(false);
+  const [topButtonOn, setTopButtonOn] = useState(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const scrollRef = useRef<any>(null);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -50,9 +58,12 @@ export const useStickyBar = (threshold = 120): StickyBarState => {
     (y, prev) => {
       const was = prev !== null && prev > threshold;
       if (y > threshold !== was) scheduleOnRN(setCompactOn, y > threshold);
+      const topAt = Math.max(threshold + 200, 350); // back-to-top appears a bit after the slim bar (Home uses 700; most pages are shorter)
+      const wasTop = prev !== null && prev > topAt;
+      if (y > topAt !== wasTop) scheduleOnRN(setTopButtonOn, y > topAt);
     },
   );
-  return { scrollY, onScroll, compactOn, threshold, scrollRef };
+  return { scrollY, onScroll, compactOn, topButtonOn, threshold, scrollRef };
 };
 
 export type StickyLogo = 'adstreet' | 'adleaks' | 'adbazaar';
@@ -72,7 +83,7 @@ interface StickyTopBarProps {
   onBack?: () => void;
   onOpenMenu?: () => void;
   onOpenSearch?: () => void;
-  /** Right-hand fallback (when there is no search): scrolls the page back to the top. */
+  /** Override for the floating back-to-top button when the page's scroller isn't on `sticky.scrollRef`. */
   onScrollToTop?: () => void;
 }
 
@@ -86,7 +97,8 @@ export const StickyTopBar: React.FC<StickyTopBarProps> = ({
   onScrollToTop,
 }) => {
   const insets = useSafeAreaInsets();
-  const { scrollY, compactOn, threshold } = sticky;
+  const theme = useAppTheme();
+  const { scrollY, compactOn, topButtonOn, threshold } = sticky;
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(scrollY.value, [threshold - 40, threshold + 20], [0, 1], Extrapolation.CLAMP),
     transform: [
@@ -120,6 +132,7 @@ export const StickyTopBar: React.FC<StickyTopBarProps> = ({
       : null;
 
   return (
+    <>
     <Animated.View
       pointerEvents={compactOn ? 'auto' : 'none'}
       style={[styles.bar, { paddingTop: Math.max(insets.top, 12) }, animatedStyle]}>
@@ -164,29 +177,39 @@ export const StickyTopBar: React.FC<StickyTopBarProps> = ({
             />
           </View>
         )}
-        {onOpenSearch ? (
-          <TouchableOpacity
-            onPress={press(onOpenSearch)}
-            activeOpacity={0.75}
-            accessibilityRole="button"
-            accessibilityLabel="Search"
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            style={styles.icon}>
-            <Ionicons name="search" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            onPress={press(scrollToTop)}
-            activeOpacity={0.75}
-            accessibilityRole="button"
-            accessibilityLabel="Back to top"
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            style={styles.icon}>
-            <Ionicons name="arrow-up" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity
+          onPress={press(onOpenSearch ?? openGlobalSearch)}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityLabel="Search"
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          style={styles.icon}>
+          <Ionicons name="search" size={20} color="#FFFFFF" />
+        </TouchableOpacity>
       </View>
     </Animated.View>
+
+    {/* Back to top (same as Home) */}
+    {topButtonOn && (
+      <Animated.View
+        entering={ZoomIn.duration(200)}
+        exiting={ZoomOut.duration(160)}
+        style={[styles.topButtonWrap, { bottom: Math.max(insets.bottom, 12) + 76 }]}>
+        <HapticPressable
+          haptic="none"
+          borderRadius={22}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+            scrollToTop();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Back to top"
+          style={[styles.topButton, { backgroundColor: theme.primary }]}>
+          <Ionicons name="arrow-up" size={20} color="#FFFFFF" />
+        </HapticPressable>
+      </Animated.View>
+    )}
+    </>
   );
 };
 
@@ -217,6 +240,19 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  topButtonWrap: {
+    position: 'absolute',
+    right: 20,
+    zIndex: 15,
+  },
+  topButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...Shadows.buttonGlow,
   },
   brand: {
     flex: 1,

@@ -117,7 +117,7 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
         style={[styles.root, { backgroundColor: canvas }]}>
         <ScreenStatusBar style={theme.statusBar} />
 
-        <Animated.ScrollView
+        <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
           ref={sticky.scrollRef}
           onScroll={sticky.onScroll}
           scrollEventThrottle={16}

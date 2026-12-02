@@ -11,6 +11,7 @@ import { loadThemePreference } from '@/theme/themePreference';
 import { loadUserRole } from '@/store/userRole';
 import { loadProviderProfile } from '@/store/freelancer';
 import { PlayfairDisplay_600SemiBold, PlayfairDisplay_700Bold } from '@expo-google-fonts/playfair-display';
+import { Toaster } from '@/components/ui/sileo';
 
 // Prevent native splash screen from autohiding until app is mounted
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -42,6 +43,7 @@ export default function RootLayout() {
           }}>
           <Stack.Screen name="index" />
         </Stack>
+        <Toaster position="top-center" />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

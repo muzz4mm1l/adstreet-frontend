@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { DisplayFont } from '@/constants/fonts';
@@ -13,6 +14,7 @@ import {
 } from '@/store/notifications';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AccountProfileHeader } from './AccountProfileHeader';
 
 interface PrefRow {
@@ -55,6 +57,8 @@ export const NotificationPrefsView: React.FC<NotificationPrefsViewProps> = ({
     toggleNotificationPreference(key);
   };
 
+  const sticky = useStickyBar(160);
+
   return (
     <View style={styles.root}>
       <AccountProfileHeader
@@ -66,7 +70,10 @@ export const NotificationPrefsView: React.FC<NotificationPrefsViewProps> = ({
         onPressEdit={onEditProfile}
       />
 
-      <ScrollView
+      <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+        ref={sticky.scrollRef}
+        onScroll={sticky.onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -98,7 +105,8 @@ export const NotificationPrefsView: React.FC<NotificationPrefsViewProps> = ({
             );
           })}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <StickyTopBar sticky={sticky} title="Notification Preferences" logo="adstreet" onBack={onBack} />
     </View>
   );
 };

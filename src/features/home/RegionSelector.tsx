@@ -134,7 +134,7 @@ export const RegionSelector: React.FC = () => {
               colorScheme={theme.scheme}
               elevation={14}
               style={[styles.pop, { height: popH }]}>
-              <ScrollView showsVerticalScrollIndicator={false} bounces={fullH > popH}>
+              <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={fullH > popH}>
               {REGIONS.map((r, i) => {
                 const selected = r.id === region.id;
                 return (

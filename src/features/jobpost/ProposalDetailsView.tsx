@@ -174,7 +174,7 @@ export const ProposalDetailsView: React.FC<Props> = ({
       key="tab-proposal"
       entering={reduceMotion ? undefined : FadeIn.duration(220)}
       style={styles.root}>
-      <Animated.ScrollView
+      <Animated.ScrollView keyboardDismissMode="on-drag"
         ref={sticky.scrollRef}
         onScroll={sticky.onScroll}
         scrollEventThrottle={16}

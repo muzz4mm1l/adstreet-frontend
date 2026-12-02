@@ -1,5 +1,7 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { toast } from '@/lib/toast';
 
 export type NotificationCategory = 'messages' | 'ads' | 'events' | 'wallet' | 'creative';
 export type NotificationFilter = 'all' | 'messages' | 'ads' | 'events' | 'wallet';
@@ -122,6 +124,151 @@ const DEFAULT_PREFS: NotificationPreferences = {
   marketing: false,
 };
 
+const MAX_NOTIFICATIONS = 35;
+
+interface LiveNotifTemplate {
+  prefKey: keyof NotificationPreferences;
+  category: NotificationCategory;
+  tagLabel: string;
+  toastTitle: string;
+  leadBold?: string;
+  body: string;
+  highlightMid?: string;
+  tail?: string;
+  target: NotificationItem['target'];
+  toastVariant: 'info' | 'success' | 'warning' | 'action';
+}
+
+const LIVE_NOTIFICATION_POOL: LiveNotifTemplate[] = [
+  {
+    prefKey: 'adUpdates',
+    category: 'ads',
+    tagLabel: 'Ads',
+    toastTitle: 'New campaign brief posted',
+    leadBold: 'New ad brief:',
+    body: ' Lahore Beverage Co. is hiring for a 15-second Ramadan film.',
+    target: 'adbazaar',
+    toastVariant: 'action',
+  },
+  {
+    prefKey: 'messages',
+    category: 'messages',
+    tagLabel: 'Message',
+    toastTitle: 'New message from Hira Khan',
+    body: "You've received a ",
+    highlightMid: 'message',
+    tail: ' from Hira Khan about the storyboard draft.',
+    target: 'chat',
+    toastVariant: 'info',
+  },
+  {
+    prefKey: 'adUpdates',
+    category: 'ads',
+    tagLabel: 'Ads',
+    toastTitle: 'Proposal viewed by client',
+    leadBold: 'Proposal update:',
+    body: ' Apex Digital reviewed your portfolio for the Product Launch Ad.',
+    target: 'adbazaar',
+    toastVariant: 'success',
+  },
+  {
+    prefKey: 'eventReminders',
+    category: 'events',
+    tagLabel: 'Events',
+    toastTitle: 'AdMeet starts in 2 hours',
+    leadBold: 'Event reminder:',
+    body: ' Karachi Creative Mixer kicks off at 6:00 PM at Frere Hall.',
+    target: 'adleaks',
+    toastVariant: 'info',
+  },
+  {
+    prefKey: 'walletActivity',
+    category: 'wallet',
+    tagLabel: 'Wallet',
+    toastTitle: 'AdCoin reward credited',
+    body: 'You earned ',
+    highlightMid: '+5 AdCoin',
+    tail: ' for completing your verified profile streak.',
+    target: 'payments',
+    toastVariant: 'success',
+  },
+  {
+    prefKey: 'messages',
+    category: 'messages',
+    tagLabel: 'Message',
+    toastTitle: 'New reply from Usman Tariq',
+    body: 'Usman Tariq sent a ',
+    highlightMid: 'voice note',
+    tail: ' regarding the influencer media buy.',
+    target: 'chat',
+    toastVariant: 'info',
+  },
+  {
+    prefKey: 'adUpdates',
+    category: 'ads',
+    tagLabel: 'Ads',
+    toastTitle: 'Matching ad in Designing',
+    leadBold: 'New ad match:',
+    body: ' Social Carousel Pack needed by Crescent Foods in Karachi.',
+    target: 'adbazaar',
+    toastVariant: 'action',
+  },
+  {
+    prefKey: 'eventReminders',
+    category: 'events',
+    tagLabel: 'Events',
+    toastTitle: 'Fresh AdLeaks breakdown',
+    body: 'Read the latest report on ',
+    highlightMid: 'PKR Digital CPM benchmarks',
+    tail: ' before pitching Q4 retainers.',
+    target: 'adleaks',
+    toastVariant: 'info',
+  },
+  {
+    prefKey: 'walletActivity',
+    category: 'wallet',
+    tagLabel: 'Wallet',
+    toastTitle: 'AdCoin balance reminder',
+    body: 'Keep at least ',
+    highlightMid: '10 AdCoin',
+    tail: ' ready to boost your upcoming AdBazaar listing.',
+    target: 'payments',
+    toastVariant: 'warning',
+  },
+  {
+    prefKey: 'messages',
+    category: 'messages',
+    tagLabel: 'Message',
+    toastTitle: 'New message from Zainab Raza',
+    body: 'Zainab Raza shared ',
+    highlightMid: 'contract milestones',
+    tail: ' for your review.',
+    target: 'chat',
+    toastVariant: 'info',
+  },
+  {
+    prefKey: 'adUpdates',
+    category: 'ads',
+    tagLabel: 'Ads',
+    toastTitle: 'Shortlisted for brand campaign',
+    leadBold: 'Shortlisted:',
+    body: ' K-Electric Sustainability Reel team saved your proposal.',
+    target: 'adbazaar',
+    toastVariant: 'success',
+  },
+  {
+    prefKey: 'marketing',
+    category: 'creative',
+    tagLabel: 'Creative',
+    toastTitle: 'AdLeaks trending discussion',
+    body: 'Creatives are debating ',
+    highlightMid: 'vertical video hooks',
+    tail: ' in this week’s AdLeaks thread.',
+    target: 'adleaks',
+    toastVariant: 'info',
+  },
+];
+
 let notifications: NotificationItem[] = INITIAL_NOTIFICATIONS;
 let unreadCount = INITIAL_NOTIFICATIONS.filter((n) => !n.read).length;
 let prefs: NotificationPreferences = DEFAULT_PREFS;
@@ -192,6 +339,98 @@ export function toggleNotificationPreference(key: keyof NotificationPreferences)
 export function refreshNotificationsFeed() {
   // Subtle refresh hook: keeps existing state intact while letting UI trigger RefreshControl feedback.
   emit();
+}
+
+let liveCursor = 0;
+
+export function pushNextLiveNotification(
+  onPressToast?: (item: NotificationItem) => void,
+): NotificationItem | null {
+  const allowed = LIVE_NOTIFICATION_POOL.filter((tpl) => {
+    if (tpl.category === 'creative') return prefs.marketing || prefs.eventReminders;
+    return prefs[tpl.prefKey];
+  });
+  if (allowed.length === 0) return null;
+
+  const template = allowed[liveCursor % allowed.length];
+  liveCursor += 1;
+
+  const created: NotificationItem = {
+    id: `notif-live-${Date.now().toString(36)}-${liveCursor}`,
+    category: template.category,
+    tagLabel: template.tagLabel,
+    leadBold: template.leadBold,
+    body: template.body,
+    highlightMid: template.highlightMid,
+    tail: template.tail,
+    timeLabel: 'Just now',
+    read: false,
+    target: template.target,
+  };
+
+  notifications = [created, ...notifications].slice(0, MAX_NOTIFICATIONS);
+  emit();
+  persistNotifications();
+
+  const description = `${created.leadBold ?? ''}${created.body}${created.highlightMid ?? ''}${created.tail ?? ''}`.trim();
+  const payload = {
+    title: template.toastTitle,
+    description,
+    button: onPressToast
+      ? {
+          title: 'View',
+          onPress: () => {
+            markNotificationRead(created.id);
+            onPressToast(created);
+          },
+        }
+      : undefined,
+  };
+
+  switch (template.toastVariant) {
+    case 'success':
+      toast.success(payload);
+      break;
+    case 'warning':
+      toast.warning(payload);
+      break;
+    case 'action':
+      toast.action(payload);
+      break;
+    default:
+      toast.info(payload);
+      break;
+  }
+
+  return created;
+}
+
+/**
+ * Pushes a distinct AdStreet notification every `intervalMs` (default 15s) while `enabled`
+ * and app state is foregrounded, updating both the Notifications feed/badge and Sileo toast stack.
+ */
+export function useLiveNotifications({
+  enabled,
+  intervalMs = 15000,
+  onPressToast,
+}: {
+  enabled: boolean;
+  intervalMs?: number;
+  onPressToast?: (item: NotificationItem) => void;
+}) {
+  const onPressRef = useRef(onPressToast);
+  onPressRef.current = onPressToast;
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const timer = setInterval(() => {
+      if (AppState.currentState && AppState.currentState !== 'active') return;
+      pushNextLiveNotification((item) => onPressRef.current?.(item));
+    }, intervalMs);
+
+    return () => clearInterval(timer);
+  }, [enabled, intervalMs]);
 }
 
 export const useNotifications = (): NotificationItem[] =>

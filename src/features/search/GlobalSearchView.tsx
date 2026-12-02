@@ -408,7 +408,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
       <KeyboardAvoidingView
         style={styles.flexOne}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Animated.ScrollView
+        <Animated.ScrollView keyboardDismissMode="on-drag"
           ref={scrollRef}
           onScroll={sticky.onScroll}
           scrollEventThrottle={16}

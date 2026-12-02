@@ -180,10 +180,10 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
     if (inPeek) return;
     lastScrollY = y;
   };
+  const stickyScrollY = sticky.scrollY; // capture only the shared value in the worklet, not the whole `sticky` (it holds a view ref)
   const onScrollTrack = useAnimatedScrollHandler({
     onScroll: (e) => {
-      sticky.scrollY.value = e.contentOffset.y;
-      scheduleOnRN(trackScrollY, e.contentOffset.y);
+      stickyScrollY.value = e.contentOffset.y;
     },
     onEndDrag: (e) => {
       scheduleOnRN(trackScrollY, e.contentOffset.y);
@@ -415,7 +415,7 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
         <KeyboardAvoidingView
           style={styles.flexOne}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <Animated.FlatList
+          <Animated.FlatList keyboardDismissMode="on-drag"
         ref={sticky.scrollRef}
             data={filteredAndSortedListings}
             keyExtractor={(item) => item.id}

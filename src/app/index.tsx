@@ -6,9 +6,19 @@ import { SplashScreenView } from '@/features/splash/SplashScreenView';
 import { OnboardingScreenView } from '@/features/onboarding/OnboardingScreenView';
 import { SignUpFlow } from '@/features/auth/SignUpFlow';
 import { HomeScreenView, HomeMenuHandlers } from '@/features/home/HomeScreenView';
+import { setOpenSearchHandler } from '@/store/navActions';
+import { useLiveNotifications } from '@/store/notifications';
 import { HomeMenuHost } from '@/features/home/HomeMenuHost';
 import { AdBazaarScreenView } from '@/features/adbazaar/AdBazaarScreenView';
 import { AdLeaksFlowView, AdLeaksStep } from '@/features/adleaks/AdLeaksFlowView';
+import { AdGuruFlowView, AdGuruStep } from '@/features/adguru/AdGuruFlowView';
+import type { AdGuruTab } from '@/features/adguru/adGuruData';
+import { AdReadFlowView, AdReadStep } from '@/features/adread/AdReadFlowView';
+import { AdBooksFlowView, AdBooksStep } from '@/features/adbooks/AdBooksFlowView';
+import type { AdBooksHubTab } from '@/features/adbooks/adBooksData';
+import { AdMeetFlowView, AdMeetStep } from '@/features/admeet/AdMeetFlowView';
+import type { ChatStep } from '@/features/chat/ChatFlowView';
+import { WalletFlowView, WalletStep } from '@/features/wallet/WalletFlowView';
 import { AccountFlowView } from '@/features/account/AccountFlowView';
 import type { AccountSubRoute } from '@/features/account/AccountSettingsView';
 import { AdBazaarCategoryScreenView } from '@/features/adbazaar/AdBazaarCategoryScreenView';
@@ -38,6 +48,14 @@ export default function AppEntry() {
     tab?: string;
     jobStep?: string;
     leakStep?: string;
+    guruStep?: string;
+    guruTab?: string;
+    readStep?: string;
+    booksStep?: string;
+    booksTab?: string;
+    meetStep?: string;
+    chatStep?: string;
+    walletStep?: string;
     accountStep?: string;
   }>();
   const devScreen = __DEV__ ? APP_SCREENS.find((s) => s === params.screen) : undefined;
@@ -56,6 +74,69 @@ export default function AppEntry() {
       params.leakStep === 'article' ||
       params.leakStep === 'submit')
       ? params.leakStep
+      : undefined;
+  const devGuruStep: AdGuruStep | undefined =
+    __DEV__ &&
+    (params.guruStep === 'hub' ||
+      params.guruStep === 'course-detail' ||
+      params.guruStep === 'course-player' ||
+      params.guruStep === 'my-courses' ||
+      params.guruStep === 'booking' ||
+      params.guruStep === 'thread')
+      ? params.guruStep
+      : undefined;
+  const devGuruTab: AdGuruTab | undefined =
+    __DEV__ &&
+    (params.guruTab === 'trainings' ||
+      params.guruTab === 'courses' ||
+      params.guruTab === 'activities')
+      ? params.guruTab
+      : undefined;
+  const devReadStep: AdReadStep | undefined =
+    __DEV__ &&
+    (params.readStep === 'hub' ||
+      params.readStep === 'player' ||
+      params.readStep === 'thread')
+      ? params.readStep
+      : undefined;
+  const devBooksStep: AdBooksStep | undefined =
+    __DEV__ &&
+    (params.booksStep === 'hub' ||
+      params.booksStep === 'company-detail' ||
+      params.booksStep === 'add-company' ||
+      params.booksStep === 'guru-profile' ||
+      params.booksStep === 'guru-booking' ||
+      params.booksStep === 'order-summary' ||
+      params.booksStep === 'booking-status')
+      ? params.booksStep
+      : undefined;
+  const devBooksTab: AdBooksHubTab | undefined =
+    __DEV__ &&
+    (params.booksTab === 'companies' || params.booksTab === 'gurus')
+      ? params.booksTab
+      : undefined;
+  const devMeetStep: AdMeetStep | undefined =
+    __DEV__ &&
+    (params.meetStep === 'hub' ||
+      params.meetStep === 'event-detail' ||
+      params.meetStep === 'checkout' ||
+      params.meetStep === 'my-tickets' ||
+      params.meetStep === 'create-event' ||
+      params.meetStep === 'session-info' ||
+      params.meetStep === 'live-session' ||
+      params.meetStep === 'create-room')
+      ? params.meetStep
+      : undefined;
+  const devChatStep: ChatStep | undefined =
+    __DEV__ &&
+    (params.chatStep === 'inbox' ||
+      params.chatStep === 'thread' ||
+      params.chatStep === 'new-group')
+      ? params.chatStep
+      : undefined;
+  const devWalletStep: WalletStep | undefined =
+    __DEV__ && (params.walletStep === 'wallet' || params.walletStep === 'buy-coins')
+      ? params.walletStep
       : undefined;
   const VALID_ACCOUNT_STEPS: readonly AccountSubRoute[] = [
     'profile',
@@ -78,14 +159,30 @@ export default function AppEntry() {
 
   const [currentScreen, setCurrentScreen] = useState<AppScreen>(initialScreen);
   // Category page shown on top of Home (Home stays mounted underneath, so back is a pure slide-off).
-  // Dev deep link: /?screen=home&open=adbazaar or /?screen=home&open=adleaks
-  const [openCategory, setOpenCategory] = useState<'adbazaar' | 'adleaks' | null>(
+  // Dev deep link: /?screen=home&open=adbazaar|adleaks|adguru|adread|adbooks|admeet|wallet
+  const [openCategory, setOpenCategory] = useState<
+    'adbazaar' | 'adleaks' | 'adguru' | 'adread' | 'adbooks' | 'admeet' | 'wallet' | null
+  >(
     __DEV__ && (params.open === 'adbazaar' || params.open === 'creators')
       ? 'adbazaar'
       : __DEV__ && params.open === 'adleaks'
         ? 'adleaks'
-        : null,
+        : __DEV__ && params.open === 'adguru'
+          ? 'adguru'
+          : __DEV__ && params.open === 'adread'
+            ? 'adread'
+            : __DEV__ && params.open === 'adbooks'
+              ? 'adbooks'
+              : __DEV__ && params.open === 'admeet'
+                ? 'admeet'
+                : __DEV__ && params.open === 'wallet'
+                  ? 'wallet'
+                  : null,
   );
+  const [adGuruStep, setAdGuruStep] = useState<AdGuruStep>(devGuruStep ?? 'hub');
+  const [adReadStep, setAdReadStep] = useState<AdReadStep>(devReadStep ?? 'hub');
+  const [adMeetStep, setAdMeetStep] = useState<AdMeetStep>(devMeetStep ?? 'hub');
+  const [chatStep, setChatStep] = useState<ChatStep>(devChatStep ?? 'inbox');
   const [selectedBazaarCategory, setSelectedBazaarCategory] = useState<AdBazaarQuickCategory | null>(
     __DEV__ && params.open === 'creators' ? ADBAZAAR_QUICK_CATEGORIES[0] : null,
   );
@@ -98,11 +195,13 @@ export default function AppEntry() {
   const [homeTab, setHomeTab] = useState<HomeTab>(
     __DEV__ && params.tab === 'search'
       ? 'search'
-      : __DEV__ && params.tab === 'notifications'
-        ? 'notifications'
-        : __DEV__ && params.tab === 'add'
-          ? 'add'
-          : 'home',
+      : __DEV__ && params.tab === 'chat'
+        ? 'chat'
+        : __DEV__ && params.tab === 'notifications'
+          ? 'notifications'
+          : __DEV__ && params.tab === 'add'
+            ? 'add'
+            : 'home',
   );
   const blurTargetRef = useRef<React.ComponentRef<typeof View>>(null);
   const [addTapKey, setAddTapKey] = useState(0);
@@ -123,6 +222,29 @@ export default function AppEntry() {
     setOpenAccountStep(null);
     setHomeTab(tab);
   };
+  useEffect(() => {
+    setOpenSearchHandler(() => goToHomeTab('search'));
+    return () => setOpenSearchHandler(null);
+  });
+
+  useLiveNotifications({
+    enabled: currentScreen === 'home',
+    intervalMs: 15000,
+    onPressToast: (item) => {
+      if (item.target === 'adbazaar') {
+        setOpenAccountStep(null);
+        setOpenCategory('adbazaar');
+      } else if (item.target === 'adleaks') {
+        setOpenAccountStep(null);
+        setOpenCategory('adleaks');
+      } else if (item.target === 'payments') {
+        setOpenCategory(null);
+        setOpenAccountStep('payments');
+      } else {
+        goToHomeTab('notifications');
+      }
+    },
+  });
   const [isSplashMounted, setIsSplashMounted] = useState(initialScreen === 'splash');
   const [isSplashMerging, setIsSplashMerging] = useState(false);
   const [hasCompletedSplash, setHasCompletedSplash] = useState(initialScreen !== 'splash');
@@ -138,10 +260,13 @@ export default function AppEntry() {
   };
 
   const handleSplashFinish = () => {
-    setIsSplashMounted(false);
+    // Hand the logo over without a gap: Onboarding's own emblem becomes visible first, and the
+    // Splash (its logo already at rest in the same spot) is removed two frames later. Removing it in
+    // the same commit left one frame with no logo at all (the flicker).
     setIsSplashMerging(false);
     setHasCompletedSplash(true);
     setCurrentScreen('onboarding');
+    requestAnimationFrame(() => requestAnimationFrame(() => setIsSplashMounted(false)));
   };
 
   const handleOnboardingProceed = () => {
@@ -218,6 +343,8 @@ export default function AppEntry() {
             tab={homeTab}
             addTapKey={addTapKey}
             initialJobStep={devJobStep}
+            initialChatStep={devChatStep}
+            onChatStepChange={setChatStep}
             onTabChange={setHomeTab}
             onBack={handleBackToSignup}
             renderPreviousScreen={() => (
@@ -242,11 +369,101 @@ export default function AppEntry() {
               setOpenAccountStep(null);
               if (cat.type === 'adbazaar') setOpenCategory('adbazaar');
               else if (cat.type === 'adleaks') setOpenCategory('adleaks');
-              else console.log('Selected category:', cat.name);
+              else if (cat.type === 'adguru') {
+                setAdGuruStep(devGuruStep ?? 'hub');
+                setOpenCategory('adguru');
+              } else if (cat.type === 'adread') {
+                setAdReadStep(devReadStep ?? 'hub');
+                setOpenCategory('adread');
+              } else if (cat.type === 'adbooks') {
+                setOpenCategory('adbooks');
+              } else if (cat.type === 'admeet') {
+                setAdMeetStep(devMeetStep ?? 'hub');
+                setOpenCategory('admeet');
+              } else console.log('Selected category:', cat.name);
             }}
             onPressJob={(job) => setSelectedJob(job)}
             onOpenAdBazaar={() => setOpenCategory('adbazaar')}
             onOpenAdLeaks={() => setOpenCategory('adleaks')}
+            onOpenWallet={() => {
+              setOpenAccountStep(null);
+              setOpenCategory('wallet');
+            }}
+          />
+        </View>
+      )}
+
+      {/* 5. My Wallet & Buy AdCoins flow (over Home) */}
+      {currentScreen === 'home' && openCategory === 'wallet' && (
+        <View style={StyleSheet.absoluteFill}>
+          <WalletFlowView
+            initialStep={devWalletStep}
+            onBack={() => setOpenCategory(null)}
+            onOpenSearch={() => goToHomeTab('search')}
+            onOpenNotifications={() => goToHomeTab('notifications')}
+            renderPreviousScreen={() => <HomeScreenView />}
+          />
+        </View>
+      )}
+
+      {/* 5. AdMeet events, tickets, live rooms & creation flow (over Home) */}
+      {currentScreen === 'home' && openCategory === 'admeet' && (
+        <View style={StyleSheet.absoluteFill}>
+          <AdMeetFlowView
+            initialStep={devMeetStep}
+            onStepChange={setAdMeetStep}
+            onBack={() => {
+              setAdMeetStep('hub');
+              setOpenCategory(null);
+            }}
+            onOpenSearch={() => goToHomeTab('search')}
+            renderPreviousScreen={() => <HomeScreenView />}
+          />
+        </View>
+      )}
+
+      {/* 5. AdBooks agencies, gurus & booking flow (over Home) */}
+      {currentScreen === 'home' && openCategory === 'adbooks' && (
+        <View style={StyleSheet.absoluteFill}>
+          <AdBooksFlowView
+            initialStep={devBooksStep}
+            initialTab={devBooksTab}
+            onBack={() => setOpenCategory(null)}
+            onOpenSearch={() => goToHomeTab('search')}
+            renderPreviousScreen={() => <HomeScreenView />}
+          />
+        </View>
+      )}
+
+      {/* 5. AdRead insights, episodes & Q&A flow (over Home) */}
+      {currentScreen === 'home' && openCategory === 'adread' && (
+        <View style={StyleSheet.absoluteFill}>
+          <AdReadFlowView
+            initialStep={devReadStep}
+            onStepChange={setAdReadStep}
+            onBack={() => {
+              setAdReadStep('hub');
+              setOpenCategory(null);
+            }}
+            onOpenSearch={() => goToHomeTab('search')}
+            renderPreviousScreen={() => <HomeScreenView />}
+          />
+        </View>
+      )}
+
+      {/* 5. AdGuru learning & community flow (over Home) */}
+      {currentScreen === 'home' && openCategory === 'adguru' && (
+        <View style={StyleSheet.absoluteFill}>
+          <AdGuruFlowView
+            initialStep={devGuruStep}
+            initialTab={devGuruTab}
+            onStepChange={setAdGuruStep}
+            onBack={() => {
+              setAdGuruStep('hub');
+              setOpenCategory(null);
+            }}
+            onOpenSearch={() => goToHomeTab('search')}
+            renderPreviousScreen={() => <HomeScreenView />}
           />
         </View>
       )}
@@ -364,7 +581,13 @@ export default function AppEntry() {
       )}
 
       {/* One floating tab bar for every page */}
-      {currentScreen === 'home' && (
+      {currentScreen === 'home' &&
+        !(
+          (openCategory === null && homeTab === 'chat' && chatStep === 'thread') ||
+          (openCategory === 'adguru' && adGuruStep === 'thread') ||
+          (openCategory === 'adread' && adReadStep === 'thread') ||
+          (openCategory === 'admeet' && adMeetStep === 'live-session')
+        ) && (
         <GlobalTabBar
           active={homeTab}
           onChange={goToHomeTab}

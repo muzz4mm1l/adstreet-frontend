@@ -2,6 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
@@ -15,6 +16,7 @@ import {
 } from '@/store/account';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AccountProfileHeader } from './AccountProfileHeader';
 
 interface PrivacySettingsViewProps {
@@ -48,6 +50,8 @@ export const PrivacySettingsView: React.FC<PrivacySettingsViewProps> = ({
     toggleContactVisibility(field);
   };
 
+  const sticky = useStickyBar(160);
+
   return (
     <View style={styles.root}>
       <AccountProfileHeader
@@ -59,7 +63,10 @@ export const PrivacySettingsView: React.FC<PrivacySettingsViewProps> = ({
         onPressEdit={onEditProfile}
       />
 
-      <ScrollView
+      <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+        ref={sticky.scrollRef}
+        onScroll={sticky.onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -141,7 +148,8 @@ export const PrivacySettingsView: React.FC<PrivacySettingsViewProps> = ({
             </View>
           </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <StickyTopBar sticky={sticky} title="Privacy Settings" logo="adstreet" onBack={onBack} />
     </View>
   );
 };

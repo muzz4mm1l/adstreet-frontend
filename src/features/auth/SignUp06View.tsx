@@ -209,7 +209,7 @@ export const SignUp06View: React.FC<SignUp06ViewProps> = ({
                 <Ionicons name="close" size={22} color={SurfaceColors.textPrimary} />
               </TouchableOpacity>
             </View>
-            <FlatList
+            <FlatList keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
               data={CATEGORIES}
               keyExtractor={(item) => item}
               renderItem={({ item }) => (

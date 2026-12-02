@@ -1,0 +1,537 @@
+import React, { useMemo, useState } from 'react';
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { Image } from 'expo-image';
+import { Ionicons } from '@expo/vector-icons';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { HapticPressable } from '@/components/ui/HapticPressable';
+import { DisplayFont } from '@/constants/fonts';
+import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
+import { AppTheme } from '@/theme/colors';
+import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import {
+  ADGURU_CATEGORY_CHIPS,
+  ADGURU_PALETTE,
+  AdGuruItem,
+  AdGuruTab,
+  useAdGuruStore,
+} from './adGuruData';
+import { AdGuruHeader } from './AdGuruHeader';
+import {
+  ADGURU_CHIP_ICONS,
+  ADGURU_COVERS,
+  DurationBadge,
+  GuruMiniCard,
+  LocationMeta,
+  PriceBadge,
+  TopicTagBadge,
+} from './AdGuruParts';
+
+const TABS: { id: AdGuruTab; label: string }[] = [
+  { id: 'trainings', label: 'Trainings' },
+  { id: 'courses', label: 'Courses' },
+  { id: 'activities', label: 'Activities' },
+];
+
+interface AdGuruHubViewProps {
+  activeTab: AdGuruTab;
+  onChangeTab: (tab: AdGuruTab) => void;
+  onSelectItem: (item: AdGuruItem) => void;
+  onOpenMyCourses: () => void;
+  onOpenMenu: () => void;
+  onPressBrand: () => void;
+  onOpenSearch?: () => void;
+}
+
+/** Figma 243:1321 — AdGuru Hub (Trainings | Courses | Activities, Category chips, Search + View toggle). */
+export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
+  activeTab,
+  onChangeTab,
+  onSelectItem,
+  onOpenMyCourses,
+  onOpenMenu,
+  onPressBrand,
+  onOpenSearch,
+}) => {
+  const styles = useThemedStyles(createStyles);
+  const theme = useAppTheme();
+  const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion() ?? false;
+  const { items } = useAdGuruStore();
+
+  const [query, setQuery] = useState('');
+  const [selectedChip, setSelectedChip] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
+
+  const visibleItems = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.filter((item) => {
+      if (item.kind !== activeTab) return false;
+      if (selectedChip && item.categoryChipId !== selectedChip) return false;
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.guruName.toLowerCase().includes(q) ||
+        item.city.toLowerCase().includes(q)
+      );
+    });
+  }, [items, activeTab, selectedChip, query]);
+
+  const sectionTitle =
+    activeTab === 'trainings'
+      ? 'Trainings'
+      : activeTab === 'courses'
+        ? 'Courses'
+        : 'Activities & Threads';
+
+  const listHeader = (
+    <View style={styles.headerBelow}>
+      {/* Hero Headline & Segmented Bar */}
+      <Text style={styles.heroTitle}>
+        AdGuru&apos;s advertising training by Market Leaders.
+      </Text>
+
+      <View style={styles.segmentWrap}>
+        {TABS.map((tItem) => {
+          const active = activeTab === tItem.id;
+          return (
+            <HapticPressable
+              key={tItem.id}
+              haptic="selection"
+              scaleTo={0.96}
+              borderRadius={10}
+              onPress={() => onChangeTab(tItem.id)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              style={[styles.segmentBtn, active && styles.segmentBtnActive]}>
+              <Text
+                maxFontSizeMultiplier={1.25}
+                style={[styles.segmentText, active && styles.segmentTextActive]}
+                numberOfLines={1}>
+                {tItem.label}
+              </Text>
+            </HapticPressable>
+          );
+        })}
+      </View>
+
+      {/* Search + Grid/List View Toggle */}
+      <View style={styles.searchRow}>
+        <View style={styles.searchBox}>
+          <Ionicons name="search-outline" size={17} color={theme.textMuted} />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search courses or gurus"
+            placeholderTextColor={theme.textMuted}
+            returnKeyType="search"
+            style={styles.searchInput}
+          />
+          {query.length > 0 && (
+            <HapticPressable
+              haptic="selection"
+              hitSlop={8}
+              borderRadius={10}
+              onPress={() => setQuery('')}>
+              <Ionicons name="close-circle" size={16} color={theme.textMuted} />
+            </HapticPressable>
+          )}
+        </View>
+
+        <View style={styles.viewToggleWrap}>
+          <HapticPressable
+            haptic="selection"
+            scaleTo={0.92}
+            borderRadius={10}
+            onPress={() => setViewMode('list')}
+            accessibilityRole="button"
+            accessibilityLabel="List view"
+            style={[styles.viewToggleBtn, viewMode === 'list' && styles.viewToggleBtnActive]}>
+            <Ionicons
+              name="list"
+              size={17}
+              color={viewMode === 'list' ? '#FFFFFF' : theme.text}
+            />
+          </HapticPressable>
+          <HapticPressable
+            haptic="selection"
+            scaleTo={0.92}
+            borderRadius={10}
+            onPress={() => setViewMode('grid')}
+            accessibilityRole="button"
+            accessibilityLabel="Grid view"
+            style={[styles.viewToggleBtn, viewMode === 'grid' && styles.viewToggleBtnActive]}>
+            <Ionicons
+              name="grid-outline"
+              size={15}
+              color={viewMode === 'grid' ? '#FFFFFF' : theme.text}
+            />
+          </HapticPressable>
+        </View>
+      </View>
+
+      {/* Category Chips 2x2 */}
+      <View style={styles.chipsGrid}>
+        {ADGURU_CATEGORY_CHIPS.map((chip) => {
+          const active = selectedChip === chip.id;
+          return (
+            <HapticPressable
+              key={chip.id}
+              haptic="selection"
+              scaleTo={0.96}
+              borderRadius={14}
+              onPress={() => setSelectedChip(active ? null : chip.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              style={[styles.catChip, active && styles.catChipActive]}>
+              <Image
+                source={ADGURU_CHIP_ICONS[chip.assetKey]}
+                style={styles.catChipIcon}
+                contentFit="contain"
+              />
+              <Text
+                maxFontSizeMultiplier={1.25}
+                style={[styles.catChipLabel, active && styles.catChipLabelActive]}
+                numberOfLines={1}>
+                {chip.label}
+              </Text>
+            </HapticPressable>
+          );
+        })}
+      </View>
+
+      <Text style={styles.sectionHeading}>{sectionTitle}</Text>
+    </View>
+  );
+
+  return (
+    <View style={styles.root}>
+      <AdGuruHeader
+        onOpenMenu={onOpenMenu}
+        onPressBrand={onPressBrand}
+        onOpenSearch={onOpenSearch}
+        onPressRightPill={onOpenMyCourses}
+        rightPillLabel="My Courses"
+      />
+
+      <FlatList keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+        key={viewMode}
+        data={visibleItems}
+        numColumns={viewMode === 'grid' ? 2 : 1}
+        columnWrapperStyle={viewMode === 'grid' ? styles.gridRow : undefined}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={listHeader}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
+        ]}
+        ItemSeparatorComponent={() => <View style={styles.itemGap} />}
+        renderItem={({ item, index }) => {
+          const shouldAnimate = !reduceMotion && index < 6;
+          if (viewMode === 'grid') {
+            return (
+              <Animated.View
+                entering={shouldAnimate ? FadeInDown.delay(index * 45).duration(240) : undefined}
+                style={styles.gridCell}>
+                <HapticPressable
+                  haptic="light"
+                  scaleTo={0.97}
+                  borderRadius={20}
+                  onPress={() => onSelectItem(item)}
+                  style={styles.gridCard}>
+                  <Image
+                    source={ADGURU_COVERS[item.coverVariant]}
+                    style={styles.gridThumb}
+                    contentFit="cover"
+                  />
+                  <DurationBadge label={item.durationLabel} />
+                  <Text style={styles.cardTitle} numberOfLines={2}>
+                    {item.title}
+                  </Text>
+                  <Text style={styles.gridGuru} numberOfLines={1}>
+                    {item.guruName} · {item.priceLabel}
+                  </Text>
+                </HapticPressable>
+              </Animated.View>
+            );
+          }
+
+          return (
+            <Animated.View
+              entering={shouldAnimate ? FadeInDown.delay(index * 45).duration(240) : undefined}>
+              <HapticPressable
+                haptic="light"
+                scaleTo={0.985}
+                borderRadius={20}
+                onPress={() => onSelectItem(item)}
+                accessibilityRole="button"
+                accessibilityLabel={item.title}
+                style={styles.courseCard}>
+                <Image
+                  source={ADGURU_COVERS[item.coverVariant]}
+                  style={styles.courseThumb}
+                  contentFit="cover"
+                />
+
+                <View style={styles.cardBody}>
+                  <View style={styles.pillsRow}>
+                    <DurationBadge label={item.durationLabel} />
+                    <PriceBadge label={item.priceLabel} />
+                  </View>
+
+                  <Text style={styles.cardTitle} numberOfLines={2}>
+                    {item.title}
+                  </Text>
+
+                  <View style={styles.metaRow}>
+                    <TopicTagBadge label={item.badgeTag} />
+                    <LocationMeta city={item.city} />
+                  </View>
+
+                  <GuruMiniCard name={item.guruName} />
+                </View>
+              </HapticPressable>
+            </Animated.View>
+          );
+        }}
+        ListEmptyComponent={
+          <View style={styles.emptyWrap}>
+            <Ionicons name="school-outline" size={32} color={BrandColors.primary} />
+            <Text style={styles.emptyTitle}>No sessions match that filter</Text>
+            <Text style={styles.emptySub}>
+              Clear the search query or category filter to view all AdGuru offerings.
+            </Text>
+          </View>
+        }
+      />
+    </View>
+  );
+};
+
+const createStyles = (t: AppTheme) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: t.scheme === 'dark' ? t.canvas : ADGURU_PALETTE.lightCanvas,
+    },
+    listContent: {
+      paddingHorizontal: 16,
+    },
+    headerBelow: {
+      paddingTop: 6,
+      gap: 14,
+      marginBottom: 14,
+    },
+    heroTitle: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 24,
+      lineHeight: 30,
+      letterSpacing: -0.6,
+      color: t.text,
+    },
+    segmentWrap: {
+      flexDirection: 'row',
+      padding: 4,
+      borderRadius: 10,
+      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255, 255, 255, 0.7)',
+      borderWidth: 1,
+      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255, 255, 255, 0.9)',
+      ...iosShadow(Shadows.card),
+    },
+    segmentBtn: {
+      flex: 1,
+      paddingVertical: 9,
+      borderRadius: 8,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    segmentBtnActive: {
+      backgroundColor: BrandColors.primary,
+      ...Shadows.buttonGlow,
+    },
+    segmentText: {
+      fontSize: 13.5,
+      color: t.text,
+      fontWeight: '400',
+    },
+    segmentTextActive: {
+      color: '#FFFFFF',
+      fontWeight: '600',
+    },
+    searchRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    searchBox: {
+      flex: 1,
+      height: 45,
+      borderRadius: 16,
+      paddingHorizontal: 14,
+      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255, 255, 255, 0.72)',
+      borderWidth: 1,
+      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255, 255, 255, 0.9)',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      ...iosShadow(Shadows.card),
+    },
+    searchInput: {
+      flex: 1,
+      fontSize: 14,
+      color: t.text,
+    },
+    viewToggleWrap: {
+      width: 92,
+      height: 45,
+      padding: 4,
+      borderRadius: 16,
+      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255, 255, 255, 0.72)',
+      borderWidth: 1,
+      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255, 255, 255, 0.9)',
+      flexDirection: 'row',
+      ...iosShadow(Shadows.card),
+    },
+    viewToggleBtn: {
+      flex: 1,
+      borderRadius: 11,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    viewToggleBtnActive: {
+      backgroundColor: BrandColors.primary,
+    },
+    chipsGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
+    },
+    catChip: {
+      width: '48.5%',
+      height: 42,
+      paddingHorizontal: 10,
+      borderRadius: 14,
+      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255, 255, 255, 0.72)',
+      borderWidth: 1,
+      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255, 255, 255, 0.9)',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      ...iosShadow(Shadows.card),
+    },
+    catChipActive: {
+      borderColor: BrandColors.primary,
+      backgroundColor: t.primaryTint,
+    },
+    catChipIcon: {
+      width: 26,
+      height: 26,
+    },
+    catChipLabel: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 14.5,
+      color: t.text,
+      flexShrink: 1,
+    },
+    catChipLabelActive: {
+      color: BrandColors.primary,
+    },
+    sectionHeading: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 22,
+      lineHeight: 28,
+      color: t.text,
+      marginTop: 4,
+    },
+    itemGap: {
+      height: 12,
+    },
+    courseCard: {
+      flexDirection: 'row',
+      padding: 14,
+      borderRadius: 20,
+      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255, 255, 255, 0.8)',
+      borderWidth: 1,
+      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255, 255, 255, 0.94)',
+      gap: 14,
+      ...iosShadow(Shadows.card),
+    },
+    courseThumb: {
+      width: 132,
+      height: 146,
+      borderRadius: 16,
+      backgroundColor: t.surfaceAlt,
+    },
+    cardBody: {
+      flex: 1,
+      gap: 9,
+      justifyContent: 'center',
+    },
+    pillsRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 6,
+    },
+    cardTitle: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 15,
+      lineHeight: 20,
+      color: t.text,
+    },
+    metaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      flexWrap: 'wrap',
+    },
+    gridRow: {
+      gap: 10,
+    },
+    gridCell: {
+      flex: 1,
+    },
+    gridCard: {
+      padding: 12,
+      borderRadius: 20,
+      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255, 255, 255, 0.82)',
+      borderWidth: 1,
+      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255, 255, 255, 0.94)',
+      gap: 8,
+      ...iosShadow(Shadows.card),
+    },
+    gridThumb: {
+      width: '100%',
+      height: 112,
+      borderRadius: 14,
+      backgroundColor: t.surfaceAlt,
+    },
+    gridGuru: {
+      fontSize: 12,
+      color: t.textMuted,
+    },
+    emptyWrap: {
+      alignItems: 'center',
+      paddingVertical: 48,
+      paddingHorizontal: 24,
+      gap: 8,
+    },
+    emptyTitle: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 18,
+      color: t.text,
+    },
+    emptySub: {
+      fontSize: 13.5,
+      color: t.textMuted,
+      textAlign: 'center',
+      lineHeight: 20,
+    },
+  });

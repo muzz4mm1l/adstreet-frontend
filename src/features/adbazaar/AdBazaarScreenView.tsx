@@ -536,15 +536,23 @@ const FeaturedOpportunityCard: React.FC<{
     scrollYRef.current = y;
     updateCloud();
   };
+  const stickyScrollY = sticky.scrollY; // capture only the shared value in the worklet, not the whole `sticky` (it holds a view ref)
+  const lastSent = useSharedValue(-1000);
   const onScrollTrack = useAnimatedScrollHandler({
     onScroll: (e) => {
-      sticky.scrollY.value = e.contentOffset.y;
-      scheduleOnRN(trackScrollY, e.contentOffset.y);
+      stickyScrollY.value = e.contentOffset.y;
+      const y = e.contentOffset.y;
+      if (Math.abs(y - lastSent.value) > 48 || (y <= 0 && lastSent.value !== 0)) {
+        lastSent.value = y;
+        scheduleOnRN(trackScrollY, y);
+      }
     },
     onEndDrag: (e) => {
+      lastSent.value = e.contentOffset.y;
       scheduleOnRN(trackScrollY, e.contentOffset.y);
     },
     onMomentumEnd: (e) => {
+      lastSent.value = e.contentOffset.y;
       scheduleOnRN(trackScrollY, e.contentOffset.y);
     },
   });
@@ -572,7 +580,7 @@ const FeaturedOpportunityCard: React.FC<{
         <Animated.View
           entering={reduceMotion ? undefined : FadeInRight.duration(260)}
           style={[styles.root, { backgroundColor: canvas }]}>
-          <Animated.ScrollView
+          <Animated.ScrollView keyboardDismissMode="on-drag"
             ref={scrollRef}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
@@ -860,6 +868,7 @@ const FeaturedOpportunityCard: React.FC<{
               sticky={sticky}
               title="AdBazaar"
               onBack={handleHeaderBack}
+              onScrollToTop={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
               onOpenSearch={() => {
                 scrollRef.current?.scrollTo({ y: 0, animated: true });
                 searchInputRef.current?.focus();

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { BottomSheet } from '@/components/ui/BottomSheet';
@@ -16,6 +17,7 @@ import {
 import { REGIONS, setRegion, useRegion } from '@/theme/regionStore';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AccountProfileHeader } from './AccountProfileHeader';
 
 const EXTRA_LANGUAGES = ['Français', 'Español', 'Deutsch', 'Türkçe', 'Bahasa Melayu'];
@@ -45,6 +47,8 @@ export const LanguageRegionView: React.FC<LanguageRegionViewProps> = ({
   const [addLangOpen, setAddLangOpen] = useState(false);
   const [regionSheetOpen, setRegionSheetOpen] = useState(false);
 
+  const sticky = useStickyBar(160);
+
   return (
     <View style={styles.root}>
       <AccountProfileHeader
@@ -56,7 +60,10 @@ export const LanguageRegionView: React.FC<LanguageRegionViewProps> = ({
         onPressEdit={onEditProfile}
       />
 
-      <ScrollView
+      <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+        ref={sticky.scrollRef}
+        onScroll={sticky.onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -131,7 +138,8 @@ export const LanguageRegionView: React.FC<LanguageRegionViewProps> = ({
             </Text>
           </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <StickyTopBar sticky={sticky} title="Language & Region" logo="adstreet" onBack={onBack} />
 
       {/* Add Language Sheet */}
       <BottomSheet visible={addLangOpen} onClose={() => setAddLangOpen(false)}>

@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useUnreadNotificationsCount } from '@/store/notifications';
+import { setBellCenterX } from '@/store/bellAnchor';
+import { useAccountState } from '@/store/account';
 
 interface HomeTopBarProps {
   onOpenMenu?: () => void;
@@ -10,6 +12,8 @@ interface HomeTopBarProps {
   onBack?: () => void;
   onOpenSearch?: () => void;
   onOpenNotifications?: () => void;
+  /** Opens My Wallet / AdCoins screen when tapping the top-right coin pill. */
+  onOpenWallet?: () => void;
   /** Highlights the notification bell button in brand crimson (when viewing Notifications). */
   notificationsActive?: boolean;
   /** 'onBrand' = white icons on the crimson header (Home); 'onLight' = dark icons on a light/dark canvas. */
@@ -31,12 +35,15 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
   onBack,
   onOpenSearch,
   onOpenNotifications,
+  onOpenWallet,
   notificationsActive = false,
   tone = 'onBrand',
   ink = '#3A3A3A',
   chipColor,
 }) => {
   const unreadCount = useUnreadNotificationsCount();
+  const bellRef = useRef<React.ComponentRef<typeof View>>(null);
+  const { adCoins } = useAccountState();
   const onBrand = tone === 'onBrand';
   const iconColor = onBrand ? '#FFFFFF' : ink;
   const chipBg = chipColor ?? (onBrand ? 'rgba(255, 255, 255, 0.1)' : 'rgba(128, 128, 128, 0.14)');
@@ -96,6 +103,8 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
         </TouchableOpacity>
 
         <TouchableOpacity
+          ref={bellRef}
+          onLayout={() => bellRef.current?.measureInWindow((x, _y, w) => setBellCenterX(x + w / 2))}
           onPress={onOpenNotifications}
           activeOpacity={0.75}
           accessibilityRole="button"
@@ -111,14 +120,20 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
           )}
         </TouchableOpacity>
 
-        <View style={[styles.coinPill, { backgroundColor: chipBg }]}>
+        <TouchableOpacity
+          onPress={onOpenWallet}
+          disabled={!onOpenWallet}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityLabel={`AdCoins wallet, ${adCoins} coins`}
+          style={[styles.coinPill, { backgroundColor: chipBg }]}>
           <Image
             source={require('@/assets/images/adstreet-coin.png')}
             style={styles.coinImage}
             contentFit="contain"
           />
-          <Text style={[styles.coinCount, { color: iconColor }]}>15</Text>
-        </View>
+          <Text style={[styles.coinCount, { color: iconColor }]}>{adCoins}</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );

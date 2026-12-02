@@ -68,7 +68,7 @@ export const AdLeaksArticleView: React.FC<AdLeaksArticleViewProps> = ({
         styles.root,
         { backgroundColor: isDark ? theme.canvas : ADLEAKS_PALETTE.lightCanvas },
       ]}>
-      <Animated.ScrollView
+      <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         ref={scrollRef}
         onScroll={sticky.onScroll}
         scrollEventThrottle={16}

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -30,6 +30,8 @@ import {
 } from '@/store/account';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { appToast } from '@/lib/toast';
 import { AccountProfileHeader } from './AccountProfileHeader';
 
 const DEFAULT_AVATAR = require('@/assets/images/account/profile-avatar.png');
@@ -174,7 +176,6 @@ export const EditProfileView: React.FC<EditProfileViewProps> = ({
       return;
     }
     setNameError(null);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     updateAccountProfile({
       avatarUri,
       name: cleanName,
@@ -185,10 +186,13 @@ export const EditProfileView: React.FC<EditProfileViewProps> = ({
       skills,
       portfolio,
     });
+    appToast.success('Profile updated', 'Your public profile details are now live.');
     onSaved();
   };
 
   const activeCountryFlag = COUNTRIES.find((c) => c.name === country)?.flag ?? '🌐';
+
+  const sticky = useStickyBar(160);
 
   return (
     <View style={styles.root}>
@@ -204,7 +208,10 @@ export const EditProfileView: React.FC<EditProfileViewProps> = ({
       <KeyboardAvoidingView
         style={styles.flexOne}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
+        <Animated.ScrollView keyboardDismissMode="on-drag"
+          ref={sticky.scrollRef}
+          onScroll={sticky.onScroll}
+          scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
@@ -385,8 +392,9 @@ export const EditProfileView: React.FC<EditProfileViewProps> = ({
             style={styles.saveBtn}>
             <Text style={styles.saveBtnText}>Save</Text>
           </HapticPressable>
-        </ScrollView>
+        </Animated.ScrollView>
       </KeyboardAvoidingView>
+      <StickyTopBar sticky={sticky} title="Edit Profile" logo="adstreet" onBack={onBack} />
 
       {/* Avatar Picker Sheet */}
       <AvatarPickerSheet

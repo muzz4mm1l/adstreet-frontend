@@ -1,0 +1,703 @@
+import React, { memo, useMemo, useState } from 'react';
+import {
+  FlatList,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { HapticPressable } from '@/components/ui/HapticPressable';
+import { DisplayFont } from '@/constants/fonts';
+import {
+  iosShadow,
+  BrandColors,
+  Radii,
+  Shadows,
+  SignaturePastelGradient,
+} from '@/constants/theme';
+import { AppTheme } from '@/theme/colors';
+import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import {
+  ADBOOKS_PALETTE,
+  AdBooksCompany,
+  AdBooksGuru,
+  AdBooksHubTab,
+  GURU_DIRECTORY_FILTERS,
+  GuruDirectoryFilter,
+  useAdBooksStore,
+} from './adBooksData';
+import { AdBooksHeader } from './AdBooksHeader';
+import { CompanyLogoTile, GuruAvatarTile } from './AdBooksParts';
+
+const CompanyRowCard = memo<{
+  company: AdBooksCompany;
+  index: number;
+  reduceMotion: boolean;
+  onPress: (c: AdBooksCompany) => void;
+}>(({ company, index, reduceMotion, onPress }) => {
+  const styles = useThemedStyles(createStyles);
+  return (
+    <Animated.View
+      entering={
+        reduceMotion
+          ? undefined
+          : FadeInDown.delay(Math.min(index * 45, 220)).duration(260)
+      }>
+      <HapticPressable
+        haptic="light"
+        scaleTo={0.985}
+        borderRadius={16}
+        onPress={() => onPress(company)}
+        accessibilityRole="button"
+        accessibilityLabel={`View ${company.name}`}
+        style={styles.companyCard}>
+        <CompanyLogoTile company={company} size={62} />
+        <View style={styles.companyCardBody}>
+          <Text
+            maxFontSizeMultiplier={1.2}
+            style={styles.companyName}
+            numberOfLines={1}>
+            {company.name}
+          </Text>
+          <Text
+            maxFontSizeMultiplier={1.25}
+            style={styles.companySummary}
+            numberOfLines={2}>
+            {company.summary}
+          </Text>
+        </View>
+      </HapticPressable>
+    </Animated.View>
+  );
+});
+
+const GuruDirectoryCard = memo<{
+  guru: AdBooksGuru;
+  index: number;
+  reduceMotion: boolean;
+  onPress: (g: AdBooksGuru) => void;
+}>(({ guru, index, reduceMotion, onPress }) => {
+  const styles = useThemedStyles(createStyles);
+  const theme = useAppTheme();
+  const isDark = theme.scheme === 'dark';
+
+  const cardInner = (
+    <View style={styles.guruCardInner}>
+      <View style={styles.guruTopRow}>
+        <GuruAvatarTile guru={guru} size={42} />
+        <View style={styles.guruTitleCol}>
+          <Text
+            maxFontSizeMultiplier={1.2}
+            style={styles.guruName}
+            numberOfLines={1}>
+            {guru.name}
+          </Text>
+          <Text
+            maxFontSizeMultiplier={1.2}
+            style={styles.guruRole}
+            numberOfLines={1}>
+            {guru.shortRole}
+          </Text>
+        </View>
+      </View>
+
+      <Text
+        maxFontSizeMultiplier={1.25}
+        style={styles.guruBlurb}
+        numberOfLines={2}>
+        {guru.directoryBlurb}
+      </Text>
+
+      <HapticPressable
+        haptic="light"
+        scaleTo={0.96}
+        borderRadius={10}
+        onPress={() => onPress(guru)}
+        accessibilityRole="button"
+        accessibilityLabel={`View ${guru.name} profile`}
+        style={styles.viewProfileBtn}>
+        <Text maxFontSizeMultiplier={1.2} style={styles.viewProfileText}>
+          View Profile
+        </Text>
+      </HapticPressable>
+    </View>
+  );
+
+  return (
+    <Animated.View
+      entering={
+        reduceMotion
+          ? undefined
+          : FadeInDown.delay(Math.min(index * 45, 220)).duration(260)
+      }
+      style={styles.guruCardSlot}>
+      {guru.isFeatured && !isDark ? (
+        <LinearGradient
+          colors={SignaturePastelGradient.colors}
+          locations={SignaturePastelGradient.locations}
+          start={SignaturePastelGradient.start}
+          end={SignaturePastelGradient.end}
+          style={styles.guruCard}>
+          {cardInner}
+        </LinearGradient>
+      ) : (
+        <View style={styles.guruCard}>{cardInner}</View>
+      )}
+    </Animated.View>
+  );
+});
+
+interface AdBooksHubViewProps {
+  activeTab: AdBooksHubTab;
+  onChangeTab: (tab: AdBooksHubTab) => void;
+  onSelectCompany: (company: AdBooksCompany) => void;
+  onSelectGuru: (guru: AdBooksGuru) => void;
+  onOpenAddCompany: () => void;
+  onOpenMenu: () => void;
+  onPressBrand: () => void;
+  onOpenSearch?: () => void;
+}
+
+/** Figma 211:3413 (AdBooks Hub) & 223:917 (Guru Directory). */
+export const AdBooksHubView: React.FC<AdBooksHubViewProps> = ({
+  activeTab,
+  onChangeTab,
+  onSelectCompany,
+  onSelectGuru,
+  onOpenAddCompany,
+  onOpenMenu,
+  onPressBrand,
+  onOpenSearch,
+}) => {
+  const styles = useThemedStyles(createStyles);
+  const theme = useAppTheme();
+  const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion() ?? false;
+  const { companies, gurus } = useAdBooksStore();
+
+  const [query, setQuery] = useState('');
+  const [guruFilter, setGuruFilter] = useState<GuruDirectoryFilter>('All');
+
+  const visibleCompanies = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return companies;
+    return companies.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.city.toLowerCase().includes(q) ||
+        c.summary.toLowerCase().includes(q),
+    );
+  }, [companies, query]);
+
+  const visibleGurus = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return gurus.filter((g) => {
+      if (guruFilter !== 'All' && !g.directoryTags.includes(guruFilter)) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        g.name.toLowerCase().includes(q) ||
+        g.shortRole.toLowerCase().includes(q) ||
+        g.directoryBlurb.toLowerCase().includes(q)
+      );
+    });
+  }, [gurus, guruFilter, query]);
+
+  const renderSharedHeader = () => (
+    <View>
+      <AdBooksHeader
+        onOpenMenu={onOpenMenu}
+        onPressBrand={onPressBrand}
+        onOpenSearch={onOpenSearch}
+        onPressAddCompany={onOpenAddCompany}
+        showBadge={activeTab === 'companies'}
+        title={activeTab === 'gurus' ? 'Guru Directory' : undefined}>
+        {activeTab === 'companies' && (
+          <Text maxFontSizeMultiplier={1.2} style={styles.heroHeadline}>
+            Discover the agencies, brands, and Gurus that define Pakistan's
+            marketing landscape.
+          </Text>
+        )}
+      </AdBooksHeader>
+
+      {/* Search bar + Companies | Gurus segmented pill */}
+      <View style={styles.controlsWrap}>
+        {activeTab === 'companies' && (
+          <View style={styles.searchBox}>
+            <Ionicons name="search-outline" size={18} color={BrandColors.primary} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search companies"
+              placeholderTextColor={theme.textMuted}
+              returnKeyType="search"
+              style={styles.searchInput}
+            />
+            {query.length > 0 && (
+              <TouchableOpacity
+                onPress={() => setQuery('')}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search">
+                <Ionicons name="close-circle" size={18} color={theme.textMuted} />
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
+
+        <View style={styles.segmentedBar}>
+          {(
+            [
+              { id: 'companies', label: 'Companies' },
+              { id: 'gurus', label: 'Gurus' },
+            ] as { id: AdBooksHubTab; label: string }[]
+          ).map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <HapticPressable
+                key={tab.id}
+                haptic="selection"
+                scaleTo={0.97}
+                borderRadius={Radii.pill}
+                onPress={() => onChangeTab(tab.id)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                style={[styles.segPill, active && styles.segPillActive]}>
+                <Text
+                  maxFontSizeMultiplier={1.2}
+                  style={[styles.segText, active && styles.segTextActive]}>
+                  {tab.label}
+                </Text>
+              </HapticPressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {activeTab === 'companies' ? (
+        <Text maxFontSizeMultiplier={1.25} style={styles.sectionTitle}>
+          Newest Members
+        </Text>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterRow}>
+          {GURU_DIRECTORY_FILTERS.map((f) => {
+            const active = guruFilter === f;
+            return (
+              <HapticPressable
+                key={f}
+                haptic="selection"
+                scaleTo={0.96}
+                borderRadius={Radii.pill}
+                onPress={() => setGuruFilter(f)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={[styles.filterPill, active && styles.filterPillActive]}>
+                <Text
+                  maxFontSizeMultiplier={1.2}
+                  style={[styles.filterText, active && styles.filterTextActive]}>
+                  {f}
+                </Text>
+              </HapticPressable>
+            );
+          })}
+        </ScrollView>
+      )}
+    </View>
+  );
+
+  if (activeTab === 'gurus') {
+    return (
+      <View style={styles.root}>
+        <FlatList keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+          key="gurus-grid"
+          data={visibleGurus}
+          numColumns={2}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          columnWrapperStyle={styles.guruGridRow}
+          contentContainerStyle={{
+            paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
+          }}
+          ListHeaderComponent={renderSharedHeader()}
+          ListEmptyComponent={
+            <View style={styles.emptyBox}>
+              <Text maxFontSizeMultiplier={1.2} style={styles.emptyTitle}>
+                No Gurus in this category yet
+              </Text>
+              <HapticPressable
+                haptic="light"
+                scaleTo={0.96}
+                borderRadius={12}
+                onPress={() => setGuruFilter('All')}
+                style={styles.resetPillBtn}>
+                <Text maxFontSizeMultiplier={1.2} style={styles.resetPillText}>
+                  Show all Gurus
+                </Text>
+              </HapticPressable>
+            </View>
+          }
+          renderItem={({ item, index }) => (
+            <GuruDirectoryCard
+              guru={item}
+              index={index}
+              reduceMotion={reduceMotion}
+              onPress={onSelectGuru}
+            />
+          )}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.root}>
+      <FlatList keyboardDismissMode="on-drag"
+        key="companies-list"
+        data={visibleCompanies}
+        keyExtractor={(item) => item.id}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
+        }}
+        ListHeaderComponent={renderSharedHeader()}
+        ListEmptyComponent={
+          <View style={styles.emptyBox}>
+            <Text maxFontSizeMultiplier={1.2} style={styles.emptyTitle}>
+              No companies match "{query}"
+            </Text>
+            <HapticPressable
+              haptic="light"
+              scaleTo={0.96}
+              borderRadius={12}
+              onPress={() => setQuery('')}
+              style={styles.resetPillBtn}>
+              <Text maxFontSizeMultiplier={1.2} style={styles.resetPillText}>
+                Reset search
+              </Text>
+            </HapticPressable>
+          </View>
+        }
+        renderItem={({ item, index }) => (
+          <View style={styles.companyRowPad}>
+            <CompanyRowCard
+              company={item}
+              index={index}
+              reduceMotion={reduceMotion}
+              onPress={onSelectCompany}
+            />
+          </View>
+        )}
+        ListFooterComponent={
+          <View style={styles.footerWrap}>
+            <LinearGradient
+              colors={
+                theme.scheme === 'dark'
+                  ? ['#321B1E', '#1A1A1F', '#2B2214']
+                  : ['#F7B9BD', '#FBF5F2', '#F7D29F']
+              }
+              locations={[0, 0.52, 1]}
+              start={{ x: 0, y: 0.2 }}
+              end={{ x: 1, y: 0.9 }}
+              style={styles.listingCtaBanner}>
+              <Text maxFontSizeMultiplier={1.2} style={styles.ctaHeading}>
+                Is Your{'\n'}Company <Text style={styles.ctaHeadingRed}>Listed?</Text>
+              </Text>
+              <Text maxFontSizeMultiplier={1.3} style={styles.ctaSubtitle}>
+                Get discovered by brands, talent, and industry leaders. It's free.
+              </Text>
+              <HapticPressable
+                haptic="medium"
+                scaleTo={0.96}
+                borderRadius={14}
+                onPress={onOpenAddCompany}
+                accessibilityRole="button"
+                accessibilityLabel="Add Your Listing"
+                style={styles.ctaWhiteBtn}>
+                <Text maxFontSizeMultiplier={1.2} style={styles.ctaWhiteText}>
+                  Add Your Listing
+                </Text>
+              </HapticPressable>
+            </LinearGradient>
+          </View>
+        }
+      />
+    </View>
+  );
+};
+
+const createStyles = (t: AppTheme) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: t.scheme === 'dark' ? t.canvas : ADBOOKS_PALETTE.lightCanvas,
+    },
+    heroHeadline: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 23,
+      lineHeight: 30,
+      letterSpacing: -0.6,
+      color: t.text,
+      marginTop: 14,
+    },
+    controlsWrap: {
+      paddingHorizontal: 16,
+      gap: 12,
+    },
+    searchBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      height: 45,
+      borderRadius: 20,
+      paddingHorizontal: 14,
+      gap: 10,
+      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.78)',
+      borderWidth: 1,
+      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255,255,255,0.92)',
+      ...iosShadow(Shadows.card),
+    },
+    searchInput: {
+      flex: 1,
+      fontSize: 15,
+      color: t.text,
+      paddingVertical: 0,
+    },
+    segmentedBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      height: 44,
+      padding: 4,
+      borderRadius: Radii.pill,
+      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.78)',
+      borderWidth: 1,
+      borderColor: t.border,
+      ...iosShadow(Shadows.card),
+    },
+    segPill: {
+      flex: 1,
+      height: '100%',
+      borderRadius: Radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    segPillActive: {
+      backgroundColor: ADBOOKS_PALETTE.accentRed,
+    },
+    segText: {
+      fontSize: 15,
+      fontWeight: '500',
+      color: t.text,
+    },
+    segTextActive: {
+      color: '#FFFFFF',
+      fontWeight: '700',
+    },
+    sectionTitle: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 22,
+      letterSpacing: -0.5,
+      color: t.text,
+      paddingHorizontal: 16,
+      marginTop: 18,
+      marginBottom: 12,
+    },
+    companyRowPad: {
+      paddingHorizontal: 16,
+      marginBottom: 12,
+    },
+    companyCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: 6,
+      paddingEnd: 12,
+      borderRadius: 16,
+      gap: 12,
+      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.75)',
+      borderWidth: 1,
+      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255,255,255,0.92)',
+      ...iosShadow(Shadows.card),
+    },
+    companyCardBody: {
+      flex: 1,
+      gap: 4,
+      paddingVertical: 4,
+    },
+    companyName: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 15.5,
+      color: t.text,
+    },
+    companySummary: {
+      fontSize: 13,
+      lineHeight: 17.5,
+      color: t.textSecondary,
+    },
+    footerWrap: {
+      paddingHorizontal: 16,
+      marginTop: 10,
+    },
+    listingCtaBanner: {
+      borderRadius: 20,
+      paddingHorizontal: 22,
+      paddingVertical: 24,
+      alignItems: 'center',
+      gap: 10,
+      borderWidth: 1,
+      borderColor: t.border,
+      ...iosShadow(Shadows.card),
+    },
+    ctaHeading: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 22,
+      lineHeight: 28,
+      color: t.text,
+      textAlign: 'center',
+    },
+    ctaHeadingRed: {
+      color: BrandColors.primary,
+    },
+    ctaSubtitle: {
+      fontSize: 14,
+      lineHeight: 20,
+      color: t.textSecondary,
+      textAlign: 'center',
+      maxWidth: 260,
+    },
+    ctaWhiteBtn: {
+      marginTop: 4,
+      paddingHorizontal: 22,
+      paddingVertical: 11,
+      borderRadius: 14,
+      backgroundColor: t.surface,
+      ...iosShadow(Shadows.card),
+    },
+    ctaWhiteText: {
+      fontSize: 14.5,
+      fontWeight: '700',
+      color: t.text,
+    },
+    filterRow: {
+      paddingHorizontal: 16,
+      gap: 8,
+      marginTop: 14,
+      marginBottom: 14,
+    },
+    filterPill: {
+      height: 36,
+      paddingHorizontal: 14,
+      borderRadius: Radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
+      borderWidth: 1,
+      borderColor: t.border,
+    },
+    filterPillActive: {
+      backgroundColor: ADBOOKS_PALETTE.accentRed,
+      borderColor: ADBOOKS_PALETTE.accentRed,
+    },
+    filterText: {
+      fontSize: 14,
+      fontWeight: '500',
+      color: t.text,
+    },
+    filterTextActive: {
+      color: '#FFFFFF',
+      fontWeight: '700',
+    },
+    guruGridRow: {
+      paddingHorizontal: 16,
+      gap: 12,
+      marginBottom: 12,
+    },
+    guruCardSlot: {
+      flex: 1,
+    },
+    guruCard: {
+      flex: 1,
+      borderRadius: 18,
+      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
+      borderWidth: 1,
+      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255,255,255,0.92)',
+      overflow: 'hidden',
+      ...iosShadow(Shadows.card),
+    },
+    guruCardInner: {
+      padding: 12,
+      gap: 10,
+    },
+    guruTopRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    guruTitleCol: {
+      flex: 1,
+      gap: 1,
+    },
+    guruName: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 15,
+      color: t.text,
+    },
+    guruRole: {
+      fontSize: 12.5,
+      color: t.textSecondary,
+    },
+    guruBlurb: {
+      fontSize: 13,
+      lineHeight: 17.5,
+      color: t.text,
+      minHeight: 33,
+    },
+    viewProfileBtn: {
+      height: 34,
+      borderRadius: 10,
+      backgroundColor: ADBOOKS_PALETTE.accentRed,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    viewProfileText: {
+      fontSize: 13.5,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    emptyBox: {
+      marginHorizontal: 16,
+      padding: 24,
+      borderRadius: 18,
+      backgroundColor: t.surface,
+      borderWidth: 1,
+      borderColor: t.border,
+      alignItems: 'center',
+      gap: 10,
+    },
+    emptyTitle: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 16,
+      color: t.text,
+      textAlign: 'center',
+    },
+    resetPillBtn: {
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 12,
+      backgroundColor: BrandColors.primary,
+    },
+    resetPillText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+  });

@@ -17,6 +17,7 @@ import {
 } from '@/components/navigation/SwipeBackContainer';
 import { resetAccountState } from '@/store/account';
 import { setHomeMenuOpen } from '@/store/homeMenu';
+import { appToast } from '@/lib/toast';
 import { useAppTheme } from '@/theme/useAppTheme';
 import {
   HelpSupportView,
@@ -119,11 +120,13 @@ export const AccountFlowView: React.FC<AccountFlowViewProps> = ({
   const handleOpenMenu = () => setHomeMenuOpen(true);
 
   const handleLogoutConfirmed = () => {
+    appToast.info('Signed out', 'Come back to AdStreet anytime.');
     onLogoutComplete?.();
   };
 
   const handleDeleteConfirmed = () => {
     resetAccountState();
+    appToast.warning('Account deleted', 'Your local account profile has been removed.');
     onLogoutComplete?.();
   };
 

@@ -44,6 +44,7 @@ import { HomeTopBar } from './HomeTopBar';
 import { FeedError, HomeSkeleton, OfflineBanner, useHomeFeed } from './HomeStates';
 import { GlobalSearchView } from '@/features/search/GlobalSearchView';
 import { NotificationsScreenView } from '@/features/notifications/NotificationsScreenView';
+import { ChatFlowView, ChatStep } from '@/features/chat/ChatFlowView';
 import { JobPostScreenKey, PostJobFlow } from '@/features/jobpost/PostJobFlow';
 import { RoleBadge } from '@/components/ui/RoleBadge';
 import { FreelancerFlow } from '@/features/freelancer/FreelancerFlow';
@@ -256,6 +257,9 @@ interface HomeScreenViewProps {
   initialTab?: HomeTab;
   /** Initial screen inside the '+' Post a Job flow (used for dev deep links). */
   initialJobStep?: JobPostScreenKey;
+  /** Initial step inside the Chat tab flow (used for dev deep links). */
+  initialChatStep?: ChatStep;
+  onChatStepChange?: (step: ChatStep) => void;
   /** Switch tab from outside (floating bar tapped on an inner page). `n` changes on every request. */
   /** Controlled active tab + change handler (the app shell owns the floating tab bar). */
   tab?: HomeTab;
@@ -268,6 +272,8 @@ interface HomeScreenViewProps {
   onOpenAdBazaar?: () => void;
   /** Opens global AdLeaks page from Home shelf or Global Search. */
   onOpenAdLeaks?: () => void;
+  /** Opens My Wallet / Buy AdCoins when tapping the header coin pill. */
+  onOpenWallet?: () => void;
 }
 
 export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
@@ -283,12 +289,15 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   onLogout,
   initialTab = 'home',
   initialJobStep,
+  initialChatStep,
+  onChatStepChange,
   tab: tabProp,
   addTapKey,
   onTabChange,
   onPressJob,
   onOpenAdBazaar,
   onOpenAdLeaks,
+  onOpenWallet,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
@@ -377,6 +386,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
     }, 320);
   };
   const [internalTab, setInternalTab] = useState<HomeTab>(initialTab);
+  const [chatStep, setChatStep] = useState<ChatStep>(initialChatStep ?? 'inbox');
   const activeTab = tabProp ?? internalTab;
   useEffect(() => {
     setListingsRequested(false); // the + tab always starts on the Post an Ad form
@@ -524,22 +534,26 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   return (
     <SwipeBackContainer
       onBack={handleBack}
-      enabled={activeTab !== 'add'}
+      enabled={activeTab !== 'add' && !(activeTab === 'chat' && chatStep !== 'inbox')}
       backgroundColor={theme.canvas}
       renderPrevious={activeTab === 'home' && onBack ? renderPreviousScreen : undefined}>
       <View style={styles.rootContainer}>
         <ScreenStatusBar
           style={
-            activeTab === 'search' || activeTab === 'add' || activeTab === 'notifications'
-              ? theme.statusBar
-              : 'light'
+            activeTab === 'chat'
+              ? chatStep === 'thread'
+                ? 'light'
+                : theme.statusBar
+              : activeTab === 'search' || activeTab === 'add' || activeTab === 'notifications'
+                ? theme.statusBar
+                : 'light'
           }
         />
         <View style={styles.blurTarget}>
           <OfflineBanner top={insets.top + 8} />
 
           {/* Main Scrollable View */}
-          <Animated.ScrollView
+          <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
             ref={scrollRef}
             onScroll={onScroll}
             scrollEventThrottle={16}
@@ -574,6 +588,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                   setActiveTab('notifications');
                   onOpenNotifications?.();
                 }}
+                onOpenWallet={onOpenWallet}
               />
 
               {/* Hero banner carousel: coverflow with parallax and timed progress pill */}
@@ -783,12 +798,33 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
             </Animated.View>
           )}
 
+          {/* Chat Tab Screen (Inbox, Conversation Thread & Create Group Chat) */}
+          {activeTab === 'chat' && (
+            <View style={[StyleSheet.absoluteFill, styles.searchOverlay]}>
+              <ChatFlowView
+                initialStep={initialChatStep}
+                onStepChange={(nextStep) => {
+                  setChatStep(nextStep);
+                  onChatStepChange?.(nextStep);
+                }}
+                onOpenMenu={openMenu}
+                onOpenWallet={onOpenWallet}
+                onPressBrand={() => setActiveTab('home')}
+                onOpenNotifications={() => {
+                  setActiveTab('notifications');
+                  onOpenNotifications?.();
+                }}
+              />
+            </View>
+          )}
+
           {/* Notifications Tab Screen (renders above Home feed, beneath floating tab bar) */}
           {activeTab === 'notifications' && (
             <View style={[StyleSheet.absoluteFill, styles.searchOverlay]}>
               <NotificationsScreenView
                 onOpenMenu={openMenu}
                 onOpenSearch={openGlobalSearch}
+                onOpenWallet={onOpenWallet}
                 onNavigateTarget={(target) => {
                   if (target === 'adbazaar') onOpenAdBazaar?.();
                   else if (target === 'adleaks') onOpenAdLeaks?.();

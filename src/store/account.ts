@@ -69,7 +69,7 @@ const DEFAULT_ACCOUNT: AccountState = {
   ],
   avatarUri: null,
   verified: true,
-  adCoins: 15,
+  adCoins: 16,
   language: 'English',
   availableLanguages: ['English', 'اردو', 'العربية'],
   profileVisibility: 'public',

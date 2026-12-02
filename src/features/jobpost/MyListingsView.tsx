@@ -126,7 +126,7 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
         styles.root,
         { backgroundColor: isDark ? theme.canvas : JOBPOST_PALETTE.lightCanvas },
       ]}>
-      <Animated.FlatList
+      <Animated.FlatList keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         ref={sticky.scrollRef}
         onScroll={sticky.onScroll}
         scrollEventThrottle={16}

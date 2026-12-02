@@ -61,7 +61,7 @@ export const AdDetailsView: React.FC<AdDetailsViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <Animated.ScrollView
+      <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         ref={sticky.scrollRef}
         onScroll={sticky.onScroll}
         scrollEventThrottle={16}

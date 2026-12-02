@@ -1,6 +1,5 @@
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import {
-  FlatList,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -16,7 +15,9 @@ import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOv
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
+import { appToast } from '@/lib/toast';
 import {
   markAllNotificationsRead,
   markNotificationRead,
@@ -33,6 +34,7 @@ import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 interface NotificationsScreenViewProps {
   onOpenMenu?: () => void;
   onOpenSearch?: () => void;
+  onOpenWallet?: () => void;
   onNavigateTarget?: (target: NotificationItem['target']) => void;
 }
 
@@ -128,6 +130,7 @@ const NotificationCard = memo<RowProps>(({ item, index, reduceMotion, onPress })
 export const NotificationsScreenView: React.FC<NotificationsScreenViewProps> = ({
   onOpenMenu,
   onOpenSearch,
+  onOpenWallet,
   onNavigateTarget,
 }) => {
   const styles = useThemedStyles(createStyles);
@@ -150,8 +153,8 @@ export const NotificationsScreenView: React.FC<NotificationsScreenViewProps> = (
 
   const handleMarkAllRead = () => {
     if (unreadCount === 0) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     markAllNotificationsRead();
+    appToast.success('All caught up', 'Every notification has been marked as read.');
   };
 
   const handlePressItem = useCallback(
@@ -170,6 +173,8 @@ export const NotificationsScreenView: React.FC<NotificationsScreenViewProps> = (
     setTimeout(() => setRefreshing(false), 450);
   }, []);
 
+  const sticky = useStickyBar(160);
+
   const bgGradient: readonly [string, string] =
     theme.scheme === 'dark' ? theme.topWash : ['#F9F2F2', '#FAFAFA'];
 
@@ -183,13 +188,13 @@ export const NotificationsScreenView: React.FC<NotificationsScreenViewProps> = (
         style={StyleSheet.absoluteFill}
       />
 
-      <View style={[styles.headerWrap, { paddingTop: Math.max(insets.top, 12) + 4 }]}>
+      <View style={[styles.headerWrap, { paddingTop: Math.max(insets.top, 16) }]}>
         <HomeTopBar
           tone="onLight"
           ink={theme.text}
-          notificationsActive
           onOpenMenu={onOpenMenu}
           onOpenSearch={onOpenSearch}
+          onOpenWallet={onOpenWallet}
         />
 
         <View style={styles.titleRow}>
@@ -253,7 +258,10 @@ export const NotificationsScreenView: React.FC<NotificationsScreenViewProps> = (
         </ScrollView>
       </View>
 
-      <FlatList
+      <Animated.FlatList keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+        ref={sticky.scrollRef}
+        onScroll={sticky.onScroll}
+        scrollEventThrottle={16}
         data={filtered}
         keyExtractor={(item) => item.id}
         renderItem={({ item, index }) => (
@@ -290,6 +298,7 @@ export const NotificationsScreenView: React.FC<NotificationsScreenViewProps> = (
           </View>
         }
       />
+      <StickyTopBar sticky={sticky} title="Notifications" logo="adstreet" onOpenMenu={onOpenMenu} />
     </View>
   );
 };
@@ -301,7 +310,7 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: t.canvas,
     },
     headerWrap: {
-      paddingHorizontal: 16,
+      paddingHorizontal: 20,
       paddingBottom: 10,
     },
     titleRow: {

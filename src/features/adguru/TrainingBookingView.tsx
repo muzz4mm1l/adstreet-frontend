@@ -1,0 +1,220 @@
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { HapticPressable } from '@/components/ui/HapticPressable';
+import { DisplayFont } from '@/constants/fonts';
+import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
+import { appToast } from '@/lib/toast';
+import { AppTheme } from '@/theme/colors';
+import { useThemedStyles } from '@/theme/useAppTheme';
+import {
+  ADGURU_PALETTE,
+  AdGuruItem,
+  reserveTrainingSeat,
+} from './adGuruData';
+import { AdGuruHeader } from './AdGuruHeader';
+import { ADGURU_COVERS, DurationBadge, GuruMiniCard } from './AdGuruParts';
+
+interface TrainingBookingViewProps {
+  training: AdGuruItem;
+  onBack: () => void;
+  onOpenMyCourses: () => void;
+  onOpenMenu: () => void;
+  onPressBrand: () => void;
+  onOpenSearch?: () => void;
+}
+
+/** Figma 335:2740 — Detail & Booking screen with Seats Remaining & Reserve Seat CTA. */
+export const TrainingBookingView: React.FC<TrainingBookingViewProps> = ({
+  training,
+  onBack,
+  onOpenMyCourses,
+  onOpenMenu,
+  onPressBrand,
+  onOpenSearch,
+}) => {
+  const styles = useThemedStyles(createStyles);
+  const insets = useSafeAreaInsets();
+  const seats = training.seatsRemaining ?? 17;
+
+  const handleReserve = () => {
+    if (training.booked) return;
+    reserveTrainingSeat(training.id);
+    appToast.success(
+      'Seat reserved',
+      `Your spot in ${training.title} with ${training.guruName} is confirmed.`,
+    );
+  };
+
+  return (
+    <View style={styles.root}>
+      <AdGuruHeader
+        showBackChevron
+        onBack={onBack}
+        onOpenMenu={onOpenMenu}
+        onPressBrand={onPressBrand}
+        onOpenSearch={onOpenSearch}
+        onPressRightPill={onOpenMyCourses}
+        rightPillLabel="My Courses"
+      />
+
+      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
+        ]}>
+        <Text style={styles.pageTitle}>Detail &amp; Booking</Text>
+
+        {/* Glass Summary Booking Card */}
+        <View style={styles.bookingCard}>
+          <Image
+            source={ADGURU_COVERS[training.coverVariant]}
+            style={styles.thumb}
+            contentFit="cover"
+          />
+
+          <View style={styles.cardBody}>
+            <DurationBadge label={training.durationLabel} />
+
+            <Text style={styles.cardTitle} numberOfLines={2}>
+              {training.title}
+            </Text>
+
+            <GuruMiniCard name={training.guruName} />
+
+            <View style={styles.seatsBox}>
+              <Text style={styles.seatsLabel}>
+                Seats Remaining:{' '}
+                <Text style={styles.seatsCount}>{seats}</Text>
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Workshop highlights */}
+        <View style={styles.detailsBlock}>
+          <Text style={styles.subHeading}>Session Overview</Text>
+          <Text style={styles.overviewText}>{training.overview}</Text>
+        </View>
+
+        {/* Primary CTA */}
+        <HapticPressable
+          haptic="medium"
+          scaleTo={0.98}
+          borderRadius={Radii.lg}
+          disabled={training.booked}
+          onPress={handleReserve}
+          accessibilityRole="button"
+          accessibilityLabel={training.booked ? 'Seat Reserved' : 'Reserve Seat'}
+          style={[styles.reserveBtn, training.booked && styles.reserveBtnDone]}>
+          {training.booked && (
+            <Ionicons name="checkmark-circle" size={19} color="#FFFFFF" />
+          )}
+          <Text style={styles.reserveBtnText}>
+            {training.booked ? 'Seat Reserved' : 'Reserve Seat'}
+          </Text>
+        </HapticPressable>
+      </ScrollView>
+    </View>
+  );
+};
+
+const createStyles = (t: AppTheme) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: t.scheme === 'dark' ? t.canvas : ADGURU_PALETTE.lightCanvas,
+    },
+    scrollContent: {
+      paddingHorizontal: 16,
+      paddingTop: 10,
+    },
+    pageTitle: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 24,
+      lineHeight: 30,
+      color: t.text,
+      marginBottom: 16,
+    },
+    bookingCard: {
+      flexDirection: 'row',
+      padding: 14,
+      borderRadius: 20,
+      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255, 255, 255, 0.8)',
+      borderWidth: 1,
+      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255, 255, 255, 0.94)',
+      gap: 14,
+      ...iosShadow(Shadows.card),
+    },
+    thumb: {
+      width: 132,
+      height: 148,
+      borderRadius: 16,
+      backgroundColor: t.surfaceAlt,
+    },
+    cardBody: {
+      flex: 1,
+      gap: 10,
+      alignItems: 'flex-start',
+    },
+    cardTitle: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 15,
+      lineHeight: 20,
+      color: t.text,
+    },
+    seatsBox: {
+      paddingHorizontal: 10,
+      paddingVertical: 7,
+      borderRadius: 10,
+      backgroundColor: t.scheme === 'dark' ? t.surfaceAlt : 'rgba(255, 255, 255, 0.55)',
+      borderWidth: 1,
+      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255, 255, 255, 0.9)',
+      ...iosShadow(Shadows.card),
+    },
+    seatsLabel: {
+      fontSize: 12.5,
+      color: t.textMuted,
+    },
+    seatsCount: {
+      fontWeight: '700',
+      color: t.text,
+    },
+    detailsBlock: {
+      marginTop: 22,
+      gap: 8,
+    },
+    subHeading: {
+      fontFamily: DisplayFont.semibold,
+      fontSize: 18,
+      color: t.text,
+    },
+    overviewText: {
+      fontSize: 14,
+      lineHeight: 21,
+      color: t.textSecondary,
+    },
+    reserveBtn: {
+      marginTop: 26,
+      height: 58,
+      borderRadius: Radii.lg,
+      backgroundColor: BrandColors.primary,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      ...Shadows.buttonGlow,
+    },
+    reserveBtnDone: {
+      backgroundColor: '#10B981',
+    },
+    reserveBtnText: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: '#FFFFFF',
+    },
+  });

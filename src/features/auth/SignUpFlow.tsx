@@ -360,7 +360,7 @@ export const SignUpFlow: React.FC<SignUpFlowProps> = ({
           <AuthHeader showBack={true} onBack={() => backRef.current?.goBack()} />
 
           {/* Scrollable Form Body with 60fps Bidirectional Transitions */}
-          <ScrollView
+          <ScrollView keyboardDismissMode="on-drag"
             contentContainerStyle={step === 5 ? styles.scrollContentProfile : styles.scrollContent}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
