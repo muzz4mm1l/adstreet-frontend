@@ -30,6 +30,7 @@ import {
   AdMeetEvent,
   useAdMeetStore,
 } from './adMeetData';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AdMeetHeader } from './AdMeetHeader';
 import {
   ADMEET_CHIP_ICONS,
@@ -148,6 +149,7 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
+  const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
   const { events } = useAdMeetStore();
@@ -171,7 +173,8 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <FlatList keyboardDismissMode="on-drag"
+      <StickyTopBar logo="admeet" sticky={sticky} title="AdMeet" onOpenMenu={onOpenMenu} />
+      <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         key={viewMode}
         data={visibleEvents}
         numColumns={viewMode === 'grid' ? 2 : 1}

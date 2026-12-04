@@ -19,6 +19,7 @@ import {
 } from './adBooksData';
 import { AdBooksHeader } from './AdBooksHeader';
 import { BookingSummaryHeroCard, CALENDAR_3D } from './AdBooksParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 interface GuruBookingStatusViewProps {
   guru: AdBooksGuru;
@@ -43,6 +44,7 @@ export const GuruBookingStatusView: React.FC<GuruBookingStatusViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
 
@@ -69,7 +71,8 @@ export const GuruBookingStatusView: React.FC<GuruBookingStatusViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <StickyTopBar logo="adbooks" sticky={sticky} title="adbooks" onBack={onBack} onOpenMenu={onOpenMenu} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
@@ -146,7 +149,7 @@ export const GuruBookingStatusView: React.FC<GuruBookingStatusViewProps> = ({
             </HapticPressable>
           </View>
         </Animated.View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 };

@@ -28,6 +28,7 @@ import {
   BookingSummaryHeroCard,
   CARD_ICON,
 } from './AdBooksParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 interface GuruOrderSummaryViewProps {
   guru: AdBooksGuru;
@@ -56,6 +57,7 @@ export const GuruOrderSummaryView: React.FC<GuruOrderSummaryViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
   const { adCoinBalance } = useAdBooksStore();
@@ -97,7 +99,8 @@ export const GuruOrderSummaryView: React.FC<GuruOrderSummaryViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <StickyTopBar logo="adbooks" sticky={sticky} title="adbooks" onBack={onBack} onOpenMenu={onOpenMenu} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
@@ -264,7 +267,7 @@ export const GuruOrderSummaryView: React.FC<GuruOrderSummaryViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 };

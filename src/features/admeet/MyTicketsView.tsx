@@ -18,6 +18,7 @@ import {
   AdMeetTicketPass,
   useAdMeetStore,
 } from './adMeetData';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AdMeetHeader } from './AdMeetHeader';
 import {
   ADMEET_COVERS,
@@ -119,6 +120,7 @@ export const MyTicketsView: React.FC<MyTicketsViewProps> = ({
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
+  const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
   const { tickets } = useAdMeetStore();
@@ -144,7 +146,8 @@ export const MyTicketsView: React.FC<MyTicketsViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <FlatList keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <StickyTopBar logo="admeet" sticky={sticky} title="AdMeet" onBack={onBack} onOpenMenu={onOpenMenu} />
+      <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         data={visibleTickets}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}

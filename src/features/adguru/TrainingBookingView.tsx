@@ -17,6 +17,8 @@ import {
 } from './adGuruData';
 import { AdGuruHeader } from './AdGuruHeader';
 import { ADGURU_COVERS, DurationBadge, GuruMiniCard } from './AdGuruParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import Animated from 'react-native-reanimated';
 
 interface TrainingBookingViewProps {
   training: AdGuruItem;
@@ -37,6 +39,7 @@ export const TrainingBookingView: React.FC<TrainingBookingViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
   const seats = training.seatsRemaining ?? 17;
 
@@ -51,6 +54,7 @@ export const TrainingBookingView: React.FC<TrainingBookingViewProps> = ({
 
   return (
     <View style={styles.root}>
+      <StickyTopBar logo="adguru" sticky={sticky} title="adguru" onBack={onBack} onOpenMenu={onOpenMenu} />
       <AdGuruHeader
         showBackChevron
         onBack={onBack}
@@ -61,7 +65,7 @@ export const TrainingBookingView: React.FC<TrainingBookingViewProps> = ({
         rightPillLabel="My Courses"
       />
 
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -118,7 +122,7 @@ export const TrainingBookingView: React.FC<TrainingBookingViewProps> = ({
             {training.booked ? 'Seat Reserved' : 'Reserve Seat'}
           </Text>
         </HapticPressable>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 };

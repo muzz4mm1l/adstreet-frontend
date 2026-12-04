@@ -27,6 +27,8 @@ import {
   ChatConversation,
   createGroupConversation,
 } from './chatData';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import Animated from 'react-native-reanimated';
 
 const CHAT_AVATAR = require('@/assets/images/chat/chat-avatar.png');
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
@@ -46,6 +48,7 @@ export const CreateGroupChatView: React.FC<CreateGroupChatViewProps> = ({
   onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
 
@@ -112,7 +115,8 @@ export const CreateGroupChatView: React.FC<CreateGroupChatViewProps> = ({
     <KeyboardAvoidingView
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardDismissMode="on-drag"
+      <StickyTopBar sticky={sticky} title="ADSTREET" onBack={onBack} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
@@ -256,7 +260,7 @@ export const CreateGroupChatView: React.FC<CreateGroupChatViewProps> = ({
             Create
           </Text>
         </HapticPressable>
-      </ScrollView>
+      </Animated.ScrollView>
     </KeyboardAvoidingView>
   );
 };

@@ -22,6 +22,8 @@ import {
   GuruMiniCard,
   PriceBadge,
 } from './AdGuruParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import Animated from 'react-native-reanimated';
 
 interface CourseDetailViewProps {
   course: AdGuruItem;
@@ -44,6 +46,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
 
   const handlePrimaryCta = () => {
@@ -59,6 +62,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
 
   return (
     <View style={styles.root}>
+      <StickyTopBar logo="adguru" sticky={sticky} title="adguru" onBack={onBack} onOpenMenu={onOpenMenu} />
       <AdGuruHeader
         showBackChevron
         onBack={onBack}
@@ -69,7 +73,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
         rightPillLabel="My Courses"
       />
 
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -141,7 +145,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
             </Text>
           </View>
         )}
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 };

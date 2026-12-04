@@ -24,6 +24,7 @@ import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { ADBOOKS_PALETTE, AdBooksGuru } from './adBooksData';
 import { AdBooksHeader } from './AdBooksHeader';
 import { GuruAvatarTile, RateStripCard, VERIFIED_BADGE } from './AdBooksParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 const OCCASION_OPTIONS = [
   'Consultation',
@@ -70,6 +71,7 @@ export const GuruBookingFormView: React.FC<GuruBookingFormViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -98,7 +100,8 @@ export const GuruBookingFormView: React.FC<GuruBookingFormViewProps> = ({
     <KeyboardAvoidingView
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardDismissMode="on-drag"
+      <StickyTopBar logo="adbooks" sticky={sticky} title="adbooks" onBack={onBack} onOpenMenu={onOpenMenu} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
@@ -263,7 +266,7 @@ export const GuruBookingFormView: React.FC<GuruBookingFormViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </KeyboardAvoidingView>
   );
 };

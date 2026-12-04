@@ -6,7 +6,7 @@ import { SplashScreenView } from '@/features/splash/SplashScreenView';
 import { OnboardingScreenView } from '@/features/onboarding/OnboardingScreenView';
 import { SignUpFlow } from '@/features/auth/SignUpFlow';
 import { HomeScreenView, HomeMenuHandlers } from '@/features/home/HomeScreenView';
-import { setOpenSearchHandler } from '@/store/navActions';
+import { setOpenSearchHandler, setOpenWalletHandler } from '@/store/navActions';
 import { useLiveNotifications } from '@/store/notifications';
 import { HomeMenuHost } from '@/features/home/HomeMenuHost';
 import { AdBazaarScreenView } from '@/features/adbazaar/AdBazaarScreenView';
@@ -224,7 +224,14 @@ export default function AppEntry() {
   };
   useEffect(() => {
     setOpenSearchHandler(() => goToHomeTab('search'));
-    return () => setOpenSearchHandler(null);
+    setOpenWalletHandler(() => {
+      setOpenAccountStep(null);
+      setOpenCategory('wallet');
+    });
+    return () => {
+      setOpenSearchHandler(null);
+      setOpenWalletHandler(null);
+    };
   });
 
   useLiveNotifications({

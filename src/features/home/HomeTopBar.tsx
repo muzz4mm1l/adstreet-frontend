@@ -1,10 +1,83 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
+import Animated, {
+  Easing,
+  Extrapolation,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useUnreadNotificationsCount } from '@/store/notifications';
-import { setBellCenterX } from '@/store/bellAnchor';
+import { setBellCenterX, usePulseCount } from '@/store/bellAnchor';
+import { openWallet } from '@/store/navActions';
 import { useAccountState } from '@/store/account';
+
+// Last balance this header showed. Kept at module level so a header that mounts after coins were
+// earned elsewhere (e.g. buying a pack, then going back Home) still plays the coin reward.
+let lastSeenCoins: number | null = null;
+
+const GOLD = '#FFC93C';
+const SPARKS = [-60, -20, 20, 60, 100];
+
+/** Video-game style "+N" coin pop: floating gold points, a burst of sparks, and a spinning coin. */
+const CoinGainFx: React.FC<{ id: number; delta: number; spin: { value: number } }> = ({ id, delta }) => {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    if (!id) return;
+    p.value = 0;
+    p.value = withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) });
+  }, [id, p]);
+  const floatStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(p.value, [0, 0.12, 0.7, 1], [0, 1, 1, 0], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(p.value, [0, 1], [10, -30]) },
+      { scale: interpolate(p.value, [0, 0.15, 0.3, 1], [0.4, 1.35, 1, 1], Extrapolation.CLAMP) },
+    ],
+  }));
+  if (!id) return null;
+  return (
+    <View pointerEvents="none" style={fxStyles.fxWrap}>
+      {SPARKS.map((deg, i) => (
+        <Spark key={`${id}-${i}`} p={p} deg={deg} />
+      ))}
+      <Animated.Text style={[fxStyles.plus, floatStyle]}>+{delta}</Animated.Text>
+    </View>
+  );
+};
+
+const Spark: React.FC<{ p: { value: number }; deg: number }> = ({ p, deg }) => {
+  const rad = ((deg - 90) * Math.PI) / 180;
+  const dx = Math.cos(rad) * 26;
+  const dy = Math.sin(rad) * 26;
+  const style = useAnimatedStyle(() => ({
+    opacity: interpolate(p.value, [0, 0.1, 0.55], [0, 1, 0], Extrapolation.CLAMP),
+    transform: [
+      { translateX: dx * interpolate(p.value, [0, 0.55], [0, 1], Extrapolation.CLAMP) },
+      { translateY: dy * interpolate(p.value, [0, 0.55], [0, 1], Extrapolation.CLAMP) },
+      { scale: interpolate(p.value, [0, 0.55], [1, 0.3], Extrapolation.CLAMP) },
+    ],
+  }));
+  return <Animated.View style={[fxStyles.spark, style]} />;
+};
+
+const fxStyles = StyleSheet.create({
+  fxWrap: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  plus: {
+    position: 'absolute',
+    fontSize: 17,
+    fontWeight: '900',
+    color: GOLD,
+    textShadowColor: 'rgba(120, 60, 0, 0.85)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
+  },
+  spark: { position: 'absolute', width: 6, height: 6, borderRadius: 3, backgroundColor: GOLD },
+});
 
 interface HomeTopBarProps {
   onOpenMenu?: () => void;
@@ -42,8 +115,29 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
   chipColor,
 }) => {
   const unreadCount = useUnreadNotificationsCount();
+  const pulse = usePulseCount();
+  const bellRot = useSharedValue(0);
+  const firstPulse = useRef(pulse);
+  useEffect(() => {
+    if (pulse === firstPulse.current) return;
+    bellRot.value = withSequence(withTiming(-12, { duration: 90 }), withTiming(10, { duration: 120 }), withTiming(0, { duration: 120 }));
+  }, [pulse, bellRot]);
+  const bellJiggle = useAnimatedStyle(() => ({ transform: [{ rotate: `${bellRot.value}deg` }] }));
   const bellRef = useRef<React.ComponentRef<typeof View>>(null);
   const { adCoins } = useAccountState();
+  const [gain, setGain] = React.useState({ id: 0, delta: 0 });
+  const coinPop = useSharedValue(0);
+  useEffect(() => {
+    const prev = lastSeenCoins;
+    lastSeenCoins = adCoins;
+    if (prev === null || adCoins <= prev) return;
+    setGain((g) => ({ id: g.id + 1, delta: adCoins - prev }));
+    coinPop.value = 0;
+    coinPop.value = withSequence(withTiming(1, { duration: 140 }), withSpring(0, { damping: 9, stiffness: 220 }));
+  }, [adCoins, coinPop]);
+  const coinIconStyle = useAnimatedStyle(() => ({
+    transform: [{ perspective: 300 }, { rotateY: `${coinPop.value * 360}deg` }, { scale: 1 + coinPop.value * 0.35 }],
+  }));
   const onBrand = tone === 'onBrand';
   const iconColor = onBrand ? '#FFFFFF' : ink;
   const chipBg = chipColor ?? (onBrand ? 'rgba(255, 255, 255, 0.1)' : 'rgba(128, 128, 128, 0.14)');
@@ -110,29 +204,33 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Notifications"
           style={[styles.iconButton, { backgroundColor: bellChipBg }]}>
+          <Animated.View style={bellJiggle}>
           <Ionicons
             name={notificationsActive ? 'notifications' : 'notifications-outline'}
             size={19}
             color={bellIconColor}
           />
+          </Animated.View>
           {unreadCount > 0 && !notificationsActive && (
             <View style={[styles.notificationDot, { backgroundColor: onBrand ? '#FFFFFF' : '#EC2029' }]} />
           )}
         </TouchableOpacity>
 
         <TouchableOpacity
-          onPress={onOpenWallet}
-          disabled={!onOpenWallet}
+          onPress={onOpenWallet ?? openWallet}
           activeOpacity={0.75}
           accessibilityRole="button"
           accessibilityLabel={`AdCoins wallet, ${adCoins} coins`}
           style={[styles.coinPill, { backgroundColor: chipBg }]}>
-          <Image
-            source={require('@/assets/images/adstreet-coin.png')}
-            style={styles.coinImage}
-            contentFit="contain"
-          />
+          <Animated.View style={coinIconStyle}>
+            <Image
+              source={require('@/assets/images/adstreet-coin.png')}
+              style={styles.coinImage}
+              contentFit="contain"
+            />
+          </Animated.View>
           <Text style={[styles.coinCount, { color: iconColor }]}>{adCoins}</Text>
+          <CoinGainFx id={gain.id} delta={gain.delta} spin={coinPop} />
         </TouchableOpacity>
       </View>
     </View>

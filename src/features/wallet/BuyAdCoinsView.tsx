@@ -15,7 +15,6 @@ import {
   Shadows,
   SignaturePastelGradient,
 } from '@/constants/theme';
-import { appToast } from '@/lib/toast';
 import { useUnreadNotificationsCount } from '@/store/notifications';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
@@ -27,6 +26,8 @@ import {
   purchaseAdCoinPack,
   useWalletStore,
 } from './walletData';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import Animated from 'react-native-reanimated';
 
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
 
@@ -45,6 +46,7 @@ export const BuyAdCoinsView: React.FC<BuyAdCoinsViewProps> = ({
   onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -59,15 +61,12 @@ export const BuyAdCoinsView: React.FC<BuyAdCoinsViewProps> = ({
   const handleBuyPack = (pack: AdCoinPack) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     purchaseAdCoinPack(pack);
-    appToast.success(
-      `+${pack.coins} AdCoins added`,
-      `Credited ${pack.coins} AdCoins and +${pack.bonusPoints} bonus AdPoints.`,
-    );
   };
 
   return (
     <View style={styles.root}>
-      <FlatList keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <StickyTopBar sticky={sticky} title="ADSTREET" onBack={onBack} />
+      <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         data={wallet.transactions}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}

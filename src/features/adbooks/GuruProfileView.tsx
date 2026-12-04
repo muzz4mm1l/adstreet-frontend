@@ -42,6 +42,7 @@ import {
   RateStripCard,
   VERIFIED_BADGE,
 } from './AdBooksParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 type GuruProfileTab = 'overview' | 'portfolio';
 
@@ -73,6 +74,7 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -145,7 +147,8 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <StickyTopBar logo="adbooks" sticky={sticky} title="adbooks" onBack={onBack} onOpenMenu={onOpenMenu} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
@@ -410,7 +413,7 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
             </Animated.View>
           )}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       {/* Figma 304:4421 — Portfolio Detail Modal */}
       <CenterModal

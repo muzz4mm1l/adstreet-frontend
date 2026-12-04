@@ -30,6 +30,7 @@ import {
   markConversationRead,
   sendChatMessage,
 } from './chatData';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 const CHAT_AVATAR = require('@/assets/images/chat/chat-avatar.png');
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
@@ -49,6 +50,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -98,6 +100,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
     <KeyboardAvoidingView
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <StickyTopBar sticky={sticky} title="ADSTREET" onBack={onBack} onScrollToTop={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} />
       {/* Deep Crimson Luxury Header */}
       <LinearGradient
         colors={BrandColors.crimsonGradient}
@@ -237,8 +240,10 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
       </LinearGradient>
 
       {/* Scrollable Message Thread */}
-      <ScrollView keyboardDismissMode="on-drag"
+      <Animated.ScrollView keyboardDismissMode="on-drag"
         ref={scrollRef}
+        onScroll={sticky.onScroll}
+        scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.messagesScroll}>
@@ -324,7 +329,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
             </View>
           </Animated.View>
         )}
-      </ScrollView>
+      </Animated.ScrollView>
 
       {/* Quote Reply Banner */}
       {replyingTo && (

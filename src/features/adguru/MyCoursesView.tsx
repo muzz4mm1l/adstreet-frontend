@@ -16,6 +16,7 @@ import { useThemedStyles } from '@/theme/useAppTheme';
 import { ADGURU_PALETTE, AdGuruItem, useAdGuruStore } from './adGuruData';
 import { AdGuruHeader } from './AdGuruHeader';
 import { ADGURU_COVERS, TopicTagBadge, VERIFIED_BADGE } from './AdGuruParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 type CoursesSubTab = 'in-progress' | 'completed';
 
@@ -36,6 +37,7 @@ export const MyCoursesView: React.FC<MyCoursesViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
   const account = useAccountState();
@@ -58,6 +60,7 @@ export const MyCoursesView: React.FC<MyCoursesViewProps> = ({
 
   return (
     <View style={styles.root}>
+      <StickyTopBar logo="adguru" sticky={sticky} title="adguru" onBack={onBack} onOpenMenu={onOpenMenu} />
       <AdGuruHeader
         showBackChevron
         onBack={onBack}
@@ -66,7 +69,7 @@ export const MyCoursesView: React.FC<MyCoursesViewProps> = ({
         onOpenSearch={onOpenSearch}
       />
 
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -177,7 +180,7 @@ export const MyCoursesView: React.FC<MyCoursesViewProps> = ({
             </View>
           )}
         </Animated.View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       {/* Completion Certificate Modal */}
       <CenterModal visible={!!certCourse} onClose={() => setCertCourse(null)}>

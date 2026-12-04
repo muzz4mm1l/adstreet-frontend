@@ -21,6 +21,7 @@ import {
   redeemAdPointsForCoins,
   useWalletStore,
 } from './walletData';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
 export const ADCOIN_COIN_BG = require('@/assets/images/wallet/adcoin-icon.png');
@@ -112,6 +113,7 @@ export const AdCoinsWalletView: React.FC<AdCoinsWalletViewProps> = ({
   onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -134,12 +136,12 @@ export const AdCoinsWalletView: React.FC<AdCoinsWalletViewProps> = ({
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     setRedeemOpen(false);
-    appToast.success('Points converted', 'Converted 100 AdPoints into +10 AdCoins.');
   };
 
   return (
     <View style={styles.root}>
-      <FlatList keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <StickyTopBar sticky={sticky} title="ADSTREET" onBack={onBack} />
+      <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         data={wallet.transactions}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}

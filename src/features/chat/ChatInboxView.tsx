@@ -21,6 +21,7 @@ import { BrandColors, iosShadow, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { CHAT_PALETTE, ChatConversation, useChatStore } from './chatData';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 const CHAT_AVATAR = require('@/assets/images/chat/chat-avatar.png');
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
@@ -104,6 +105,7 @@ export const ChatInboxView: React.FC<ChatInboxViewProps> = ({
   onOpenWallet,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -128,7 +130,8 @@ export const ChatInboxView: React.FC<ChatInboxViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <FlatList keyboardDismissMode="on-drag"
+      <StickyTopBar sticky={sticky} title="ADSTREET" onOpenMenu={onOpenMenu} />
+      <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         data={filtered}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}

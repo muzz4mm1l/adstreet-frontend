@@ -41,9 +41,20 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ visible, onClose, childr
   useEffect(() => {
     if (visible) {
       setModalOpen(true);
-      x.value = reduceMotion
-        ? withTiming(0, { duration: 160 })
-        : withSpring(0, AnimationPresets.gentleSpring);
+      // Mounting the Modal + menu tree blocks the JS thread for a few frames. Start the slide only
+      // once it has painted, otherwise the spring's first frames are skipped and it looks like lag.
+      let raf2 = 0;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          x.value = reduceMotion
+            ? withTiming(0, { duration: 160 })
+            : withSpring(0, AnimationPresets.gentleSpring);
+        });
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        cancelAnimationFrame(raf2);
+      };
     } else {
       x.value = withTiming(
         -panelW,

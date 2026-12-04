@@ -36,7 +36,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimationPresets, BrandColors, iosShadow, Radii, Shadows } from '@/constants/theme';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { DisplayFont } from '@/constants/fonts';
-import { useBellCenterX } from '@/store/bellAnchor';
+import { pulseBell, useBellCenterX } from '@/store/bellAnchor';
 import {
   dismissToast,
   pauseToast,
@@ -127,7 +127,7 @@ const ToastPillCard = memo<PillProps>(({ item, isTop, depth, bellCenterX }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   const isDark = theme.scheme === 'dark';
-  const shellBg = isDark ? theme.surface : 'rgba(255, 255, 255, 0.94)';
+  const shellBg = isDark ? theme.surface : 'rgba(255, 255, 255, 0.97)';
   const TEXT = isDark ? '#F8FAFC' : '#111827';
   const TEXT_DIM = isDark ? '#94A3B8' : '#4B5563';
   const shellBorder = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(227, 30, 36, 0.16)';
@@ -150,7 +150,8 @@ const ToastPillCard = memo<PillProps>(({ item, isTop, depth, bellCenterX }) => {
   const progress = useSharedValue(0);
   const expandSV = useSharedValue(0);
   const bodyHSV = useSharedValue(0);
-  const badgeScale = useSharedValue(reduceMotion ? 1 : 0.4);
+  const badgeScale = useSharedValue(reduceMotion ? 1 : 0);
+  const leaveSV = useSharedValue(1);
   const depthSV = useSharedValue(depth);
   useEffect(() => {
     depthSV.value = reduceMotion ? withTiming(depth, { duration: 120 }) : withSpring(depth, { damping: 20.7, stiffness: 220 });
@@ -161,20 +162,28 @@ const ToastPillCard = memo<PillProps>(({ item, isTop, depth, bellCenterX }) => {
       progress.value = withTiming(1, { duration: 120 });
       return;
     }
-    progress.value = withSpring(1, SHELL_SPRING);
-    badgeScale.value = withDelay(140, withSpring(1, { damping: 10.4, stiffness: 260 }));
-  }, [badgeScale, progress, reduceMotion]);
+    // Stage 1: the badge pops at the bell. Stage 2 (after ~120ms): the pill widens across the header.
+    badgeScale.value = withSpring(1, { damping: 18, stiffness: 140, mass: 0.9 });
+    progress.value = withDelay(260, withSpring(1, { damping: 26, stiffness: 120, mass: 1 }));
+    if (isTop) {
+      pulseBell();
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    }
+  }, [badgeScale, progress, reduceMotion, isTop]);
 
   // Timed out: collapse and shrink back into the bell.
   const leaving = item.leaving === true;
   useEffect(() => {
     if (!leaving) return;
     if (getExpandedId() === item.id) collapseExpanded();
+    // Stage 4: text fades first, the pill collapses into the bell, then the badge shrinks away.
     expandSV.value = withTiming(0, { duration: 200 });
+    leaveSV.value = withTiming(0, { duration: 120 });
     progress.value = reduceMotion
       ? withTiming(0, { duration: 140 })
-      : withTiming(0, { duration: 340, easing: Easing.bezier(0.4, 0, 0.2, 1) });
-  }, [leaving, item.id, expandSV, progress, reduceMotion]);
+      : withDelay(100, withTiming(0, { duration: 300, easing: Easing.bezier(0.4, 0, 0.2, 1) }));
+    if (!reduceMotion) badgeScale.value = withDelay(330, withTiming(0, { duration: 110 }));
+  }, [leaving, item.id, expandSV, progress, reduceMotion, leaveSV, badgeScale]);
 
   useEffect(() => {
     if (leaving) return;
@@ -216,23 +225,39 @@ const ToastPillCard = memo<PillProps>(({ item, isTop, depth, bellCenterX }) => {
   });
 
   const bellOffset = bellCenterX - winW / 2;
-  const shellStyle = useAnimatedStyle(() => ({
-    width: interpolate(progress.value, [0, 1], [BELL_SIZE, compactW]) + (maxW - compactW) * expandSV.value,
-    opacity: interpolate(progress.value, [0, 0.2], [0, 1], Extrapolation.CLAMP),
-    borderRadius: interpolate(expandSV.value, [0, 1], [COMPACT_H / 2, 20]),
-    transform: isTop
-      ? // Grows out of the bell (and shrinks back into it) sideways along the header row.
-        [{ translateX: bellOffset * (1 - progress.value) }]
-      : [
-          { translateY: interpolate(progress.value, [0, 1], [sign * 22, 0]) },
-          { scale: interpolate(progress.value, [0, 1], [0.82, 1]) },
-        ],
-  }));
+  const shellStyle = useAnimatedStyle(() => {
+    const extra = (maxW - compactW) * expandSV.value;
+    if (isTop) {
+      return {
+        width: interpolate(progress.value, [0, 1], [BELL_SIZE, compactW]) + extra,
+        opacity: interpolate(badgeScale.value, [0, 0.5], [0, 1], Extrapolation.CLAMP),
+        borderRadius: interpolate(expandSV.value, [0, 1], [COMPACT_H / 2, 20]),
+        transform: [{ translateX: bellOffset * (1 - progress.value) }],
+      };
+    }
+    return {
+      width: compactW + extra,
+      opacity: interpolate(progress.value, [0, 0.2], [0, 1], Extrapolation.CLAMP),
+      borderRadius: interpolate(expandSV.value, [0, 1], [COMPACT_H / 2, 20]),
+      transform: [
+        { translateY: interpolate(progress.value, [0, 1], [sign * 22, 0]) },
+        { scale: interpolate(progress.value, [0, 1], [0.82, 1]) },
+      ],
+    };
+  });
 
-  // Content fades in as the capsule widens (clipped by the shell, never reflowed).
+  // Content keeps its full width (clipped by the shell, never reflowed). While the shell is just a
+  // bell-sized circle the badge is nudged to its centre; it travels to the left end as the pill widens.
   const contentStyle = useAnimatedStyle(() => ({
     width: compactW + (maxW - compactW) * expandSV.value,
-    opacity: interpolate(progress.value, [0.4, 0.85], [0, 1], Extrapolation.CLAMP),
+    opacity: isTop ? 1 : interpolate(progress.value, [0.4, 0.85], [0, 1], Extrapolation.CLAMP),
+    transform: [{ translateX: isTop ? -3 * (1 - Math.min(1, Math.max(0, progress.value / 0.15))) : 0 }],
+  }));
+
+  // Stage 3: title + chevron fade/slide in near the end of the widening; fade out first on exit.
+  const textStyle = useAnimatedStyle(() => ({
+    opacity: isTop ? interpolate(progress.value, [0.75, 1], [0, 1], Extrapolation.CLAMP) * leaveSV.value : 1,
+    transform: [{ translateX: isTop ? interpolate(progress.value, [0.75, 1], [-6, 0], Extrapolation.CLAMP) : 0 }],
   }));
 
   const bodyStyle = useAnimatedStyle(() => ({
@@ -330,19 +355,21 @@ const ToastPillCard = memo<PillProps>(({ item, isTop, depth, bellCenterX }) => {
                 )}
               </Animated.View>
 
-              <Text
+              <Animated.Text
                 maxFontSizeMultiplier={1.3}
-                style={[styles.titleText, { color: TEXT }]}
+                style={[styles.titleText, { color: TEXT }, textStyle]}
                 numberOfLines={expanded ? 2 : 1}>
                 {item.title}
-              </Text>
+              </Animated.Text>
 
               {hasBody && (
-                <Ionicons
-                  name={expanded ? 'chevron-up' : 'chevron-down'}
-                  size={14}
-                  color={TEXT_DIM}
-                />
+                <Animated.View style={textStyle}>
+                  <Ionicons
+                    name={expanded ? 'chevron-up' : 'chevron-down'}
+                    size={14}
+                    color={TEXT_DIM}
+                  />
+                </Animated.View>
               )}
             </HapticPressable>
 
@@ -543,10 +570,10 @@ const createStyles = (_t: AppTheme) =>
     pillRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingStart: 3,
-      paddingEnd: 6,
+      paddingStart: 12,
+      paddingEnd: 14,
       paddingVertical: 4,
-      gap: 6,
+      gap: 8,
       minHeight: COMPACT_H,
     },
     badgeCircle: {
@@ -574,22 +601,22 @@ const createStyles = (_t: AppTheme) =>
       left: 0,
       right: 0,
       paddingHorizontal: 14,
-      paddingBottom: 13,
-      paddingTop: 2,
+      paddingBottom: 14,
+      paddingTop: 4,
       gap: 10,
     },
     descText: {
       fontSize: 13.5,
       lineHeight: 19,
       letterSpacing: 0.1,
-      paddingStart: 26,
+      paddingStart: 24,
     },
     actionsRow: {
       flexDirection: 'row',
       justifyContent: 'flex-end',
       alignItems: 'center',
       gap: 8,
-      paddingStart: 26,
+      paddingStart: 24,
     },
     actionBtnPrimary: {
       paddingHorizontal: 14,

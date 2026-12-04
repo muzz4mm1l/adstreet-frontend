@@ -35,6 +35,7 @@ import {
   HostOverlayCard,
   TopicTagPill,
 } from './AdReadParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 interface InProgressCardProps {
   episode: AdReadEpisode;
@@ -121,6 +122,7 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -164,7 +166,8 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <ScrollView keyboardDismissMode="on-drag"
+      <StickyTopBar logo="adread" sticky={sticky} title="adread" onOpenMenu={onOpenMenu} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
@@ -357,7 +360,7 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
             );
           })}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 };

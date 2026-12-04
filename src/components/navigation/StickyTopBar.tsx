@@ -58,7 +58,7 @@ export const useStickyBar = (threshold = 120): StickyBarState => {
     (y, prev) => {
       const was = prev !== null && prev > threshold;
       if (y > threshold !== was) scheduleOnRN(setCompactOn, y > threshold);
-      const topAt = Math.max(threshold + 200, 350); // back-to-top appears a bit after the slim bar (Home uses 700; most pages are shorter)
+      const topAt = Math.max(threshold + 140, 260); // back-to-top appears a bit after the slim bar (Home uses 700; most pages are shorter)
       const wasTop = prev !== null && prev > topAt;
       if (y > topAt !== wasTop) scheduleOnRN(setTopButtonOn, y > topAt);
     },
@@ -66,11 +66,15 @@ export const useStickyBar = (threshold = 120): StickyBarState => {
   return { scrollY, onScroll, compactOn, topButtonOn, threshold, scrollRef };
 };
 
-export type StickyLogo = 'adstreet' | 'adleaks' | 'adbazaar';
+export type StickyLogo = 'adstreet' | 'adleaks' | 'adbazaar' | 'admeet' | 'adbooks' | 'adguru' | 'adread';
 
 const LOGOS = {
   adleaks: { source: require('@/assets/images/leaks/adleaks-badge.png'), width: 92, height: 19, label: 'AdLeaks' },
   adbazaar: { source: require('@/assets/images/adbazaar/adbazaar-logo.png'), width: 92, height: 22, label: 'AdBazaar' },
+  adbooks: { source: require('@/assets/images/adbooks/adbooks-badge.png'), width: 88, height: 21, label: 'AdBooks' },
+  adguru: { source: require('@/assets/images/adguru/adguru-badge.png'), width: 88, height: 23, label: 'AdGuru' },
+  adread: { source: require('@/assets/images/adread/adread-badge.png'), width: 84, height: 27, label: 'AdRead' },
+  admeet: { source: require('@/assets/images/admeet/admeet-badge.png'), width: 88, height: 24, label: 'AdMeet' },
 } as const;
 
 interface StickyTopBarProps {

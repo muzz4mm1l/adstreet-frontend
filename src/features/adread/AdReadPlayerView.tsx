@@ -27,6 +27,7 @@ import {
 } from './adReadData';
 import { AdReadHeader } from './AdReadHeader';
 import { ADREAD_COVERS, AgeBadge, HostOverlayCard } from './AdReadParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 type PlayerSubTab = 'description' | 'transcript' | 'discussion';
 
@@ -58,6 +59,7 @@ export const AdReadPlayerView: React.FC<AdReadPlayerViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -143,7 +145,8 @@ export const AdReadPlayerView: React.FC<AdReadPlayerViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <StickyTopBar logo="adread" sticky={sticky} title="adread" onBack={onBack} onOpenMenu={onOpenMenu} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -409,7 +412,7 @@ export const AdReadPlayerView: React.FC<AdReadPlayerViewProps> = ({
             </HapticPressable>
           </Animated.View>
         )}
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 };

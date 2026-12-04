@@ -19,6 +19,8 @@ import {
   AdMeetTicketTier,
   purchaseEventTicket,
 } from './adMeetData';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import Animated from 'react-native-reanimated';
 import { AdMeetHeader } from './AdMeetHeader';
 import { EventSummaryMiniCard } from './AdMeetParts';
 
@@ -47,6 +49,7 @@ export const TicketCheckoutView: React.FC<TicketCheckoutViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
   const [method, setMethod] = useState<Method>('adcoins');
 
@@ -66,7 +69,8 @@ export const TicketCheckoutView: React.FC<TicketCheckoutViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <StickyTopBar logo="admeet" sticky={sticky} title="AdMeet" onBack={onBack} onOpenMenu={onOpenMenu} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
@@ -158,7 +162,7 @@ export const TicketCheckoutView: React.FC<TicketCheckoutViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 };

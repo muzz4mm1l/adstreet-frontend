@@ -17,6 +17,8 @@ import {
   toggleSessionReminder,
   useAdMeetStore,
 } from './adMeetData';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import Animated from 'react-native-reanimated';
 import { AdMeetHeader } from './AdMeetHeader';
 import {
   EventSummaryMiniCard,
@@ -48,6 +50,7 @@ export const SessionLobbyView: React.FC<SessionLobbyViewProps> = ({
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
+  const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
   const { remindersByEventId } = useAdMeetStore();
 
@@ -66,7 +69,8 @@ export const SessionLobbyView: React.FC<SessionLobbyViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <StickyTopBar logo="admeet" sticky={sticky} title="AdMeet" onBack={onBack} onOpenMenu={onOpenMenu} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
@@ -158,7 +162,7 @@ export const SessionLobbyView: React.FC<SessionLobbyViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 };

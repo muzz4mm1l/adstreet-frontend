@@ -88,7 +88,7 @@ export interface PromiseToastMessages<T> {
 }
 
 const MAX_STACK = 3;
-export const TOAST_LEAVE_MS = 380;
+export const TOAST_LEAVE_MS = 460;
 let counter = 0;
 let toasts: ToastRecord[] = [];
 const timers = new Map<string, ReturnType<typeof setTimeout>>();

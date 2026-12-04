@@ -37,6 +37,7 @@ import {
   HostOverlayCard,
   VERIFIED_BADGE,
 } from './AdReadParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 interface CommentCardProps {
   comment: AdReadComment;
@@ -154,6 +155,7 @@ export const AdReadThreadView: React.FC<AdReadThreadViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -188,7 +190,8 @@ export const AdReadThreadView: React.FC<AdReadThreadViewProps> = ({
     <KeyboardAvoidingView
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <FlatList keyboardDismissMode="on-drag"
+      <StickyTopBar logo="adread" sticky={sticky} title="adread" onBack={onBack} onOpenMenu={onOpenMenu} />
+      <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         data={threadComments}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}

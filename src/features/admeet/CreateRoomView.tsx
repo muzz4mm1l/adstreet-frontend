@@ -26,6 +26,7 @@ import {
   AdMeetEvent,
   createLiveRoomEvent,
 } from './adMeetData';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AdMeetHeader } from './AdMeetHeader';
 import { HOST_AVATAR } from './AdMeetParts';
 
@@ -49,6 +50,7 @@ export const CreateRoomView: React.FC<CreateRoomViewProps> = ({
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
+  const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
 
@@ -108,7 +110,8 @@ export const CreateRoomView: React.FC<CreateRoomViewProps> = ({
     <KeyboardAvoidingView
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardDismissMode="on-drag"
+      <StickyTopBar logo="admeet" sticky={sticky} title="AdMeet" onBack={onBack} onOpenMenu={onOpenMenu} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
@@ -242,7 +245,7 @@ export const CreateRoomView: React.FC<CreateRoomViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </KeyboardAvoidingView>
   );
 };

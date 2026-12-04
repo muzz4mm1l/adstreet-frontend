@@ -35,6 +35,7 @@ import {
   AVAILABLE_SPEAKERS,
   publishNewEvent,
 } from './adMeetData';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AdMeetHeader } from './AdMeetHeader';
 import {
   EventDatePill,
@@ -73,6 +74,7 @@ export const CreateEventWizardView: React.FC<CreateEventWizardViewProps> = ({
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
+  const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
 
@@ -200,7 +202,8 @@ export const CreateEventWizardView: React.FC<CreateEventWizardViewProps> = ({
     <KeyboardAvoidingView
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardDismissMode="on-drag"
+      <StickyTopBar logo="admeet" sticky={sticky} title="AdMeet" onBack={stepIndex > 0 ? goPrev : onBack} onOpenMenu={onOpenMenu} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
@@ -561,7 +564,7 @@ export const CreateEventWizardView: React.FC<CreateEventWizardViewProps> = ({
             </View>
           )}
         </Animated.View>
-      </ScrollView>
+      </Animated.ScrollView>
     </KeyboardAvoidingView>
   );
 };

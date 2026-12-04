@@ -27,6 +27,8 @@ import {
 } from './adBooksData';
 import { AdBooksHeader } from './AdBooksHeader';
 import { GURU_IMRAN_PHOTO } from './AdBooksParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import Animated from 'react-native-reanimated';
 
 const DIAL_CODES = ['+92', '+971', '+44', '+1'] as const;
 
@@ -47,6 +49,7 @@ export const AddCompanyView: React.FC<AddCompanyViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
 
@@ -105,7 +108,8 @@ export const AddCompanyView: React.FC<AddCompanyViewProps> = ({
     <KeyboardAvoidingView
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardDismissMode="on-drag"
+      <StickyTopBar logo="adbooks" sticky={sticky} title="adbooks" onBack={onBack} onOpenMenu={onOpenMenu} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
@@ -219,7 +223,7 @@ export const AddCompanyView: React.FC<AddCompanyViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </KeyboardAvoidingView>
   );
 };

@@ -11,3 +11,14 @@ export const setOpenSearchHandler = (fn: (() => void) | null) => {
 export const openGlobalSearch = () => {
   handler?.();
 };
+
+/** Same idea for the AdCoins wallet: the coin pill in any header can open it. */
+let walletHandler: (() => void) | null = null;
+
+export const setOpenWalletHandler = (fn: (() => void) | null) => {
+  walletHandler = fn;
+};
+
+export const openWallet = () => {
+  walletHandler?.();
+};

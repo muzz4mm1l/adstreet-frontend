@@ -68,6 +68,17 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
   const chevron = useSharedValue(1);
   const role = useUserRole();
   const [bazaarOpen, setBazaarOpen] = useState(false);
+  // The region picker + theme switch sit below the fold of the opening slide; mount them just after
+  // it so the first frames of the slide aren't spent building them.
+  const [lowerReady, setLowerReady] = useState(false);
+  useEffect(() => {
+    if (!visible) {
+      setLowerReady(false);
+      return;
+    }
+    const t = setTimeout(() => setLowerReady(true), 120);
+    return () => clearTimeout(t);
+  }, [visible]);
 
   const toggleCategories = () => {
     const next = !expanded;
@@ -201,12 +212,12 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
 
         {/* Region */}
         <Animated.View entering={enter(3)}>
-          <RegionSelector />
+          {lowerReady ? <RegionSelector /> : null}
         </Animated.View>
 
         {/* Appearance */}
         <Animated.View entering={enter(3)}>
-          <ThemeSwitcher />
+          {lowerReady ? <ThemeSwitcher /> : null}
         </Animated.View>
 
       </ScrollView>

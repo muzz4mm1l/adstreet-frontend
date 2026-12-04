@@ -21,6 +21,7 @@ import {
 } from './adGuruData';
 import { AdGuruHeader } from './AdGuruHeader';
 import { ADGURU_COVERS } from './AdGuruParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 interface CoursePlayerViewProps {
   course: AdGuruItem;
@@ -41,6 +42,7 @@ export const CoursePlayerView: React.FC<CoursePlayerViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -91,6 +93,7 @@ export const CoursePlayerView: React.FC<CoursePlayerViewProps> = ({
 
   return (
     <View style={styles.root}>
+      <StickyTopBar logo="adguru" sticky={sticky} title="adguru" onBack={onBack} onOpenMenu={onOpenMenu} />
       <AdGuruHeader
         showBackChevron
         onBack={onBack}
@@ -117,7 +120,7 @@ export const CoursePlayerView: React.FC<CoursePlayerViewProps> = ({
         }
       />
 
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
@@ -256,7 +259,7 @@ export const CoursePlayerView: React.FC<CoursePlayerViewProps> = ({
             );
           })}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 };

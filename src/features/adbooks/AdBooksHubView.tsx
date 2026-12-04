@@ -35,6 +35,7 @@ import {
 } from './adBooksData';
 import { AdBooksHeader } from './AdBooksHeader';
 import { CompanyLogoTile, GuruAvatarTile } from './AdBooksParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 const CompanyRowCard = memo<{
   company: AdBooksCompany;
@@ -179,6 +180,7 @@ export const AdBooksHubView: React.FC<AdBooksHubViewProps> = ({
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
+  const sticky = useStickyBar(120);
   const reduceMotion = useReducedMotion() ?? false;
   const { companies, gurus } = useAdBooksStore();
 
@@ -319,7 +321,8 @@ export const AdBooksHubView: React.FC<AdBooksHubViewProps> = ({
   if (activeTab === 'gurus') {
     return (
       <View style={styles.root}>
-        <FlatList keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+        <StickyTopBar logo="adbooks" sticky={sticky} title="adbooks" onOpenMenu={onOpenMenu} />
+        <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
           key="gurus-grid"
           data={visibleGurus}
           numColumns={2}
@@ -362,7 +365,8 @@ export const AdBooksHubView: React.FC<AdBooksHubViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <FlatList keyboardDismissMode="on-drag"
+      <StickyTopBar logo="adbooks" sticky={sticky} title="adbooks" onOpenMenu={onOpenMenu} />
+      <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         key="companies-list"
         data={visibleCompanies}
         keyExtractor={(item) => item.id}

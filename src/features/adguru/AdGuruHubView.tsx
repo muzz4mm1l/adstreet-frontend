@@ -33,6 +33,7 @@ import {
   PriceBadge,
   TopicTagBadge,
 } from './AdGuruParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 const TABS: { id: AdGuruTab; label: string }[] = [
   { id: 'trainings', label: 'Trainings' },
@@ -61,6 +62,7 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -213,6 +215,7 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
 
   return (
     <View style={styles.root}>
+      <StickyTopBar logo="adguru" sticky={sticky} title="adguru" onOpenMenu={onOpenMenu} />
       <AdGuruHeader
         onOpenMenu={onOpenMenu}
         onPressBrand={onPressBrand}
@@ -221,7 +224,7 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
         rightPillLabel="My Courses"
       />
 
-      <FlatList keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         key={viewMode}
         data={visibleItems}
         numColumns={viewMode === 'grid' ? 2 : 1}

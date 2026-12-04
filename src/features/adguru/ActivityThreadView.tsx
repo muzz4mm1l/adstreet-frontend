@@ -37,6 +37,8 @@ import {
   TopicTagBadge,
   VERIFIED_BADGE,
 } from './AdGuruParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import Animated from 'react-native-reanimated';
 
 interface ActivityThreadViewProps {
   item: AdGuruItem;
@@ -57,6 +59,7 @@ export const ActivityThreadView: React.FC<ActivityThreadViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const account = useAccountState();
@@ -81,6 +84,7 @@ export const ActivityThreadView: React.FC<ActivityThreadViewProps> = ({
     <KeyboardAvoidingView
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <StickyTopBar logo="adguru" sticky={sticky} title="adguru" onBack={onBack} onOpenMenu={onOpenMenu} />
       <AdGuruHeader
         showBackChevron
         onBack={onBack}
@@ -91,7 +95,7 @@ export const ActivityThreadView: React.FC<ActivityThreadViewProps> = ({
         rightPillLabel="My Courses"
       />
 
-      <ScrollView keyboardDismissMode="on-drag"
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
@@ -179,7 +183,7 @@ export const ActivityThreadView: React.FC<ActivityThreadViewProps> = ({
             </View>
           ))}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
 
       {/* Docked Write Comment Composer */}
       <View

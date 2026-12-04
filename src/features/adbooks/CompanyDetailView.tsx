@@ -13,6 +13,7 @@ import { useThemedStyles } from '@/theme/useAppTheme';
 import { ADBOOKS_PALETTE, AdBooksCompany } from './adBooksData';
 import { AdBooksHeader } from './AdBooksHeader';
 import { CompanyLogoTile } from './AdBooksParts';
+import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
 interface CompanyDetailViewProps {
   company: AdBooksCompany;
@@ -33,6 +34,7 @@ export const CompanyDetailView: React.FC<CompanyDetailViewProps> = ({
   onOpenSearch,
 }) => {
   const styles = useThemedStyles(createStyles);
+  const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
 
@@ -42,7 +44,8 @@ export const CompanyDetailView: React.FC<CompanyDetailViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
+      <StickyTopBar logo="adbooks" sticky={sticky} title="adbooks" onBack={onBack} onOpenMenu={onOpenMenu} />
+      <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
@@ -137,7 +140,7 @@ export const CompanyDetailView: React.FC<CompanyDetailViewProps> = ({
             ))}
           </View>
         </Animated.View>
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 };
