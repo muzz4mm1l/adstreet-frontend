@@ -119,12 +119,13 @@ export default function AppEntry() {
     __DEV__ &&
     (params.meetStep === 'hub' ||
       params.meetStep === 'event-detail' ||
-      params.meetStep === 'checkout' ||
-      params.meetStep === 'my-tickets' ||
-      params.meetStep === 'create-event' ||
-      params.meetStep === 'session-info' ||
-      params.meetStep === 'live-session' ||
-      params.meetStep === 'create-room')
+      params.meetStep === 'checkout')
+      // Disabled AdMeet features (commented out, kept for future re-enable):
+      // || params.meetStep === 'my-tickets'
+      // || params.meetStep === 'create-event'
+      // || params.meetStep === 'session-info'
+      // || params.meetStep === 'live-session'
+      // || params.meetStep === 'create-room'
       ? params.meetStep
       : undefined;
   const devChatStep: ChatStep | undefined =
@@ -592,8 +593,9 @@ export default function AppEntry() {
         !(
           (openCategory === null && homeTab === 'chat' && chatStep === 'thread') ||
           (openCategory === 'adguru' && adGuruStep === 'thread') ||
-          (openCategory === 'adread' && adReadStep === 'thread') ||
-          (openCategory === 'admeet' && adMeetStep === 'live-session')
+          (openCategory === 'adread' && adReadStep === 'thread')
+          // Disabled AdMeet feature (live-session):
+          // || (openCategory === 'admeet' && adMeetStep === 'live-session')
         ) && (
         <GlobalTabBar
           active={homeTab}

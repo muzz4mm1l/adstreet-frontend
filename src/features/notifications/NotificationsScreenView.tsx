@@ -1,5 +1,6 @@
 import React, { memo, useCallback, useMemo, useState } from 'react';
 import {
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -264,6 +265,10 @@ export const NotificationsScreenView: React.FC<NotificationsScreenViewProps> = (
         scrollEventThrottle={16}
         data={filtered}
         keyExtractor={(item) => item.id}
+        removeClippedSubviews={Platform.OS === 'android'}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={5}
         renderItem={({ item, index }) => (
           <NotificationCard
             item={item}

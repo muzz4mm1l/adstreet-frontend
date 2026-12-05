@@ -1,6 +1,7 @@
 import React, { memo, useMemo, useState } from 'react';
 import {
   FlatList,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -328,6 +329,10 @@ export const AdBooksHubView: React.FC<AdBooksHubViewProps> = ({
           numColumns={2}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
+          removeClippedSubviews={Platform.OS === 'android'}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          windowSize={5}
           columnWrapperStyle={styles.guruGridRow}
           contentContainerStyle={{
             paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
@@ -372,6 +377,10 @@ export const AdBooksHubView: React.FC<AdBooksHubViewProps> = ({
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        removeClippedSubviews={Platform.OS === 'android'}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={5}
         contentContainerStyle={{
           paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
         }}

@@ -25,23 +25,25 @@ import {
   useAdMeetStore,
 } from './adMeetData';
 import { AdMeetHubView } from './AdMeetHubView';
-import { CreateEventWizardView } from './CreateEventWizardView';
-import { CreateRoomView } from './CreateRoomView';
+// Disabled AdMeet features (commented out, kept for future re-enable):
+// import { CreateEventWizardView } from './CreateEventWizardView';
+// import { CreateRoomView } from './CreateRoomView';
 import { EventDetailView } from './EventDetailView';
-import { LiveSessionRoomView } from './LiveSessionRoomView';
-import { MyTicketsView } from './MyTicketsView';
-import { SessionLobbyView } from './SessionLobbyView';
+// import { LiveSessionRoomView } from './LiveSessionRoomView';
+// import { MyTicketsView } from './MyTicketsView';
+// import { SessionLobbyView } from './SessionLobbyView';
 import { TicketCheckoutView } from './TicketCheckoutView';
 
 export type AdMeetStep =
   | 'hub'
   | 'event-detail'
-  | 'checkout'
-  | 'my-tickets'
-  | 'create-event'
-  | 'session-info'
-  | 'live-session'
-  | 'create-room';
+  | 'checkout';
+  // Disabled AdMeet features (commented out, kept for future re-enable):
+  // | 'my-tickets'
+  // | 'create-event'
+  // | 'session-info'
+  // | 'live-session'
+  // | 'create-room';
 
 interface AdMeetFlowViewProps {
   initialStep?: AdMeetStep;
@@ -165,9 +167,10 @@ export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
         return (
           <AdMeetHubView
             onSelectEvent={handleSelectEvent}
-            onOpenTickets={() => navigateForward('my-tickets')}
-            onOpenCreateEvent={() => navigateForward('create-event')}
-            onOpenCreateRoom={() => navigateForward('create-room')}
+            // Disabled AdMeet features:
+            // onOpenTickets={() => navigateForward('my-tickets')}
+            // onOpenCreateEvent={() => navigateForward('create-event')}
+            // onOpenCreateRoom={() => navigateForward('create-room')}
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
             onOpenSearch={onOpenSearch}
@@ -182,8 +185,9 @@ export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
               setSelectedTier(tier);
               navigateForward('checkout');
             }}
-            onOpenSessionInfo={() => navigateForward('session-info')}
-            onOpenTickets={() => navigateForward('my-tickets')}
+            // Disabled AdMeet features:
+            // onOpenSessionInfo={() => navigateForward('session-info')}
+            // onOpenTickets={() => navigateForward('my-tickets')}
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
             onOpenSearch={onOpenSearch}
@@ -196,16 +200,21 @@ export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
             tier={selectedTier}
             onBack={goBack}
             onConfirmed={() => {
-              setNavDir('forward');
-              setHistory(['hub']);
-              setStep('my-tickets');
+              // My Tickets is disabled; return to Events listing after booking confirmation.
+              // setNavDir('forward');
+              // setHistory(['hub']);
+              // setStep('my-tickets');
+              setNavDir('back');
+              setHistory([]);
+              setStep('hub');
             }}
-            onOpenTickets={() => navigateForward('my-tickets')}
+            // onOpenTickets={() => navigateForward('my-tickets')}
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
             onOpenSearch={onOpenSearch}
           />
         );
+      /* Disabled AdMeet features (commented out, kept for future re-enable):
       case 'my-tickets':
         return (
           <MyTicketsView
@@ -276,6 +285,7 @@ export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
             onOpenSearch={onOpenSearch}
           />
         );
+      */
     }
   };
 
@@ -292,21 +302,25 @@ export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
         ? FadeInLeft.duration(260)
         : FadeInRight.duration(280);
 
-  const exitingAnim = reduceMotion
-    ? FadeOut.duration(160)
-    : navDir === 'back'
-      ? FadeOutRight.duration(200)
-      : FadeOutLeft.duration(200);
+  const exitingAnim = instant
+    ? undefined
+    : reduceMotion
+      ? FadeOut.duration(160)
+      : navDir === 'back'
+        ? FadeOutRight.duration(200)
+        : FadeOutLeft.duration(200);
 
   const bg = theme.scheme === 'dark' ? theme.canvas : ADMEET_PALETTE.lightCanvas;
 
   return (
     <View style={[styles.container, { backgroundColor: bg }]}>
-      <ScreenStatusBar style={step === 'live-session' ? 'light' : theme.statusBar} />
+      {/* <ScreenStatusBar style={step === 'live-session' ? 'light' : theme.statusBar} /> */}
+      <ScreenStatusBar style={theme.statusBar} />
       <SwipeBackContainer
         ref={swipeBackRef}
         enabled
         onBack={handleContainerBack}
+        resetKey={`${step}-${history.length}`}
         backgroundColor={bg}
         renderPrevious={renderUnderneath}
         previousMounted={!previousStep}>

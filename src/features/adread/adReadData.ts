@@ -315,6 +315,8 @@ async function hydrateOnce() {
 
 export function updateEpisodeProgress(episodeId: string, progressPercent: number) {
   const clamped = Math.max(0, Math.min(100, Math.round(progressPercent)));
+  const currentEp = state.episodes.find((ep) => ep.id === episodeId);
+  if (currentEp && currentEp.progressPercent === clamped) return;
   state = {
     ...state,
     episodes: state.episodes.map((ep) =>

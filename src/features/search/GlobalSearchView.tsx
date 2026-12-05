@@ -34,6 +34,7 @@ import { BrandColors, Shadows, iosShadow } from '@/constants/theme';
 import { JobListing } from '@/features/adbazaar/PopularJobs';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { useUserRole } from '@/store/userRole';
 import {
   CROSS_MODULE_RESULTS,
   EXPLORE_CATEGORY_BUBBLES,
@@ -102,9 +103,10 @@ const SearchJobCard: React.FC<{
   item: SearchOpportunity;
   showPastelWash?: boolean;
   showDescription?: boolean;
+  showApply?: boolean;
   onPress: () => void;
   onApply: () => void;
-}> = React.memo(({ item, showPastelWash, showDescription, onPress, onApply }) => {
+}> = React.memo(({ item, showPastelWash, showDescription, showApply = true, onPress, onApply }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
 
@@ -161,16 +163,18 @@ const SearchJobCard: React.FC<{
           </View>
         </HapticPressable>
 
-        <HapticPressable
-          haptic="medium"
-          scaleTo={0.94}
-          borderRadius={10}
-          onPress={onApply}
-          accessibilityRole="button"
-          accessibilityLabel={`Apply for ${item.title}`}
-          style={styles.applyBtn}>
-          <Text style={styles.applyBtnText}>Apply</Text>
-        </HapticPressable>
+        {showApply ? (
+          <HapticPressable
+            haptic="medium"
+            scaleTo={0.94}
+            borderRadius={10}
+            onPress={onApply}
+            accessibilityRole="button"
+            accessibilityLabel={`Apply for ${item.title}`}
+            style={styles.applyBtn}>
+            <Text style={styles.applyBtnText}>Apply</Text>
+          </HapticPressable>
+        ) : null}
       </View>
     </View>
   );
@@ -249,11 +253,13 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
+  const role = useUserRole();
+  const showApply = role !== 'seeker';
   const insets = useSafeAreaInsets();
   const sticky = useStickyBar(220);
 
   const searchInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
-  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  const scrollRef = sticky.scrollRef;
 
   const [query, setQuery] = useState('');
   const [selectedChip, setSelectedChip] = useState<SearchModuleChip>('AdBazaar');
@@ -630,6 +636,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
                           item={job}
                           showPastelWash={idx === 0}
                           showDescription
+                          showApply={showApply}
                           onPress={() => handleOpenJobDetails(job)}
                           onApply={() => handleOpenJobDetails(job)}
                         />
@@ -656,6 +663,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
                         <SearchJobCard
                           item={job}
                           showPastelWash={idx === 0}
+                          showApply={showApply}
                           onPress={() => handleOpenJobDetails(job)}
                           onApply={() => handleOpenJobDetails(job)}
                         />

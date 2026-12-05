@@ -304,11 +304,13 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
         ? FadeInLeft.duration(260)
         : FadeInRight.duration(280);
 
-  const exitingAnim = reduceMotion
-    ? FadeOut.duration(160)
-    : navDir === 'back'
-      ? FadeOutRight.duration(200)
-      : FadeOutLeft.duration(200);
+  const exitingAnim = instant
+    ? undefined
+    : reduceMotion
+      ? FadeOut.duration(160)
+      : navDir === 'back'
+        ? FadeOutRight.duration(200)
+        : FadeOutLeft.duration(200);
 
   const bg = theme.scheme === 'dark' ? theme.canvas : ADBOOKS_PALETTE.lightCanvas;
 
@@ -319,6 +321,7 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
         ref={swipeBackRef}
         enabled
         onBack={handleContainerBack}
+        resetKey={`${step}-${history.length}`}
         backgroundColor={bg}
         renderPrevious={renderUnderneath}
         previousMounted={!previousStep}>

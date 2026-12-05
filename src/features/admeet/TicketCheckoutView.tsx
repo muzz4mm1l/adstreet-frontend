@@ -31,7 +31,8 @@ interface TicketCheckoutViewProps {
   tier: AdMeetTicketTier;
   onBack: () => void;
   onConfirmed: (pass: AdMeetTicketPass) => void;
-  onOpenTickets: () => void;
+  // Disabled AdMeet feature (My Tickets):
+  onOpenTickets?: () => void;
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
@@ -61,8 +62,9 @@ export const TicketCheckoutView: React.FC<TicketCheckoutViewProps> = ({
       paymentMethod: method,
     });
     appToast.success(
-      'Ticket confirmed',
-      `${event.title} (${tier.name}) added to My Tickets.`,
+      'Registration confirmed',
+      // `${event.title} (${tier.name}) added to My Tickets.`,
+      `${event.title} (${tier.name}) booking confirmed.`,
     );
     onConfirmed(pass);
   };
@@ -81,8 +83,9 @@ export const TicketCheckoutView: React.FC<TicketCheckoutViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
-          onPressRightPill={onOpenTickets}
-          rightPillLabel="My Tickets"
+          // Disabled AdMeet feature (My Tickets):
+          // onPressRightPill={onOpenTickets}
+          // rightPillLabel="My Tickets"
           title="Ticket Details">
           <EventSummaryMiniCard
             event={event}

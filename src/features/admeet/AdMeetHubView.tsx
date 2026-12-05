@@ -1,6 +1,7 @@
 import React, { memo, useMemo, useState } from 'react';
 import {
   FlatList,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -129,9 +130,10 @@ const EventListingCard = memo<EventCardProps>(
 
 interface AdMeetHubViewProps {
   onSelectEvent: (event: AdMeetEvent) => void;
-  onOpenTickets: () => void;
-  onOpenCreateEvent: () => void;
-  onOpenCreateRoom: () => void;
+  // Disabled AdMeet features (commented out, kept for future re-enable):
+  onOpenTickets?: () => void;
+  onOpenCreateEvent?: () => void;
+  onOpenCreateRoom?: () => void;
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
@@ -181,6 +183,10 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        removeClippedSubviews={Platform.OS === 'android'}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={5}
         columnWrapperStyle={viewMode === 'grid' ? styles.gridRow : undefined}
         contentContainerStyle={{
           paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
@@ -191,8 +197,10 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
               onOpenMenu={onOpenMenu}
               onPressBrand={onPressBrand}
               onOpenSearch={onOpenSearch}
-              onPressRightPill={onOpenTickets}
-              rightPillLabel="My Tickets">
+              // Disabled AdMeet feature (My Tickets):
+              // onPressRightPill={onOpenTickets}
+              // rightPillLabel="My Tickets"
+            >
               <Text maxFontSizeMultiplier={1.2} style={styles.heroTitle}>
                 Inspiring Marketing Events & Meet UPS
               </Text>
@@ -291,11 +299,12 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
               })}
             </View>
 
-            {/* Events Heading + Host Actions (+ Event / + Room) */}
+            {/* Events Heading */}
             <View style={styles.sectionHeaderRow}>
               <Text maxFontSizeMultiplier={1.25} style={styles.sectionTitle}>
                 Events
               </Text>
+              {/* Disabled AdMeet features (+ Create Event / + Create Room):
               <View style={styles.hostActionsRow}>
                 <HapticPressable
                   haptic="light"
@@ -321,6 +330,7 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
                   </Text>
                 </HapticPressable>
               </View>
+              */}
             </View>
           </View>
         }

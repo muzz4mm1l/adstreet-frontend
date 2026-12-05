@@ -183,9 +183,9 @@ const ActiveSwipeBackContainer: React.FC<SwipeBackContainerProps> = ({
   // (which would flash an empty frame).
   const revealCurrent = () => {
     locked.value = 0;
-    x.value = withTiming(0, { duration: 1 }, (finished) => {
+    x.value = withTiming(0, { duration: 1 }, () => {
       'worklet';
-      if (finished) scheduleOnRN(dropPreview);
+      if (!locked.value) scheduleOnRN(dropPreview);
     });
   };
 
@@ -232,9 +232,11 @@ const ActiveSwipeBackContainer: React.FC<SwipeBackContainerProps> = ({
   }, [resetKey]);
 
   // Pre-warm: build the frozen preview in the background once the screen has settled, so a back
-  // press (or swipe) starts sliding on the very next frame instead of waiting for the previous
-  // screen to mount. It is rebuilt after every navigation / dismissal.
-  const hasPrevious = !!renderPrevious && !previousMounted && !reduceMotion;
+  // swipe starts sliding on the very next frame instead of waiting for the previous screen to mount.
+  // On Android, interactive edge-swipe is handled by the OS (pan is disabled), so skip mounting a
+  // duplicate off-screen React tree on every transition; slideOut() mounts it on-demand on back press.
+  const hasPrevious =
+    Platform.OS !== 'android' && !!renderPrevious && !previousMounted && !reduceMotion;
   useEffect(() => {
     if (peek || !hasPrevious) return;
     let cancelled = false;
@@ -292,7 +294,13 @@ const ActiveSwipeBackContainer: React.FC<SwipeBackContainerProps> = ({
       { duration: SLIDE_MS, easing: SLIDE_EASING },
       (finished) => {
         'worklet';
-        if (finished) scheduleOnRN(commit, source, true);
+        if (finished) {
+          scheduleOnRN(commit, source, true);
+        } else {
+          locked.value = 0;
+          x.value = 0;
+          scheduleOnRN(dropPreview);
+        }
       }
     );
   };
@@ -370,7 +378,13 @@ const ActiveSwipeBackContainer: React.FC<SwipeBackContainerProps> = ({
           { duration, easing: Easing.out(Easing.cubic) },
           (finished) => {
             'worklet';
-            if (finished) scheduleOnRN(finishGesture);
+            if (finished) {
+              scheduleOnRN(finishGesture);
+            } else {
+              locked.value = 0;
+              x.value = 0;
+              scheduleOnRN(dropPreview);
+            }
           }
         );
       } else {

@@ -133,11 +133,13 @@ export const WalletFlowView: React.FC<WalletFlowViewProps> = ({
         ? FadeInLeft.duration(260)
         : FadeInRight.duration(280);
 
-  const exitingAnim = reduceMotion
-    ? FadeOut.duration(160)
-    : navDir === 'back'
-      ? FadeOutRight.duration(200)
-      : FadeOutLeft.duration(200);
+  const exitingAnim = instant
+    ? undefined
+    : reduceMotion
+      ? FadeOut.duration(160)
+      : navDir === 'back'
+        ? FadeOutRight.duration(200)
+        : FadeOutLeft.duration(200);
 
   const bg = theme.scheme === 'dark' ? theme.canvas : WALLET_PALETTE.lightCanvas;
 
@@ -148,6 +150,7 @@ export const WalletFlowView: React.FC<WalletFlowViewProps> = ({
         ref={swipeBackRef}
         enabled
         onBack={handleContainerBack}
+        resetKey={step}
         backgroundColor={bg}
         renderPrevious={renderUnderneath}
         previousMounted={step !== 'buy-coins'}>

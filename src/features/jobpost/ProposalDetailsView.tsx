@@ -314,6 +314,7 @@ export const ProposalDetailsView: React.FC<Props> = ({
             placeholderTextColor={theme.textMuted}
             multiline
             textAlignVertical="top"
+            underlineColorAndroid="transparent"
             selectionColor={JOBPOST_PALETTE.accent}
             cursorColor={JOBPOST_PALETTE.accent}
             style={styles.sheetInput}
@@ -325,7 +326,7 @@ export const ProposalDetailsView: React.FC<Props> = ({
             disabled={!message.trim()}
             onPress={sendMessage}
             accessibilityRole="button"
-            style={[styles.acceptBtn, !message.trim() && styles.btnOff]}>
+            style={[styles.acceptBtn, styles.sheetSendBtn, !message.trim() && styles.btnOff]}>
             <Text style={styles.acceptText}>Send message</Text>
           </HapticPressable>
         </View>
@@ -448,11 +449,12 @@ const createStyles = (t: AppTheme) => {
     },
     messageBtnText: { fontSize: 14.5, fontWeight: '600', color: ink },
     hint: { fontSize: 12, color: muted, textAlign: 'center' },
-    sheetBody: { padding: 20, gap: 14, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
+    sheetBody: { paddingHorizontal: 4, paddingTop: 4, paddingBottom: 8, gap: 14 },
+    sheetSendBtn: { flex: 0, width: '100%' },
     sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     sheetTitle: { fontSize: 18, fontWeight: '700', color: ink },
     sheetInput: {
-      minHeight: 110,
+      height: 110,
       borderRadius: 16,
       padding: 14,
       fontSize: 15,

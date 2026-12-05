@@ -44,8 +44,9 @@ interface EventDetailViewProps {
   event: AdMeetEvent;
   onBack: () => void;
   onBuyTicket: (tier: AdMeetTicketTier) => void;
-  onOpenSessionInfo: () => void;
-  onOpenTickets: () => void;
+  // Disabled AdMeet features (commented out, kept for future re-enable):
+  onOpenSessionInfo?: () => void;
+  onOpenTickets?: () => void;
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
@@ -104,8 +105,10 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
-          onPressRightPill={onOpenTickets}
-          rightPillLabel="My Tickets">
+          // Disabled AdMeet feature (My Tickets):
+          // onPressRightPill={onOpenTickets}
+          // rightPillLabel="My Tickets"
+        >
           <Image
             source={
               event.customCoverUri
@@ -290,7 +293,7 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
           ))}
         </View>
 
-        {/* Bottom CTAs: Buy Ticket + Session Info */}
+        {/* Bottom CTA: Buy Ticket */}
         <View style={styles.bottomActions}>
           <HapticPressable
             haptic="medium"
@@ -305,6 +308,7 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
             </Text>
           </HapticPressable>
 
+          {/* Disabled AdMeet feature (Session Info & Live Room):
           <HapticPressable
             haptic="light"
             scaleTo={0.97}
@@ -318,6 +322,7 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
               Session Info & Live Room
             </Text>
           </HapticPressable>
+          */}
         </View>
       </Animated.ScrollView>
     </View>

@@ -81,24 +81,25 @@ export const AdReadPlayerView: React.FC<AdReadPlayerViewProps> = ({
   useEffect(() => {
     if (!isPlaying) return;
     const timer = setInterval(() => {
-      setCurrentSec((prev) => {
-        if (prev + 1 >= episode.totalDurationSec) {
-          setIsPlaying(false);
-          updateEpisodeProgress(episode.id, 100);
-          return episode.totalDurationSec;
-        }
-        const next = prev + 1;
-        if (next % 5 === 0) {
-          updateEpisodeProgress(
-            episode.id,
-            Math.round((next / episode.totalDurationSec) * 100),
-          );
-        }
-        return next;
-      });
+      setCurrentSec((prev) =>
+        prev + 1 >= episode.totalDurationSec ? episode.totalDurationSec : prev + 1,
+      );
     }, 1000);
     return () => clearInterval(timer);
-  }, [isPlaying, episode.id, episode.totalDurationSec]);
+  }, [isPlaying, episode.totalDurationSec]);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    if (currentSec >= episode.totalDurationSec) {
+      setIsPlaying(false);
+      updateEpisodeProgress(episode.id, 100);
+    } else if (currentSec > 0 && currentSec % 5 === 0) {
+      updateEpisodeProgress(
+        episode.id,
+        Math.round((currentSec / episode.totalDurationSec) * 100),
+      );
+    }
+  }, [currentSec, isPlaying, episode.id, episode.totalDurationSec]);
 
   const progressRatio = Math.min(
     1,

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Platform,
   RefreshControl,
   StyleSheet,
   Text,
@@ -374,6 +375,10 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        removeClippedSubviews={Platform.OS === 'android'}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={5}
         ListHeaderComponent={listHeader}
         refreshControl={
           <RefreshControl

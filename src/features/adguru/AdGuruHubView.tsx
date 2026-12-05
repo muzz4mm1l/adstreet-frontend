@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   FlatList,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -232,6 +233,10 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
         keyExtractor={(item) => item.id}
         ListHeaderComponent={listHeader}
         showsVerticalScrollIndicator={false}
+        removeClippedSubviews={Platform.OS === 'android'}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={5}
         contentContainerStyle={[
           styles.listContent,
           { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
