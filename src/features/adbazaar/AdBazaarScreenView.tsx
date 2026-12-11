@@ -151,7 +151,7 @@ const FeaturedOpportunityCard: React.FC<{
 
           {/* Top Row: Square Avatar + Title/Company + Details CTA */}
           <View style={styles.featuredTopRow}>
-            <HapticPressable haptic="light" scaleTo={0.985} borderRadius={12} onPress={onOpenDetails} accessibilityRole="button" accessibilityLabel={`${item.title} at ${item.company}, Budget ${item.budgetShort}`} style={styles.featuredTitleGroup}>
+            <HapticPressable haptic="light" scaleTo={0.985} borderRadius={0} onPress={onOpenDetails} accessibilityRole="button" accessibilityLabel={`${item.title} at ${item.company}, Budget ${item.budgetShort}`} style={styles.featuredTitleGroup}>
               <LinearGradient
                 colors={item.avatarColors}
                 start={{ x: 0, y: 0 }}
@@ -243,7 +243,7 @@ const FeaturedOpportunityCard: React.FC<{
           ) : null}
 
           <View style={styles.listingTopRow}>
-            <HapticPressable haptic="light" scaleTo={0.985} borderRadius={12} onPress={onPressCard} accessibilityRole="button" accessibilityLabel={`${item.title} at ${item.company}, Budget ${item.budgetShort}`} style={styles.listingMainText}>
+            <HapticPressable haptic="light" scaleTo={0.985} borderRadius={0} onPress={onPressCard} accessibilityRole="button" accessibilityLabel={`${item.title} at ${item.company}, Budget ${item.budgetShort}`} style={styles.listingMainText}>
               <Text style={styles.jobTitleListing} numberOfLines={2}>
                 {item.title}
               </Text>
@@ -602,15 +602,8 @@ const FeaturedOpportunityCard: React.FC<{
                 <HomeTopBar
                   tone="onBrand"
                   chipColor="rgba(60, 4, 8, 0.38)"
+                  minimal
                   onBack={handleHeaderBack}
-                  onOpenSearch={() => {
-                    if (onOpenSearch) {
-                      onOpenSearch();
-                    } else {
-                      scrollRef.current?.scrollTo({ y: 0, animated: true });
-                      searchInputRef.current?.focus();
-                    }
-                  }}
                   onOpenNotifications={() => {
                     if (onOpenNotifications) {
                       onOpenNotifications();
@@ -869,9 +862,10 @@ const FeaturedOpportunityCard: React.FC<{
               title="AdBazaar"
               onBack={handleHeaderBack}
               onScrollToTop={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
-              onOpenSearch={() => {
-                scrollRef.current?.scrollTo({ y: 0, animated: true });
-                searchInputRef.current?.focus();
+              minimal
+              onOpenNotifications={() => {
+                if (onOpenNotifications) onOpenNotifications();
+                else setNotificationsOpen(true);
               }}
             />
           )}

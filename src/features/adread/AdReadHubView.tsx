@@ -27,7 +27,7 @@ import {
   AdReadEpisode,
   useAdReadStore,
 } from './adReadData';
-import { AdReadHeader } from './AdReadHeader';
+import { ModuleBannerHeader } from '@/components/ui/ModuleBannerHeader';
 import {
   ADREAD_CHIP_ICONS,
   ADREAD_COVERS,
@@ -110,6 +110,8 @@ interface AdReadHubViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
+  onBack?: () => void;
 }
 
 /** Figma 269:155 — AdRead Hub (Hero + Search, 4 Category Chips, Featured Episode, In-Progress Carousel). */
@@ -120,9 +122,11 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
+  onBack,
 }) => {
   const styles = useThemedStyles(createStyles);
-  const sticky = useStickyBar(120);
+  const sticky = useStickyBar(200);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -166,7 +170,7 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <StickyTopBar logo="adread" sticky={sticky} title="adread" onOpenMenu={onOpenMenu} />
+      <StickyTopBar logo="adread" sticky={sticky} title="adread" minimal onBack={onBack} onOpenNotifications={onOpenNotifications} />
       <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -174,11 +178,13 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
           styles.scrollContent,
           { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
         ]}>
-        <AdReadHeader
-          onOpenMenu={onOpenMenu}
-          onPressBrand={onPressBrand}
-          onOpenSearch={onOpenSearch}
-          onPressAddCompany={onOpenAddCompany}>
+        <ModuleBannerHeader
+          art={require('@/assets/images/adread/adread-banner.jpg')}
+          bg="#801318"
+          artTop="100%"
+          accessibilityLabel="AdRead"
+          onBack={onBack}
+          onOpenNotifications={onOpenNotifications}>
           <Text maxFontSizeMultiplier={1.2} style={styles.heroTitle}>
             Marketing Insights And Strategies From Industry Experts
           </Text>
@@ -203,7 +209,7 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
               </TouchableOpacity>
             )}
           </View>
-        </AdReadHeader>
+        </ModuleBannerHeader>
 
         {/* 4 Category Filter Pills */}
         <View style={styles.chipsWrap}>

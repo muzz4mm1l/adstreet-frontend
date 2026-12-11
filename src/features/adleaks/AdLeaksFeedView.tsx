@@ -28,7 +28,7 @@ import {
   AdLeaksArticle,
   AdLeaksCategoryId,
 } from './adLeaksData';
-import { AdLeaksHeader } from './AdLeaksHeader';
+import { ModuleBannerHeader } from '@/components/ui/ModuleBannerHeader';
 
 interface AdLeaksFeedViewProps {
   articles: AdLeaksArticle[];
@@ -36,6 +36,9 @@ interface AdLeaksFeedViewProps {
   onSelectArticle: (article: AdLeaksArticle) => void;
   onOpenSubmitArticle: () => void;
   onOpenMenu?: () => void;
+  onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
+  onBack?: () => void;
   onPressBrand?: () => void;
 }
 
@@ -124,13 +127,16 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
   onSelectArticle,
   onOpenSubmitArticle,
   onOpenMenu,
+  onOpenSearch,
+  onOpenNotifications,
+  onBack,
   onPressBrand,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
-  const sticky = useStickyBar(150);
+  const sticky = useStickyBar(200);
   const isDark = theme.scheme === 'dark';
 
   const [query, setQuery] = useState('');
@@ -180,13 +186,17 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
 
   const listHeader = (
     <>
-      <AdLeaksHeader
-        onOpenMenu={onOpenMenu}
-        onPressBrand={onPressBrand}>
+      <ModuleBannerHeader
+        art={require('@/assets/images/leaks/adleaks-banner.jpg')}
+        bg="#F1771E"
+        artTop="100%"
+        accessibilityLabel="AdLeaks"
+        onBack={onBack}
+        onOpenNotifications={onOpenNotifications}>
         <Text style={styles.heroHeading} accessibilityRole="header">
           {"News, campaign spotlights, opinions, and trends - curated for Pakistan's ad community."}
         </Text>
-      </AdLeaksHeader>
+      </ModuleBannerHeader>
 
       <View style={styles.controlsWrap}>
         {/* Search Input */}
@@ -425,7 +435,7 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
           />
         )}
       />
-      <StickyTopBar logo="adleaks" sticky={sticky} title="AdLeaks" onOpenMenu={onOpenMenu} />
+      <StickyTopBar logo="adleaks" sticky={sticky} title="AdLeaks" minimal onBack={onBack} onOpenNotifications={onOpenNotifications} />
 
       {/* Editorial Contributor Profile Quick Sheet */}
       <BottomSheet visible={profileOpen} onClose={() => setProfileOpen(false)}>

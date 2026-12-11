@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -59,9 +60,47 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
 
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const restRootHRef = useRef(0);
+  const rootHRef = useRef(0);
+  const kbHeightRef = useRef(0);
+  const [androidKbLift, setAndroidKbLift] = useState(0);
   const [draft, setDraft] = useState('');
   const [replyingTo, setReplyingTo] = useState<ChatReplyRef | null>(null);
   const [isTyping, setIsTyping] = useState(conversation.id === 'ch-zain');
+
+  const baseComposerPad = Math.max(insets.bottom, 14);
+
+  const syncAndroidKeyboardLift = (kbHeight: number) => {
+    kbHeightRef.current = kbHeight;
+    if (Platform.OS !== 'android' || kbHeight <= 0) {
+      setAndroidKbLift(0);
+      return;
+    }
+    const osShrunk =
+      restRootHRef.current > 0 && rootHRef.current > 0
+        ? Math.max(0, restRootHRef.current - rootHRef.current)
+        : 0;
+    const uncovered = Math.max(0, kbHeight - osShrunk);
+    // Only add padding for the portion of the keyboard the OS did not already resize around.
+    setAndroidKbLift(uncovered > 24 ? Math.max(0, uncovered + 10 - baseComposerPad) : 0);
+  };
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
+      syncAndroidKeyboardLift(e.endCoordinates.height);
+      setTimeout(() => {
+        scrollRef.current?.scrollToEnd({ animated: true });
+      }, 60);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      syncAndroidKeyboardLift(0);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [baseComposerPad]);
 
   useEffect(() => {
     markConversationRead(conversation.id);
@@ -99,7 +138,16 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
   return (
     <KeyboardAvoidingView
       style={styles.root}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      onLayout={(e) => {
+        const nextH = e.nativeEvent.layout.height;
+        rootHRef.current = nextH;
+        if (kbHeightRef.current <= 0) {
+          restRootHRef.current = nextH;
+        } else {
+          syncAndroidKeyboardLift(kbHeightRef.current);
+        }
+      }}>
       <StickyTopBar sticky={sticky} title="ADSTREET" onBack={onBack} onScrollToTop={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} />
       {/* Deep Crimson Luxury Header */}
       <LinearGradient
@@ -360,7 +408,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
       <View
         style={[
           styles.composerBar,
-          { paddingBottom: Math.max(insets.bottom, 14) },
+          { paddingBottom: baseComposerPad + androidKbLift },
         ]}>
         <HapticPressable
           haptic="light"

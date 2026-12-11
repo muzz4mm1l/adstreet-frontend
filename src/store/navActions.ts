@@ -22,3 +22,14 @@ export const setOpenWalletHandler = (fn: (() => void) | null) => {
 export const openWallet = () => {
   walletHandler?.();
 };
+
+/** Notifications tab: the bell in any module's sticky bar can open it. */
+let notificationsHandler: (() => void) | null = null;
+
+export const setOpenNotificationsHandler = (fn: (() => void) | null) => {
+  notificationsHandler = fn;
+};
+
+export const openNotifications = () => {
+  notificationsHandler?.();
+};

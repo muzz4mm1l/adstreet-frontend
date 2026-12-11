@@ -95,6 +95,8 @@ interface HomeTopBarProps {
   ink?: string;
   /** Overrides the chip background (e.g. a darker chip on a bright banner). */
   chipColor?: string;
+  /** Module pages: only the notification bell (right) and a back arrow (left). */
+  minimal?: boolean;
 }
 
 /**
@@ -113,6 +115,7 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
   tone = 'onBrand',
   ink = '#3A3A3A',
   chipColor,
+  minimal = false,
 }) => {
   const unreadCount = useUnreadNotificationsCount();
   const pulse = usePulseCount();
@@ -143,6 +146,50 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
   const chipBg = chipColor ?? (onBrand ? 'rgba(255, 255, 255, 0.1)' : 'rgba(128, 128, 128, 0.14)');
   const bellChipBg = notificationsActive ? '#EC2029' : chipBg;
   const bellIconColor = notificationsActive ? '#FFFFFF' : iconColor;
+
+  const bellButton = (
+    <TouchableOpacity
+      ref={bellRef}
+      onLayout={() => bellRef.current?.measureInWindow((x, _y, w) => setBellCenterX(x + w / 2))}
+      onPress={onOpenNotifications}
+      activeOpacity={0.75}
+      accessibilityRole="button"
+      accessibilityLabel="Notifications"
+      style={[styles.iconButton, { backgroundColor: bellChipBg }]}>
+      <Animated.View style={bellJiggle}>
+      <Ionicons
+        name={notificationsActive ? 'notifications' : 'notifications-outline'}
+        size={19}
+        color={bellIconColor}
+      />
+      </Animated.View>
+      {unreadCount > 0 && !notificationsActive && (
+        <View style={[styles.notificationDot, { backgroundColor: onBrand ? '#FFFFFF' : '#EC2029' }]} />
+      )}
+    </TouchableOpacity>
+  );
+
+  if (minimal) {
+    // Back arrow on the left, bell on the right: nothing else.
+    return (
+      <View style={styles.topBar}>
+        {onBack ? (
+          <TouchableOpacity
+            onPress={onBack}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+            style={[styles.iconButton, { backgroundColor: chipBg }]}>
+            <Ionicons name="arrow-back" size={19} color={iconColor} />
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.iconButton} />
+        )}
+        {bellButton}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.topBar}>
@@ -196,25 +243,7 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
           <Ionicons name="search-outline" size={18} color={iconColor} />
         </TouchableOpacity>
 
-        <TouchableOpacity
-          ref={bellRef}
-          onLayout={() => bellRef.current?.measureInWindow((x, _y, w) => setBellCenterX(x + w / 2))}
-          onPress={onOpenNotifications}
-          activeOpacity={0.75}
-          accessibilityRole="button"
-          accessibilityLabel="Notifications"
-          style={[styles.iconButton, { backgroundColor: bellChipBg }]}>
-          <Animated.View style={bellJiggle}>
-          <Ionicons
-            name={notificationsActive ? 'notifications' : 'notifications-outline'}
-            size={19}
-            color={bellIconColor}
-          />
-          </Animated.View>
-          {unreadCount > 0 && !notificationsActive && (
-            <View style={[styles.notificationDot, { backgroundColor: onBrand ? '#FFFFFF' : '#EC2029' }]} />
-          )}
-        </TouchableOpacity>
+        {bellButton}
 
         <TouchableOpacity
           onPress={onOpenWallet ?? openWallet}

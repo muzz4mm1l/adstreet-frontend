@@ -6,7 +6,7 @@ import { SplashScreenView } from '@/features/splash/SplashScreenView';
 import { OnboardingScreenView } from '@/features/onboarding/OnboardingScreenView';
 import { SignUpFlow } from '@/features/auth/SignUpFlow';
 import { HomeScreenView, HomeMenuHandlers } from '@/features/home/HomeScreenView';
-import { setOpenSearchHandler, setOpenWalletHandler } from '@/store/navActions';
+import { setOpenNotificationsHandler, setOpenSearchHandler, setOpenWalletHandler } from '@/store/navActions';
 import { useLiveNotifications } from '@/store/notifications';
 import { HomeMenuHost } from '@/features/home/HomeMenuHost';
 import { AdBazaarScreenView } from '@/features/adbazaar/AdBazaarScreenView';
@@ -225,19 +225,22 @@ export default function AppEntry() {
   };
   useEffect(() => {
     setOpenSearchHandler(() => goToHomeTab('search'));
+    setOpenNotificationsHandler(() => goToHomeTab('notifications'));
     setOpenWalletHandler(() => {
       setOpenAccountStep(null);
       setOpenCategory('wallet');
     });
     return () => {
       setOpenSearchHandler(null);
+      setOpenNotificationsHandler(null);
       setOpenWalletHandler(null);
     };
   });
 
   useLiveNotifications({
-    enabled: currentScreen === 'home',
-    intervalMs: 15000,
+    // Paused for now: set back to `currentScreen === 'home'` to resume the live notification pushes.
+    enabled: false,
+    intervalMs: 180000,
     onPressToast: (item) => {
       if (item.target === 'adbazaar') {
         setOpenAccountStep(null);
@@ -418,6 +421,7 @@ export default function AppEntry() {
       {currentScreen === 'home' && openCategory === 'admeet' && (
         <View style={StyleSheet.absoluteFill}>
           <AdMeetFlowView
+            onOpenNotifications={() => goToHomeTab('notifications')}
             initialStep={devMeetStep}
             onStepChange={setAdMeetStep}
             onBack={() => {
@@ -434,6 +438,7 @@ export default function AppEntry() {
       {currentScreen === 'home' && openCategory === 'adbooks' && (
         <View style={StyleSheet.absoluteFill}>
           <AdBooksFlowView
+            onOpenNotifications={() => goToHomeTab('notifications')}
             initialStep={devBooksStep}
             initialTab={devBooksTab}
             onBack={() => setOpenCategory(null)}
@@ -447,6 +452,7 @@ export default function AppEntry() {
       {currentScreen === 'home' && openCategory === 'adread' && (
         <View style={StyleSheet.absoluteFill}>
           <AdReadFlowView
+            onOpenNotifications={() => goToHomeTab('notifications')}
             initialStep={devReadStep}
             onStepChange={setAdReadStep}
             onBack={() => {
@@ -463,6 +469,7 @@ export default function AppEntry() {
       {currentScreen === 'home' && openCategory === 'adguru' && (
         <View style={StyleSheet.absoluteFill}>
           <AdGuruFlowView
+            onOpenNotifications={() => goToHomeTab('notifications')}
             initialStep={devGuruStep}
             initialTab={devGuruTab}
             onStepChange={setAdGuruStep}
@@ -480,9 +487,11 @@ export default function AppEntry() {
       {currentScreen === 'home' && openCategory === 'adleaks' && (
         <View style={StyleSheet.absoluteFill}>
           <AdLeaksFlowView
+            onOpenNotifications={() => goToHomeTab('notifications')}
             initialStep={devLeakStep}
             submitRequestKey={leakSubmitKey}
             onBack={() => setOpenCategory(null)}
+            onOpenSearch={() => goToHomeTab('search')}
             renderPreviousScreen={() => <HomeScreenView />}
           />
         </View>

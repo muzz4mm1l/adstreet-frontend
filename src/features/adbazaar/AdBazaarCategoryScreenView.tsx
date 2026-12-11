@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -76,8 +76,8 @@ const CategoryListingCard: React.FC<{
   index: number;
   applied: boolean;
   reduceMotion: boolean | null;
-  onPressCard: () => void;
-  onApply: () => void;
+  onPressCard: (item: AdBazaarOpportunity) => void;
+  onApply: (item: AdBazaarOpportunity) => void;
 }> = React.memo(({ item, index, applied, reduceMotion, onPressCard, onApply }) => {
   const isProvider = useUserRole() === 'provider';
   const styles = useThemedStyles(createStyles);
@@ -98,8 +98,8 @@ const CategoryListingCard: React.FC<{
         <HapticPressable
           haptic="light"
           scaleTo={0.985}
-          borderRadius={12}
-          onPress={onPressCard}
+          borderRadius={0}
+          onPress={() => onPressCard(item)}
           accessibilityRole="button"
           accessibilityLabel={`${item.title} at ${item.company}, Budget ${item.budgetShort}`}
           style={styles.listingMainText}>
@@ -116,7 +116,7 @@ const CategoryListingCard: React.FC<{
           haptic={applied ? 'none' : 'medium'}
           scaleTo={0.94}
           borderRadius={10}
-          onPress={onApply}
+          onPress={() => onApply(item)}
           hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
           accessibilityRole="button"
           accessibilityLabel={applied ? `Applied to ${item.title}` : `Apply for ${item.title}`}
@@ -237,9 +237,28 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
     return showAllListings ? list : list.slice(0, 4);
   }, [searchQuery, sortBy, showAllListings]);
 
-  const handleApplyInline = (item: AdBazaarOpportunity) => {
-    onPressJob?.(toAdBazaarJobListing(item));
-  };
+  const handleOpenJob = useCallback(
+    (item: AdBazaarOpportunity) => {
+      onPressJob?.(toAdBazaarJobListing(item));
+    },
+    [onPressJob],
+  );
+
+  const renderListingItem = useCallback(
+    ({ item, index }: { item: AdBazaarOpportunity; index: number }) => (
+      <View style={styles.cardPad}>
+        <CategoryListingCard
+          item={item}
+          index={index}
+          applied={Boolean(appliedJobIds[item.id])}
+          reduceMotion={reduceMotion}
+          onPressCard={handleOpenJob}
+          onApply={handleOpenJob}
+        />
+      </View>
+    ),
+    [styles.cardPad, appliedJobIds, reduceMotion, handleOpenJob],
+  );
 
   const resetFilters = () => {
     Haptics.selectionAsync().catch(() => {});
@@ -451,18 +470,7 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
                 </HapticPressable>
               </View>
             }
-            renderItem={({ item, index }) => (
-              <View style={styles.cardPad}>
-                <CategoryListingCard
-                  item={item}
-                  index={index}
-                  applied={Boolean(appliedJobIds[item.id])}
-                  reduceMotion={reduceMotion}
-                  onPressCard={() => onPressJob?.(toAdBazaarJobListing(item))}
-                  onApply={() => handleApplyInline(item)}
-                />
-              </View>
-            )}
+            renderItem={renderListingItem}
           />
         </KeyboardAvoidingView>
         {inPeek ? null : (

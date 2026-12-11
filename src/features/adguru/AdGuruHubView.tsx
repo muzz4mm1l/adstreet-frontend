@@ -24,7 +24,7 @@ import {
   AdGuruTab,
   useAdGuruStore,
 } from './adGuruData';
-import { AdGuruHeader } from './AdGuruHeader';
+import { ModuleBannerHeader } from '@/components/ui/ModuleBannerHeader';
 import {
   ADGURU_CHIP_ICONS,
   ADGURU_COVERS,
@@ -50,6 +50,8 @@ interface AdGuruHubViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
+  onBack?: () => void;
 }
 
 /** Figma 243:1321 — AdGuru Hub (Trainings | Courses | Activities, Category chips, Search + View toggle). */
@@ -61,9 +63,11 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
+  onBack,
 }) => {
   const styles = useThemedStyles(createStyles);
-  const sticky = useStickyBar(120);
+  const sticky = useStickyBar(200);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
@@ -95,6 +99,17 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
         : 'Activities & Threads';
 
   const listHeader = (
+    <>
+    <View style={styles.bannerBleed}>
+      <ModuleBannerHeader
+        art={require('@/assets/images/adguru/adguru-banner.jpg')}
+        bg="#45474A"
+        accessibilityLabel="AdGuru"
+        onBack={onBack}
+        onOpenNotifications={onOpenNotifications}
+        action={{ label: 'My Courses', onPress: onOpenMyCourses }}
+      />
+    </View>
     <View style={styles.headerBelow}>
       {/* Hero Headline & Segmented Bar */}
       <Text style={styles.heroTitle}>
@@ -212,19 +227,12 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
 
       <Text style={styles.sectionHeading}>{sectionTitle}</Text>
     </View>
+    </>
   );
 
   return (
     <View style={styles.root}>
-      <StickyTopBar logo="adguru" sticky={sticky} title="adguru" onOpenMenu={onOpenMenu} />
-      <AdGuruHeader
-        onOpenMenu={onOpenMenu}
-        onPressBrand={onPressBrand}
-        onOpenSearch={onOpenSearch}
-        onPressRightPill={onOpenMyCourses}
-        rightPillLabel="My Courses"
-      />
-
+      <StickyTopBar logo="adguru" sticky={sticky} title="adguru" minimal onBack={onBack} onOpenNotifications={onOpenNotifications} />
       <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         key={viewMode}
         data={visibleItems}
@@ -333,8 +341,11 @@ const createStyles = (t: AppTheme) =>
     listContent: {
       paddingHorizontal: 16,
     },
+    bannerBleed: {
+      marginHorizontal: -16,
+    },
     headerBelow: {
-      paddingTop: 6,
+      paddingTop: 14,
       gap: 14,
       marginBottom: 14,
     },

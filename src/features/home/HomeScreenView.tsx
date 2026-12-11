@@ -98,7 +98,7 @@ export interface HeaderBanner {
 export const HEADER_BANNERS: HeaderBanner[] = [
   {
     id: 'banner-1',
-    source: require('@/assets/images/banners/banner-1.webp'),
+    source: require('@/assets/images/banners/banner-1.jpg'),
     title: 'AdPro Services',
   },
   {
@@ -637,16 +637,18 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                       ) : cat.type === 'adbooks' ? (
                         // The ADBOOKS card artwork (contact icons, dual-tone badge, and subtitle)
                         <Image
-                          source={require('@/assets/images/categories/adbooks-card.webp')}
+                          source={require('@/assets/images/adbooks/adbooks-banner.jpg')}
                           style={StyleSheet.absoluteFill}
                           contentFit="cover"
+                          contentPosition={{ top: '100%' }}
                         />
                       ) : cat.type === 'admeet' ? (
                         // The ADMEET card artwork (people networking illustration, badge, and subtitle)
                         <Image
-                          source={require('@/assets/images/categories/admeet-card.webp')}
+                          source={require('@/assets/images/admeet/admeet-card.jpg')}
                           style={StyleSheet.absoluteFill}
                           contentFit="cover"
+                          contentPosition={{ top: '100%' }}
                         />
                       ) : cat.type === 'adpro' ? (
                         // Full-width ADPRO SERVICES banner card (logo + tagline artwork)
@@ -660,11 +662,11 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                         <Image
                           source={
                             cat.type === 'adguru'
-                              ? require('@/assets/images/adguru-card.png')
-                              : require('@/assets/images/adread-card.png')
+                              ? require('@/assets/images/adguru/adguru-banner.jpg')
+                              : require('@/assets/images/adread/adread-card.jpg')
                           }
                           style={StyleSheet.absoluteFill}
-                          contentFit="contain"
+                          contentFit="cover"
                         />
                       ) : (
                         <>

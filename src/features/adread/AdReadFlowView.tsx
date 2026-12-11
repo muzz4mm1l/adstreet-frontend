@@ -27,6 +27,7 @@ import { AdReadThreadView } from './AdReadThreadView';
 export type AdReadStep = 'hub' | 'player' | 'thread';
 
 interface AdReadFlowViewProps {
+  onOpenNotifications?: () => void;
   initialStep?: AdReadStep;
   onBack: () => void;
   onStepChange?: (step: AdReadStep) => void;
@@ -41,6 +42,7 @@ interface AdReadFlowViewProps {
 export const AdReadFlowView: React.FC<AdReadFlowViewProps> = ({
   initialStep = 'hub',
   onBack,
+  onOpenNotifications,
   onStepChange,
   onOpenSearch,
   renderPreviousScreen,
@@ -153,6 +155,8 @@ export const AdReadFlowView: React.FC<AdReadFlowViewProps> = ({
       case 'hub':
         return (
           <AdReadHubView
+            onBack={goBack}
+            onOpenNotifications={onOpenNotifications}
             onSelectEpisode={handleOpenEpisode}
             onOpenThread={handleOpenThread}
             onOpenAddCompany={() => setCompanyModalOpen(true)}

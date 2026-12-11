@@ -30,6 +30,8 @@ import { AdLeaksSubmitView } from './AdLeaksSubmitView';
 export type AdLeaksStep = 'feed' | 'article' | 'submit';
 
 interface AdLeaksFlowViewProps {
+  onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
   initialStep?: AdLeaksStep;
   initialArticleId?: string;
   /** Increments when the floating + is tapped: opens the Submit Article screen. */
@@ -47,6 +49,8 @@ export const AdLeaksFlowView: React.FC<AdLeaksFlowViewProps> = ({
   initialArticleId,
   submitRequestKey = 0,
   onBack,
+  onOpenNotifications,
+  onOpenSearch,
   renderPreviousScreen,
 }) => {
   const theme = useAppTheme();
@@ -178,6 +182,9 @@ export const AdLeaksFlowView: React.FC<AdLeaksFlowViewProps> = ({
       case 'feed':
         return (
           <AdLeaksFeedView
+            onBack={goBack}
+            onOpenNotifications={onOpenNotifications}
+            onOpenSearch={onOpenSearch}
             articles={articles}
             justSubmittedTitle={justSubmittedTitle}
             onSelectArticle={handleSelectArticle}

@@ -126,7 +126,7 @@ const SearchJobCard: React.FC<{
         <HapticPressable
           haptic="light"
           scaleTo={0.985}
-          borderRadius={12}
+          borderRadius={0}
           onPress={onPress}
           accessibilityRole="button"
           accessibilityLabel={`${item.title} at ${item.company}`}

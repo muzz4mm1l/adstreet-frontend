@@ -19,7 +19,8 @@ import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { Shadows } from '@/constants/theme';
-import { openGlobalSearch } from '@/store/navActions';
+import { openGlobalSearch, openNotifications } from '@/store/navActions';
+import { useUnreadNotificationsCount } from '@/store/notifications';
 import { useAppTheme } from '@/theme/useAppTheme';
 
 
@@ -68,6 +69,17 @@ export const useStickyBar = (threshold = 120): StickyBarState => {
 
 export type StickyLogo = 'adstreet' | 'adleaks' | 'adbazaar' | 'admeet' | 'adbooks' | 'adguru' | 'adread';
 
+/** Per-module bar colours, taken from each page's banner artwork (module pages only). */
+const TINTS: Partial<Record<StickyLogo, readonly [string, string]>> = {
+  adleaks: ['#F58025', '#E0691A'],
+  adbazaar: ['#EC2029', '#C4161D'],
+  adbooks: ['#F8B91A', '#E39F08'],
+  admeet: ['#BCE4F8', '#8CCBEE'],
+  adguru: ['#4D4F52', '#38393C'],
+  adread: ['#85161C', '#620E13'],
+};
+const MINIMAL_CHIP = 'rgba(255, 255, 255, 0.5)';
+
 const LOGOS = {
   adleaks: { source: require('@/assets/images/leaks/adleaks-badge.png'), width: 92, height: 19, label: 'AdLeaks' },
   adbazaar: { source: require('@/assets/images/adbazaar/adbazaar-logo.png'), width: 92, height: 22, label: 'AdBazaar' },
@@ -87,6 +99,9 @@ interface StickyTopBarProps {
   onBack?: () => void;
   onOpenMenu?: () => void;
   onOpenSearch?: () => void;
+  /** Module pages: back arrow on the left, notification bell on the right (no menu/search). */
+  minimal?: boolean;
+  onOpenNotifications?: () => void;
   /** Override for the floating back-to-top button when the page's scroller isn't on `sticky.scrollRef`. */
   onScrollToTop?: () => void;
 }
@@ -98,8 +113,14 @@ export const StickyTopBar: React.FC<StickyTopBarProps> = ({
   onBack,
   onOpenMenu,
   onOpenSearch,
+  minimal: minimalProp = false,
+  onOpenNotifications,
   onScrollToTop,
 }) => {
+  const unread = useUnreadNotificationsCount();
+  // Every module page (everything except the plain ADSTREET pages) gets the same slim bar:
+  // back on the left, bell on the right, in the module's colour.
+  const minimal = minimalProp || logo !== 'adstreet';
   const insets = useSafeAreaInsets();
   const theme = useAppTheme();
   const { scrollY, compactOn, topButtonOn, threshold } = sticky;
@@ -141,7 +162,7 @@ export const StickyTopBar: React.FC<StickyTopBarProps> = ({
       pointerEvents={compactOn ? 'auto' : 'none'}
       style={[styles.bar, { paddingTop: Math.max(insets.top, 12) }, animatedStyle]}>
       <LinearGradient
-        colors={['#EC2029', '#6C2326']}
+        colors={minimal && TINTS[logo] ? [...TINTS[logo]] : ['#EC2029', '#6C2326']}
         locations={[0, 1]}
         start={{ x: 0, y: 0.88 }}
         end={{ x: 1, y: 0.12 }}
@@ -155,8 +176,8 @@ export const StickyTopBar: React.FC<StickyTopBarProps> = ({
             accessibilityRole="button"
             accessibilityLabel={left.label}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            style={styles.icon}>
-            <Ionicons name={left.icon} size={left.icon === 'menu' ? 22 : 24} color="#FFFFFF" />
+            style={[styles.icon, minimal && styles.iconChip]}>
+            <Ionicons name={left.icon} size={left.icon === 'menu' ? 22 : 24} color={minimal ? '#111111' : '#FFFFFF'} />
           </TouchableOpacity>
         ) : (
           <View style={styles.icon} />
@@ -181,15 +202,28 @@ export const StickyTopBar: React.FC<StickyTopBarProps> = ({
             />
           </View>
         )}
-        <TouchableOpacity
-          onPress={press(onOpenSearch ?? openGlobalSearch)}
-          activeOpacity={0.75}
-          accessibilityRole="button"
-          accessibilityLabel="Search"
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          style={styles.icon}>
-          <Ionicons name="search" size={20} color="#FFFFFF" />
-        </TouchableOpacity>
+        {minimal ? (
+          <TouchableOpacity
+            onPress={press(onOpenNotifications ?? openNotifications)}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel="Notifications"
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={[styles.icon, styles.iconChip]}>
+            <Ionicons name="notifications-outline" size={20} color="#111111" />
+            {unread > 0 ? <View style={styles.dot} /> : null}
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            onPress={press(onOpenSearch ?? openGlobalSearch)}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel="Search"
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            style={styles.icon}>
+            <Ionicons name="search" size={20} color="#FFFFFF" />
+          </TouchableOpacity>
+        )}
       </View>
     </Animated.View>
 
@@ -244,6 +278,18 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  dot: {
+    position: 'absolute',
+    top: 9,
+    right: 10,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: '#EC2029',
+  },
+  iconChip: {
+    backgroundColor: MINIMAL_CHIP,
   },
   topButtonWrap: {
     position: 'absolute',

@@ -32,7 +32,7 @@ import {
   useAdMeetStore,
 } from './adMeetData';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
-import { AdMeetHeader } from './AdMeetHeader';
+import { ModuleBannerHeader } from '@/components/ui/ModuleBannerHeader';
 import {
   ADMEET_CHIP_ICONS,
   ADMEET_COVERS,
@@ -137,6 +137,8 @@ interface AdMeetHubViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
+  onBack?: () => void;
 }
 
 /** Figma 231:2975 — AdMeet Hub (Headline, Search + Grid/List toggle, 4 Category chips, Events feed). */
@@ -148,10 +150,12 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
+  onBack,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
-  const sticky = useStickyBar(120);
+  const sticky = useStickyBar(200);
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
   const { events } = useAdMeetStore();
@@ -175,7 +179,7 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <StickyTopBar logo="admeet" sticky={sticky} title="AdMeet" onOpenMenu={onOpenMenu} />
+      <StickyTopBar logo="admeet" sticky={sticky} title="AdMeet" minimal onBack={onBack} onOpenNotifications={onOpenNotifications} />
       <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         key={viewMode}
         data={visibleEvents}
@@ -193,10 +197,13 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
         }}
         ListHeaderComponent={
           <View>
-            <AdMeetHeader
-              onOpenMenu={onOpenMenu}
-              onPressBrand={onPressBrand}
-              onOpenSearch={onOpenSearch}
+            <ModuleBannerHeader
+              art={require('@/assets/images/admeet/admeet-card.jpg')}
+              bg="#C3E9FA"
+              artTop="100%"
+              accessibilityLabel="AdMeet"
+              onBack={onBack}
+              onOpenNotifications={onOpenNotifications}
               // Disabled AdMeet feature (My Tickets):
               // onPressRightPill={onOpenTickets}
               // rightPillLabel="My Tickets"
@@ -204,7 +211,7 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
               <Text maxFontSizeMultiplier={1.2} style={styles.heroTitle}>
                 Inspiring Marketing Events & Meet UPS
               </Text>
-            </AdMeetHeader>
+            </ModuleBannerHeader>
 
             {/* Search + Grid/List View Toggle */}
             <View style={styles.searchRow}>

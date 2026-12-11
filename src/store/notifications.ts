@@ -406,7 +406,7 @@ export function pushNextLiveNotification(
 }
 
 /**
- * Pushes a distinct AdStreet notification every `intervalMs` (default 15s) while `enabled`
+ * Pushes a distinct AdStreet notification every `intervalMs` (default 15s; Home passes 3 min) while `enabled`
  * and app state is foregrounded, updating both the Notifications feed/badge and Sileo toast stack.
  */
 export function useLiveNotifications({

@@ -35,6 +35,7 @@ export type AdGuruStep =
   | 'thread';
 
 interface AdGuruFlowViewProps {
+  onOpenNotifications?: () => void;
   initialStep?: AdGuruStep;
   initialTab?: AdGuruTab;
   onBack: () => void;
@@ -51,6 +52,7 @@ export const AdGuruFlowView: React.FC<AdGuruFlowViewProps> = ({
   initialStep = 'hub',
   initialTab = 'courses',
   onBack,
+  onOpenNotifications,
   onStepChange,
   onOpenSearch,
   renderPreviousScreen,
@@ -180,6 +182,8 @@ export const AdGuruFlowView: React.FC<AdGuruFlowViewProps> = ({
       case 'hub':
         return (
           <AdGuruHubView
+            onBack={goBack}
+            onOpenNotifications={onOpenNotifications}
             activeTab={hubTab}
             onChangeTab={setHubTab}
             onSelectItem={handleSelectItem}

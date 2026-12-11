@@ -46,6 +46,7 @@ export type AdMeetStep =
   // | 'create-room';
 
 interface AdMeetFlowViewProps {
+  onOpenNotifications?: () => void;
   initialStep?: AdMeetStep;
   onBack: () => void;
   onStepChange?: (step: AdMeetStep) => void;
@@ -60,6 +61,7 @@ interface AdMeetFlowViewProps {
 export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
   initialStep = 'hub',
   onBack,
+  onOpenNotifications,
   onStepChange,
   onOpenSearch,
   renderPreviousScreen,
@@ -166,6 +168,8 @@ export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
       case 'hub':
         return (
           <AdMeetHubView
+            onBack={goBack}
+            onOpenNotifications={onOpenNotifications}
             onSelectEvent={handleSelectEvent}
             // Disabled AdMeet features:
             // onOpenTickets={() => navigateForward('my-tickets')}

@@ -34,7 +34,7 @@ import {
   GuruDirectoryFilter,
   useAdBooksStore,
 } from './adBooksData';
-import { AdBooksHeader } from './AdBooksHeader';
+import { ModuleBannerHeader } from '@/components/ui/ModuleBannerHeader';
 import { CompanyLogoTile, GuruAvatarTile } from './AdBooksParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 
@@ -165,6 +165,8 @@ interface AdBooksHubViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
+  onBack?: () => void;
 }
 
 /** Figma 211:3413 (AdBooks Hub) & 223:917 (Guru Directory). */
@@ -177,11 +179,13 @@ export const AdBooksHubView: React.FC<AdBooksHubViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
+  onBack,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
-  const sticky = useStickyBar(120);
+  const sticky = useStickyBar(200);
   const reduceMotion = useReducedMotion() ?? false;
   const { companies, gurus } = useAdBooksStore();
 
@@ -216,20 +220,26 @@ export const AdBooksHubView: React.FC<AdBooksHubViewProps> = ({
 
   const renderSharedHeader = () => (
     <View>
-      <AdBooksHeader
-        onOpenMenu={onOpenMenu}
-        onPressBrand={onPressBrand}
-        onOpenSearch={onOpenSearch}
-        onPressAddCompany={onOpenAddCompany}
-        showBadge={activeTab === 'companies'}
-        title={activeTab === 'gurus' ? 'Guru Directory' : undefined}>
+      <ModuleBannerHeader
+        art={require('@/assets/images/adbooks/adbooks-banner.jpg')}
+        bg="#F6B213"
+        artTop="100%"
+        accessibilityLabel="AdBooks"
+        onBack={onBack}
+        onOpenNotifications={onOpenNotifications}
+        action={onOpenAddCompany ? { label: 'Add Company', onPress: onOpenAddCompany } : undefined}>
+        {activeTab === 'gurus' && (
+          <Text maxFontSizeMultiplier={1.2} style={styles.heroHeadline}>
+            Guru Directory
+          </Text>
+        )}
         {activeTab === 'companies' && (
           <Text maxFontSizeMultiplier={1.2} style={styles.heroHeadline}>
             Discover the agencies, brands, and Gurus that define Pakistan's
             marketing landscape.
           </Text>
         )}
-      </AdBooksHeader>
+      </ModuleBannerHeader>
 
       {/* Search bar + Companies | Gurus segmented pill */}
       <View style={styles.controlsWrap}>
@@ -322,7 +332,7 @@ export const AdBooksHubView: React.FC<AdBooksHubViewProps> = ({
   if (activeTab === 'gurus') {
     return (
       <View style={styles.root}>
-        <StickyTopBar logo="adbooks" sticky={sticky} title="adbooks" onOpenMenu={onOpenMenu} />
+        <StickyTopBar logo="adbooks" sticky={sticky} title="adbooks" minimal onBack={onBack} onOpenNotifications={onOpenNotifications} />
         <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
           key="gurus-grid"
           data={visibleGurus}
@@ -370,7 +380,7 @@ export const AdBooksHubView: React.FC<AdBooksHubViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <StickyTopBar logo="adbooks" sticky={sticky} title="adbooks" onOpenMenu={onOpenMenu} />
+      <StickyTopBar logo="adbooks" sticky={sticky} title="adbooks" minimal onBack={onBack} onOpenNotifications={onOpenNotifications} />
       <Animated.FlatList ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag"
         key="companies-list"
         data={visibleCompanies}

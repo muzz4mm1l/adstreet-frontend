@@ -44,6 +44,7 @@ export type AdBooksStep =
   | 'booking-status';
 
 interface AdBooksFlowViewProps {
+  onOpenNotifications?: () => void;
   initialStep?: AdBooksStep;
   initialTab?: AdBooksHubTab;
   onBack: () => void;
@@ -59,6 +60,7 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
   initialStep = 'hub',
   initialTab = 'companies',
   onBack,
+  onOpenNotifications,
   onOpenSearch,
   renderPreviousScreen,
 }) => {
@@ -186,6 +188,8 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
       case 'hub':
         return (
           <AdBooksHubView
+            onBack={goBack}
+            onOpenNotifications={onOpenNotifications}
             activeTab={hubTab}
             onChangeTab={setHubTab}
             onSelectCompany={handleSelectCompany}
