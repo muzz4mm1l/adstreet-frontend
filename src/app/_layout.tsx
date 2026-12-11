@@ -9,6 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { loadThemePreference } from '@/theme/themePreference';
 import { loadUserRole } from '@/store/userRole';
+import { loadFontScale } from '@/store/fontScale';
 import { loadProviderProfile } from '@/store/freelancer';
 import { PlayfairDisplay_600SemiBold, PlayfairDisplay_700Bold } from '@expo-google-fonts/playfair-display';
 import { Toaster } from '@/components/ui/sileo';
@@ -20,7 +21,7 @@ export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ PlayfairDisplay_600SemiBold, PlayfairDisplay_700Bold });
   const [themeReady, setThemeReady] = React.useState(false);
   useEffect(() => {
-    Promise.all([loadThemePreference(), loadUserRole(), loadProviderProfile()]).finally(() => setThemeReady(true));
+    Promise.all([loadThemePreference(), loadUserRole(), loadProviderProfile(), loadFontScale()]).finally(() => setThemeReady(true));
   }, []);
   const ready = (fontsLoaded || !!fontError) && themeReady;
 

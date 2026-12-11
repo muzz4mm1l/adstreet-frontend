@@ -4,10 +4,9 @@ import {
   ScrollView,
   Platform,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native';
+import { Text, TextInput, AnimatedText } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
@@ -255,9 +254,9 @@ export const EditProfileView: React.FC<EditProfileViewProps> = ({
                 style={[styles.pillInput, nameError && styles.pillInputError]}
               />
               {nameError && (
-                <Animated.Text entering={FadeInDown.duration(180)} style={styles.errorText}>
+                <AnimatedText entering={FadeInDown.duration(180)} style={styles.errorText}>
                   {nameError}
-                </Animated.Text>
+                </AnimatedText>
               )}
             </View>
 

@@ -4,10 +4,10 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
+import { Text, AnimatedText } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
@@ -355,12 +355,12 @@ const ToastPillCard = memo<PillProps>(({ item, isTop, depth, bellCenterX }) => {
                 )}
               </Animated.View>
 
-              <Animated.Text
+              <AnimatedText
                 maxFontSizeMultiplier={1.3}
                 style={[styles.titleText, { color: TEXT }, textStyle]}
                 numberOfLines={expanded ? 2 : 1}>
                 {item.title}
-              </Animated.Text>
+              </AnimatedText>
 
               {hasBody && (
                 <Animated.View style={textStyle}>

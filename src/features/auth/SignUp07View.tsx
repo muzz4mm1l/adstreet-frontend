@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, Platform, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Platform, TouchableOpacity } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, Radii, Shadows, SurfaceColors } from '@/constants/theme';
 

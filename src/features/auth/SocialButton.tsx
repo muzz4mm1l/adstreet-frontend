@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { FontAwesome5, FontAwesome } from '@expo/vector-icons';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { Radii } from '@/constants/theme';

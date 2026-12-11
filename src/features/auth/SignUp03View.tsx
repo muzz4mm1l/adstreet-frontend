@@ -2,12 +2,12 @@ import { AUTH_TITLE_GAP, AUTH_TITLE_HEIGHT } from './authLayout';
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Platform,
   TouchableOpacity,
   useWindowDimensions,
 } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { GradientButton } from '@/components/ui/GradientButton';
 import { CodeSlots, CodeSlotsStatus } from '@/components/ui/CodeSlots';

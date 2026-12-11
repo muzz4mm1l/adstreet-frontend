@@ -2,11 +2,10 @@ import React, { useEffect, useState } from 'react';
 import {
   Platform,
   StyleSheet,
-  Text,
-  TextInput,
   TextInputProps,
   View,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, {
   useAnimatedStyle,

@@ -1,6 +1,7 @@
 import { useAppTheme } from '@/theme/useAppTheme';
 import React, { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Text } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { useLocalSearchParams } from 'expo-router';
 import { SplashScreenView } from '@/features/splash/SplashScreenView';
 import { OnboardingScreenView } from '@/features/onboarding/OnboardingScreenView';
@@ -10,6 +11,8 @@ import { setOpenNotificationsHandler, setOpenSearchHandler, setOpenWalletHandler
 import { useLiveNotifications } from '@/store/notifications';
 import { HomeMenuHost } from '@/features/home/HomeMenuHost';
 import { AdBazaarScreenView } from '@/features/adbazaar/AdBazaarScreenView';
+import { FontSizeView } from '@/features/auth/FontSizeView';
+import { AdBazaarSplashView } from '@/features/adbazaar/AdBazaarSplashView';
 import { AdLeaksFlowView, AdLeaksStep } from '@/features/adleaks/AdLeaksFlowView';
 import { AdGuruFlowView, AdGuruStep } from '@/features/adguru/AdGuruFlowView';
 import type { AdGuruTab } from '@/features/adguru/adGuruData';
@@ -34,8 +37,8 @@ import type { HomeTab } from '@/features/home/LiquidTabBar';
 import { GlobalTabBar } from '@/components/navigation/FloatingTabBarOverlay';
 import { BlurTargetView } from 'expo-blur';
 
-type AppScreen = 'splash' | 'onboarding' | 'signup' | 'home';
-const APP_SCREENS: readonly AppScreen[] = ['splash', 'onboarding', 'signup', 'home'];
+type AppScreen = 'splash' | 'onboarding' | 'signup' | 'fontsize' | 'home';
+const APP_SCREENS: readonly AppScreen[] = ['splash', 'onboarding', 'signup', 'fontsize', 'home'];
 
 export default function AppEntry() {
   const theme = useAppTheme();
@@ -160,6 +163,15 @@ export default function AppEntry() {
 
   const [currentScreen, setCurrentScreen] = useState<AppScreen>(initialScreen);
   // Category page shown on top of Home (Home stays mounted underneath, so back is a pure slide-off).
+  // AdBazaar opens on a splash asking "Continue as" Post Ads / Find Work; it shows on every entry.
+  const [bazaarRolePicked, setBazaarRolePicked] = useState(false);
+  // The splash stays underneath while the AdBazaar page slides in over it, then unmounts.
+  const [splashLingering, setSplashLingering] = useState(false);
+  const handleBazaarContinue = () => {
+    setBazaarRolePicked(true);
+    setSplashLingering(true);
+    setTimeout(() => setSplashLingering(false), 380);
+  };
   // Dev deep link: /?screen=home&open=adbazaar|adleaks|adguru|adread|adbooks|admeet|wallet
   const [openCategory, setOpenCategory] = useState<
     'adbazaar' | 'adleaks' | 'adguru' | 'adread' | 'adbooks' | 'admeet' | 'wallet' | null
@@ -236,6 +248,13 @@ export default function AppEntry() {
       setOpenWalletHandler(null);
     };
   });
+
+  useEffect(() => {
+    if (openCategory !== 'adbazaar') {
+      setBazaarRolePicked(false);
+      setSplashLingering(false);
+    }
+  }, [openCategory]);
 
   useLiveNotifications({
     // Paused for now: set back to `currentScreen === 'home'` to resume the live notification pushes.
@@ -340,9 +359,16 @@ export default function AppEntry() {
             onBackToOnboarding={handleBackToOnboarding}
             // revealed underneath while the first step slides away (swipe / hardware back)
             renderPreviousScreen={() => <OnboardingScreenView animateEntrance={false} />}
-            onComplete={() => setCurrentScreen('home')}
-            onLoginSuccess={() => setCurrentScreen('home')}
+            onComplete={() => setCurrentScreen('fontsize')}
+            onLoginSuccess={() => setCurrentScreen('fontsize')}
           />
+        </View>
+      )}
+
+      {/* 3b. Text size (right after log in): slider with live font preview */}
+      {currentScreen === 'fontsize' && (
+        <View style={StyleSheet.absoluteFill}>
+          <FontSizeView onContinue={() => setCurrentScreen('home')} />
         </View>
       )}
 
@@ -497,8 +523,21 @@ export default function AppEntry() {
         </View>
       )}
 
+      {/* 5a. AdBazaar entry splash: choose Post Ads / Find Work */}
+      {currentScreen === 'home' &&
+        openCategory === 'adbazaar' &&
+        (!bazaarRolePicked || splashLingering) && (
+          <View style={StyleSheet.absoluteFill}>
+            <AdBazaarSplashView
+              onBack={() => setOpenCategory(null)}
+              onContinue={handleBazaarContinue}
+              renderPreviousScreen={() => <HomeScreenView />}
+            />
+          </View>
+        )}
+
       {/* 5. AdBazaar page (over Home) */}
-      {currentScreen === 'home' && openCategory === 'adbazaar' && (
+      {currentScreen === 'home' && openCategory === 'adbazaar' && bazaarRolePicked && (
         <View style={StyleSheet.absoluteFill}>
           <AdBazaarScreenView
             onBack={() => {
@@ -627,6 +666,8 @@ export default function AppEntry() {
               } else if (currentScreen === 'onboarding') {
                 setCurrentScreen('signup');
               } else if (currentScreen === 'signup') {
+                setCurrentScreen('fontsize');
+              } else if (currentScreen === 'fontsize') {
                 setCurrentScreen('home');
               } else {
                 handleReplaySplash();
@@ -635,7 +676,8 @@ export default function AppEntry() {
             <Text style={styles.devButtonText}>
               {currentScreen === 'splash' && 'Next: Onboarding ➔'}
               {currentScreen === 'onboarding' && 'Next: Log in ➔'}
-              {currentScreen === 'signup' && 'Next: Home ➔'}
+              {currentScreen === 'signup' && 'Next: Text size ➔'}
+              {currentScreen === 'fontsize' && 'Next: Home ➔'}
               {currentScreen === 'home' && '↺ Replay Flow'}
             </Text>
           </TouchableOpacity>

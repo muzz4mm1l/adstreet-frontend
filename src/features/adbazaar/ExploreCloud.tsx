@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { LayoutChangeEvent, Platform, Text, View, ViewStyle } from 'react-native';
+import { LayoutChangeEvent, Platform, View, ViewStyle } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import Animated, {
   SharedValue,
   useAnimatedStyle,

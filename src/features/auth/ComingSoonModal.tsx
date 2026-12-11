@@ -2,11 +2,11 @@ import React from 'react';
 import {
   Modal,
   View,
-  Text,
   StyleSheet,
   Pressable,
   Platform,
 } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { FontAwesome5, FontAwesome } from '@expo/vector-icons';
 import Animated, { FadeIn, FadeOut, ZoomIn, ZoomOut } from 'react-native-reanimated';
 import { SocialProvider } from './SocialButton';

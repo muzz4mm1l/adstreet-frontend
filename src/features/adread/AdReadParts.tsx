@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { CenterModal } from '@/components/ui/CenterModal';

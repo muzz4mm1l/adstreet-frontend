@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   Dimensions,
@@ -13,6 +12,7 @@ import {
   NativeScrollEvent,
   useWindowDimensions,
 } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { ScreenStatusBar } from '@/components/navigation/ScreenStatusBar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -582,6 +582,9 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
 
               {/* Top Bar: Menu, Brand Badge, Actions (shared with Global Search) */}
               <HomeTopBar
+                tone="onLight"
+                ink="#111111"
+                chipColor="rgba(255, 255, 255, 0.5)"
                 onOpenMenu={openMenu}
                 onOpenSearch={openGlobalSearch}
                 onOpenNotifications={() => {
@@ -662,7 +665,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                         <Image
                           source={
                             cat.type === 'adguru'
-                              ? require('@/assets/images/adguru/adguru-banner.jpg')
+                              ? require('@/assets/images/adguru/adguru-card.jpg')
                               : require('@/assets/images/adread/adread-card.jpg')
                           }
                           style={StyleSheet.absoluteFill}

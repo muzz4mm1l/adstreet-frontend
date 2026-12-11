@@ -1,5 +1,9 @@
-import * as ReactNative from 'react-native';
+// Use require() for the real module object (`import * as X` gives a copy through Babel's interop).
+// The user's text size is applied in components/ui/AppText.tsx, not here (no double scaling).
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const ReactNative: typeof import('react-native') = require('react-native');
 import React from 'react';
+import type { TextInputProps, TextProps } from 'react-native';
 
 // Capture the genuine original Text and TextInput primitives
 const OriginalText = ReactNative.Text;
@@ -10,7 +14,7 @@ const OriginalTextInput = ReactNative.TextInput;
  * Strictly enforces allowFontScaling: false and maxFontSizeMultiplier: 1
  * to ignore phone system font size settings while preserving the app's exact designed font size.
  */
-export const FixedText = React.forwardRef<any, ReactNative.TextProps>((props, ref) => {
+export const FixedText = React.forwardRef<any, TextProps>((props, ref) => {
   return React.createElement(OriginalText, {
     allowFontScaling: false,
     maxFontSizeMultiplier: 1,
@@ -24,7 +28,7 @@ export const FixedText = React.forwardRef<any, ReactNative.TextProps>((props, re
  * Strictly enforces allowFontScaling: false and maxFontSizeMultiplier: 1
  * to ignore phone system font size settings while preserving the app's exact designed font size.
  */
-export const FixedTextInput = React.forwardRef<any, ReactNative.TextInputProps>((props, ref) => {
+export const FixedTextInput = React.forwardRef<any, TextInputProps>((props, ref) => {
   return React.createElement(OriginalTextInput, {
     allowFontScaling: false,
     maxFontSizeMultiplier: 1,

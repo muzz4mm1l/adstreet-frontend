@@ -1,3 +1,4 @@
+import { AnimatedText } from '@/components/ui/AppText';
 import React, { useContext, useEffect } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -152,8 +153,8 @@ export const LiquidThemeSwitch: React.FC<Props> = ({ dark, onChange }) => {
           colors={['rgba(0,0,0,0.22)', 'rgba(0,0,0,0)', 'rgba(255,255,255,0.12)']}
           style={StyleSheet.absoluteFill}
         />
-        <Animated.Text style={[styles.label, styles.labelRight, lightLabel]}>Light</Animated.Text>
-        <Animated.Text style={[styles.label, styles.labelLeft, darkLabel]}>Dark</Animated.Text>
+        <AnimatedText style={[styles.label, styles.labelRight, lightLabel]}>Light</AnimatedText>
+        <AnimatedText style={[styles.label, styles.labelLeft, darkLabel]}>Dark</AnimatedText>
       </Animated.View>
 
       {/* glass lens */}

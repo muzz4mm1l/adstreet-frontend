@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, StyleSheet, Platform } from 'react-native';
+import { StyleSheet, Platform } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import {

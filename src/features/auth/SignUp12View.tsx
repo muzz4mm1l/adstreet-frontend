@@ -1,6 +1,7 @@
 import { AUTH_TITLE_GAP, AUTH_TITLE_HEIGHT } from './authLayout';
 import React from 'react';
-import { View, Text, TextInput, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
+import { Text, TextInput } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { GradientButton } from '@/components/ui/GradientButton';

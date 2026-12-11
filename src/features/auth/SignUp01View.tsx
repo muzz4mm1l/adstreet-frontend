@@ -2,12 +2,11 @@ import { AUTH_TITLE_GAP, AUTH_TITLE_HEIGHT } from './authLayout';
 import React, { useState } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   StyleSheet,
   Platform,
   TouchableOpacity,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { SocialButton, SocialProvider } from './SocialButton';

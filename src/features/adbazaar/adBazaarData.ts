@@ -4,9 +4,12 @@ export interface AdBazaarQuickCategory {
   id: string;
   label: string;
   filterKey: string;
-  iconAsset: number;
-  iconWidth: number;
-  iconHeight: number;
+  /** Artwork icon (first four categories). */
+  iconAsset?: number;
+  iconWidth?: number;
+  iconHeight?: number;
+  /** Ionicons name for categories that have no artwork. */
+  iconName?: string;
 }
 
 export const ADBAZAAR_QUICK_CATEGORIES: AdBazaarQuickCategory[] = [
@@ -14,34 +17,63 @@ export const ADBAZAAR_QUICK_CATEGORIES: AdBazaarQuickCategory[] = [
     id: 'creators',
     label: 'Content Creators',
     filterKey: 'Content',
-    iconAsset: require('@/assets/images/adbazaar/cat-creators.png'),
-    iconWidth: 30,
-    iconHeight: 26,
+    iconName: 'sparkles-outline',
+    // Previous artwork icon (uncomment and remove iconName to restore):
+    // iconAsset: require('@/assets/images/adbazaar/cat-creators.png'),
+    // iconWidth: 30,
+    // iconHeight: 26,
   },
   {
     id: 'ai',
-    label: 'AI',
+    label: 'AI (Artificial Intelligence)',
     filterKey: 'Digital Marketing',
-    iconAsset: require('@/assets/images/adbazaar/cat-ai.png'),
-    iconWidth: 23,
-    iconHeight: 26,
+    iconName: 'bulb-outline',
+    // Previous artwork icon (uncomment and remove iconName to restore):
+    // iconAsset: require('@/assets/images/adbazaar/cat-ai.png'),
+    // iconWidth: 23,
+    // iconHeight: 26,
   },
   {
     id: 'pr',
     label: 'PR Agencies',
     filterKey: 'PR & Comms',
-    iconAsset: require('@/assets/images/adbazaar/cat-pr.png'),
-    iconWidth: 28,
-    iconHeight: 26,
+    iconName: 'chatbubbles-outline',
+    // Previous artwork icon (uncomment and remove iconName to restore):
+    // iconAsset: require('@/assets/images/adbazaar/cat-pr.png'),
+    // iconWidth: 28,
+    // iconHeight: 26,
   },
   {
     id: 'arch-design',
-    label: 'Architecture + Design',
+    label: 'Architecture & Design',
     filterKey: 'Creative',
-    iconAsset: require('@/assets/images/adbazaar/cat-arch.png'),
-    iconWidth: 27,
-    iconHeight: 26,
+    iconName: 'cube-outline',
+    // Previous artwork icon (uncomment and remove iconName to restore):
+    // iconAsset: require('@/assets/images/adbazaar/cat-arch.png'),
+    // iconWidth: 27,
+    // iconHeight: 26,
   },
+  { id: 'design-house', label: 'Design House', filterKey: 'Design House', iconName: 'color-palette-outline' },
+  { id: 'music-sound', label: 'Music & Sound Production', filterKey: 'Music & Sound Production', iconName: 'musical-notes-outline' },
+  { id: 'talent', label: 'Talent', filterKey: 'Talent', iconName: 'star-outline' },
+  { id: 'freelancers', label: 'Freelancers', filterKey: 'Freelancers', iconName: 'laptop-outline' },
+  { id: 'media-houses', label: 'Media Houses', filterKey: 'Media Houses', iconName: 'newspaper-outline' },
+  { id: 'digital-agencies', label: 'Digital Agencies', filterKey: 'Digital Agencies', iconName: 'globe-outline' },
+  { id: 'event-management', label: 'Event Management', filterKey: 'Event Management', iconName: 'calendar-outline' },
+  { id: 'web-apps', label: 'Web & Apps Designers', filterKey: 'Web & Apps Designers', iconName: 'phone-portrait-outline' },
+  { id: 'visual-arts', label: 'Visual Arts', filterKey: 'Visual Arts', iconName: 'brush-outline' },
+  { id: 'photographers', label: 'Photographers', filterKey: 'Photographers', iconName: 'camera-outline' },
+  { id: 'influencers', label: 'Influencers', filterKey: 'Influencers', iconName: 'megaphone-outline' },
+  { id: 'production-houses', label: 'Production Houses', filterKey: 'Production Houses', iconName: 'videocam-outline' },
+  { id: 'ad-agencies', label: 'Ad Agencies', filterKey: 'Ad Agencies', iconName: 'business-outline' },
+  { id: 'outdoor-advertising', label: 'Outdoor Advertising', filterKey: 'Outdoor Advertising', iconName: 'map-outline' },
+  { id: 'tech-interactive', label: 'Technology & Interactive Media', filterKey: 'Technology & Interactive Media', iconName: 'hardware-chip-outline' },
+  { id: 'writing-storytelling', label: 'Writing & Storytelling', filterKey: 'Writing & Storytelling', iconName: 'create-outline' },
+  { id: 'craftsmanship', label: 'Craftsmanship', filterKey: 'Craftsmanship', iconName: 'hammer-outline' },
+  { id: 'culinary-arts', label: 'Culinary Arts', filterKey: 'Culinary Arts', iconName: 'restaurant-outline' },
+  { id: 'education-arts', label: 'Education in Arts', filterKey: 'Education in Arts', iconName: 'school-outline' },
+  { id: 'dance-movement', label: 'Dance & Movement Arts', filterKey: 'Dance & Movement Arts', iconName: 'body-outline' },
+  { id: 'others', label: 'Others', filterKey: 'Others', iconName: 'ellipsis-horizontal-circle-outline' },
 ];
 
 export interface AdBazaarOpportunity {

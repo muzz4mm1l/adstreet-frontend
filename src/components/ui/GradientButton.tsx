@@ -1,6 +1,5 @@
 import React, { useCallback } from 'react';
 import {
-  Text,
   StyleSheet,
   StyleProp,
   ViewStyle,
@@ -10,6 +9,7 @@ import {
   Pressable,
   View,
 } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, {

@@ -6,12 +6,11 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -600,8 +599,9 @@ const FeaturedOpportunityCard: React.FC<{
 
               <View style={[styles.hdrTopRow, { paddingTop: Math.max(insets.top, 16) }]}>
                 <HomeTopBar
-                  tone="onBrand"
-                  chipColor="rgba(60, 4, 8, 0.38)"
+                  tone="onLight"
+                  ink="#111111"
+                  chipColor="rgba(255, 255, 255, 0.5)"
                   minimal
                   onBack={handleHeaderBack}
                   onOpenNotifications={() => {
@@ -666,7 +666,12 @@ const FeaturedOpportunityCard: React.FC<{
               </Animated.View>
             </View>
 
-            <View style={styles.quickCategoriesWrap}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              style={styles.quickCategoriesWrap}
+              contentContainerStyle={styles.quickCategoriesContent}>
               {ADBAZAAR_QUICK_CATEGORIES.map((cat) => {
                 const selected = selectedQuickCatId === cat.id;
                 return (
@@ -680,18 +685,26 @@ const FeaturedOpportunityCard: React.FC<{
                     accessibilityState={{ selected }}
                     accessibilityLabel={cat.label}
                     style={[styles.quickCategoryChip, selected && styles.quickCategoryChipSelected]}>
-                    <Image
-                      source={cat.iconAsset}
-                      style={{ width: cat.iconWidth, height: cat.iconHeight }}
-                      contentFit="contain"
-                    />
+                    {cat.iconAsset ? (
+                      <Image
+                        source={cat.iconAsset}
+                        style={{ width: cat.iconWidth, height: cat.iconHeight }}
+                        contentFit="contain"
+                      />
+                    ) : (
+                      <Ionicons
+                        name={(cat.iconName ?? 'apps-outline') as React.ComponentProps<typeof Ionicons>['name']}
+                        size={22}
+                        color={BAZAAR_PALETTE.accent}
+                      />
+                    )}
                     <Text maxFontSizeMultiplier={1.3} style={styles.quickCategoryLabel}>
                       {cat.label}
                     </Text>
                   </HapticPressable>
                 );
               })}
-            </View>
+            </ScrollView>
 
             {effectiveCategoryFilter ? (
               <View style={styles.activeFilterRow}>
@@ -1222,10 +1235,11 @@ const createStyles = (t: AppTheme) => {
                       paddingVertical: 0,
     },
                       quickCategoriesWrap: {
+                        marginTop: 14,
+    },
+                      quickCategoriesContent: {
                         paddingHorizontal: 16,
-                      marginTop: 18,
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
+                      paddingVertical: 4,
                       gap: 8,
     },
                       quickCategoryChip: {

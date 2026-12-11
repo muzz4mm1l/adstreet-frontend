@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import Animated, {
@@ -168,7 +169,7 @@ export const RegionSelector: React.FC = () => {
 const createStyles = (t: AppTheme) =>
   StyleSheet.create({
     block: { marginBottom: 14, gap: 8 },
-    label: { fontSize: 12, fontWeight: '600', letterSpacing: 0.4, color: t.textMuted, paddingStart: 4 },
+    label: { fontSize: 12, fontWeight: '600', letterSpacing: 0.4, color: t.textMuted, paddingStart: 14 },
     pill: {
       flexDirection: 'row',
       alignItems: 'center',

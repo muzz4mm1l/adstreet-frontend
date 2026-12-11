@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   StyleSheet,
   View,
-  Text,
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
@@ -13,6 +12,7 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenStatusBar } from '@/components/navigation/ScreenStatusBar';
 import Animated, {

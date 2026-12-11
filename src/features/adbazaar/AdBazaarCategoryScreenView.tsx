@@ -3,11 +3,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -306,11 +305,19 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
 
         {/* Category Icon + Serif Title */}
         <View style={styles.categoryHeroRow}>
-          <Image
-            source={category.iconAsset}
-            style={styles.categoryHeroIcon}
-            contentFit="contain"
-          />
+          {category.iconAsset ? (
+            <Image
+              source={category.iconAsset}
+              style={styles.categoryHeroIcon}
+              contentFit="contain"
+            />
+          ) : (
+            <Ionicons
+              name={(category.iconName ?? 'apps-outline') as React.ComponentProps<typeof Ionicons>['name']}
+              size={30}
+              color={CATEGORY_PALETTE.accent ?? '#EC2029'}
+            />
+          )}
           <Text style={styles.categoryHeroTitle} accessibilityRole="header">
             {category.label}
           </Text>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -50,7 +51,6 @@ export interface HomeMenuProps {
 }
 
 const SWITCH_PAD = 3;
-const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' });
 
 /** Home side menu: categories (expandable), settings, account, help, log out. */
 export const HomeMenu: React.FC<HomeMenuProps> = ({
@@ -129,8 +129,11 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
               end={{ x: 1, y: 0.5 }}
               style={StyleSheet.absoluteFill}
             />
-            <Ionicons name="apps-outline" size={19} color="#FFFFFF" />
+            <View style={styles.iconCol}>
+              <Ionicons name="apps-outline" size={20} color="#FFFFFF" />
+            </View>
             <Text style={styles.categoriesLabel}>Categories</Text>
+            <View style={styles.flexOne} />
             <Animated.View style={chevronStyle}>
               <Ionicons name="chevron-up" size={16} color="#FFFFFF" />
             </Animated.View>
@@ -154,7 +157,9 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
                         accessibilityRole="button"
                         accessibilityLabel={category.label}
                         style={[styles.categoryRow, styles.flexOne]}>
-                        <View style={[styles.dot, { backgroundColor: category.color }]} />
+                        <View style={styles.iconCol}>
+                          <View style={[styles.dot, { backgroundColor: category.color }]} />
+                        </View>
                         <Text style={styles.categoryText}>{category.label}</Text>
                       </HapticPressable>
                       {hasDropdown ? (
@@ -234,7 +239,9 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Log out"
             style={styles.logoutRow}>
-            <Ionicons name="log-out-outline" size={18} color={BrandColors.primary} />
+            <View style={styles.iconCol}>
+              <Ionicons name="log-out-outline" size={20} color={BrandColors.primary} />
+            </View>
             <Text style={styles.logoutText}>Log out</Text>
           </HapticPressable>
         </Animated.View>
@@ -273,7 +280,9 @@ const MenuRow: React.FC<{ icon: IconName; label: string; onPress: () => void }> 
     accessibilityRole="button"
     accessibilityLabel={label}
     style={styles.menuRow}>
-    <Ionicons name={icon} size={20} color={BrandColors.primary} />
+    <View style={styles.iconCol}>
+      <Ionicons name={icon} size={20} color={BrandColors.primary} />
+    </View>
     <Text style={styles.menuText}>{label}</Text>
   </HapticPressable>
   );
@@ -298,8 +307,8 @@ const createStyles = (t: AppTheme) =>
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 28,
-    paddingStart: 4,
+    marginBottom: 24,
+    paddingStart: 14,
   },
   brandEmblem: {
     width: 30,
@@ -315,21 +324,25 @@ const createStyles = (t: AppTheme) =>
     letterSpacing: 1.6,
     color: '#0F172A',
   },
+  iconCol: {
+    width: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   categoriesHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    height: 46,
+    gap: 12,
+    height: 48,
     paddingHorizontal: 14,
   },
   categoriesLabel: {
-    fontSize: 16,
+    fontSize: 15.5,
+    fontWeight: '700',
     color: '#FFFFFF',
-    fontFamily: SERIF,
-    letterSpacing: -0.1,
   },
   categoryList: {
-    paddingTop: 8,
+    paddingTop: 6,
     paddingBottom: 6,
   },
   flexOne: {
@@ -350,55 +363,54 @@ const createStyles = (t: AppTheme) =>
     alignItems: 'center',
     gap: 8,
     minHeight: 40,
-    marginStart: 40,
+    marginStart: 50,
     paddingHorizontal: 10,
   },
   subText: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '500',
     color: t.text,
   },
   categoryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 44,
-    paddingHorizontal: 18,
+    gap: 12,
+    minHeight: 46,
+    paddingHorizontal: 14,
   },
   dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginEnd: 12,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
   },
   categoryText: {
-    fontSize: 13.5,
+    fontSize: 15.5,
     color: t.text,
     fontWeight: '500',
   },
   divider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: t.border,
-    marginVertical: 4,
+    marginVertical: 6,
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    minHeight: 48,
+    minHeight: 50,
     paddingHorizontal: 14,
   },
   menuText: {
-    fontSize: 16,
+    fontSize: 15.5,
+    fontWeight: '600',
     color: t.text,
-    fontFamily: SERIF,
-    letterSpacing: -0.1,
   },
   switcherBlock: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-start',
     marginBottom: 8,
-    paddingStart: 4,
+    paddingStart: 14,
   },
   switcherLabel: {
     fontSize: 15,
@@ -417,16 +429,16 @@ const createStyles = (t: AppTheme) =>
   logoutRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    minHeight: 48,
+    gap: 12,
+    minHeight: 50,
     paddingHorizontal: 14,
     marginTop: 4,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: t.border,
   },
   logoutText: {
-    fontSize: 14,
+    fontSize: 15.5,
+    fontWeight: '600',
     color: t.text,
-    fontFamily: SERIF,
   },
 });

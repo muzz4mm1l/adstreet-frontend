@@ -4,10 +4,9 @@ import {
   Platform,
   StyleSheet,
   Switch,
-  Text,
-  TextInput,
   View,
 } from 'react-native';
+import { Text, TextInput, AnimatedText } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -401,9 +400,9 @@ export const HelpSupportView: React.FC<SubViewProps> = ({
                     />
                   </View>
                   {expanded && (
-                    <Animated.Text entering={FadeInDown.duration(180)} style={styles.faqAnswer}>
+                    <AnimatedText entering={FadeInDown.duration(180)} style={styles.faqAnswer}>
                       {faq.a}
-                    </Animated.Text>
+                    </AnimatedText>
                   )}
                 </HapticPressable>
               );

@@ -4,9 +4,9 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
-  Text,
   Platform,
 } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';

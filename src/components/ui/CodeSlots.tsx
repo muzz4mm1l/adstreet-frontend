@@ -6,14 +6,13 @@ import React, {
 } from 'react';
 import {
   View,
-  Text,
-  TextInput,
   StyleSheet,
   Pressable,
   Platform,
   StyleProp,
   ViewStyle,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ui/AppText';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,

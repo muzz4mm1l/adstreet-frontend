@@ -9,7 +9,8 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text, AnimatedText } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useUnreadNotificationsCount } from '@/store/notifications';
@@ -45,7 +46,7 @@ const CoinGainFx: React.FC<{ id: number; delta: number; spin: { value: number } 
       {SPARKS.map((deg, i) => (
         <Spark key={`${id}-${i}`} p={p} deg={deg} />
       ))}
-      <Animated.Text style={[fxStyles.plus, floatStyle]}>+{delta}</Animated.Text>
+      <AnimatedText style={[fxStyles.plus, floatStyle]}>+{delta}</AnimatedText>
     </View>
   );
 };
