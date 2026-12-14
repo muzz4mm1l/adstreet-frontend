@@ -43,21 +43,18 @@ interface PostJobFlowProps {
   onOpenNotifications?: () => void;
 }
 
-const createEmptyDraft = (): JobPostDraft => {
-  const defaultValid = new Date();
-  defaultValid.setDate(defaultValid.getDate() + 30);
-  return {
-    title: '',
-    company: '',
-    category: 'Creative',
-    duration: '2 Month(s)',
-    location: 'Karachi',
-    budget: '70k-80k',
-    validTillDate: formatValidTillDate(defaultValid),
-    description: '',
-    photoUri: null,
-  };
-};
+const createEmptyDraft = (): JobPostDraft => ({
+  title: '',
+  company: '',
+  category: '',
+  duration: '',
+  location: 'Karachi',
+  budget: '',
+  validTillDate: '',
+  description: '',
+  photoUri: null,
+  featured: false,
+});
 
 const AVATAR_PALETTES: readonly (readonly [string, string])[] = [
   ['#EC2029', '#781016'],

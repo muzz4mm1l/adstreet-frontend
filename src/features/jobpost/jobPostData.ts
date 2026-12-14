@@ -11,6 +11,7 @@ export interface JobPostDraft {
   validTillDate: string;
   description: string;
   photoUri?: string | null;
+  featured?: boolean;
 }
 
 export interface PostedJobItem {
@@ -27,6 +28,7 @@ export interface PostedJobItem {
   description: string;
   status: JobListingStatus;
   photoUri?: string | null;
+  featured?: boolean;
 }
 
 export interface MyGigItem {
@@ -229,14 +231,37 @@ export const TALENT_PROFILE = {
 };
 
 export const POST_JOB_CATEGORIES = [
-  'Creative',
+  'Ad Agencies',
+  'Advertising & Marketing',
+  'AI (Artificial Intelligence)',
+  'Architecture & Design',
   'Content Creators',
-  'Digital Marketing',
-  'Media Buying',
-  'PR & Comms',
-  'Strategy',
-  'AI',
-  'Architecture + Design',
+  'Craftmanships',
+  'Culinary Arts',
+  'Dance & Movement Arts',
+  'Design house',
+  'Digital Agencies',
+  'Digital Artist',
+  'Education In Arts',
+  'Entertainment & Performance',
+  'Event Management',
+  'Fashion and Textile Production',
+  'Film & Video Production',
+  'Freelancers',
+  'Influencers',
+  'Media houses',
+  'Music & Sound Production',
+  'Others',
+  'Outdoor Advertising',
+  'Photographers',
+  'PR Agencies',
+  'Production Houses',
+  'Talent',
+  'Talent',
+  'Technology & Interactive Media',
+  'Visual Arts',
+  'Web & App Designers',
+  'Writing & Story Telling',
 ] as const;
 
 export const POST_JOB_DURATIONS = [

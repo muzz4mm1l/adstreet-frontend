@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
+  ActivityIndicator,
+  ScrollView,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -23,10 +23,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
+import { fetchCategoriesByType } from '@/services/api/admin.service';
 import { DisplayFont } from '@/constants/fonts';
 import { Radii, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { useKeyboard } from '@/utils/useKeyboard';
 import {
   JobPostDraft,
   POST_JOB_BUDGETS,
@@ -70,9 +72,63 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
   const sticky = useStickyBar(200);
 
   const [activePicker, setActivePicker] = useState<PickerField>(null);
+  const [categories, setCategories] = useState<string[]>([...POST_JOB_CATEGORIES]);
+  const [categoriesLoading, setCategoriesLoading] = useState(false);
   const [focusedField, setFocusedField] = useState<'title' | 'description' | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const shakeX = useSharedValue(0);
+
+  // Keyboard handling: pad the scroller by however much of the keyboard actually overlaps the page
+  // (Android may already have resized the window), and keep the Description box above the keyboard.
+  const keyboard = useKeyboard();
+  const [rootH, setRootH] = useState(0);
+  const [restH, setRestH] = useState(0);
+  const descRef = useRef<React.ComponentRef<typeof View>>(null);
+  const keyboardInset = keyboard.visible
+    ? Math.max(0, keyboard.height - Math.max(0, restH - rootH))
+    : 0;
+
+  const keepDescriptionVisible = useCallback(() => {
+    descRef.current?.measureInWindow((_x, y, _w, h) => {
+      const limit = keyboard.top - 16;
+      const overlap = y + h - limit;
+      if (keyboard.visible && keyboard.top > 0 && overlap > 0) {
+        sticky.scrollRef.current?.scrollTo({ y: sticky.scrollY.value + overlap, animated: true });
+      }
+    });
+  }, [keyboard.top, keyboard.visible, sticky.scrollRef, sticky.scrollY]);
+
+  useEffect(() => {
+    if (focusedField !== 'description' || !keyboard.visible) return;
+    // wait a beat for the extra bottom padding to be laid out before measuring
+    const t = setTimeout(keepDescriptionVisible, 90);
+    return () => clearTimeout(t);
+  }, [focusedField, keyboard.visible, keyboard.height, keepDescriptionVisible]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadCategories = async () => {
+      setCategoriesLoading(true);
+      try {
+        const names = await fetchCategoriesByType('adbazaar', controller.signal);
+        if (names.length > 0) {
+          setCategories(names);
+        }
+      } catch {
+        // Keep fallback POST_JOB_CATEGORIES if network/auth is unavailable
+      } finally {
+        if (!controller.signal.aborted) {
+          setCategoriesLoading(false);
+        }
+      }
+    };
+
+    loadCategories();
+    return () => {
+      controller.abort();
+    };
+  }, []);
 
   const formShakeStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: shakeX.value }],
@@ -143,7 +199,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
   const pickerConfig = (() => {
     switch (activePicker) {
       case 'category':
-        return { title: 'Select Category', options: [...POST_JOB_CATEGORIES], key: 'category' as const };
+        return { title: 'Select Category', options: categories, key: 'category' as const };
       case 'duration':
         return { title: 'Select Duration', options: [...POST_JOB_DURATIONS], key: 'duration' as const };
       case 'budget':
@@ -155,20 +211,26 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
 
   return (
     <View
+      onLayout={(e) => {
+        const h = e.nativeEvent.layout.height;
+        setRootH(h);
+        if (!keyboard.visible) setRestH(h);
+      }}
       style={[
         styles.root,
         { backgroundColor: isDark ? theme.canvas : JOBPOST_PALETTE.lightCanvas },
       ]}>
-      <KeyboardAvoidingView
-        style={styles.flexOne}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={styles.flexOne}>
         <Animated.ScrollView keyboardDismissMode="on-drag"
         ref={sticky.scrollRef}
           onScroll={sticky.onScroll}
           scrollEventThrottle={16}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}>
+          contentContainerStyle={{
+            // floating tab bar is hidden while typing, so only the keyboard inset (+ breathing room) is needed
+            paddingBottom: keyboard.visible ? keyboardInset + 24 : insets.bottom + 96,
+          }}>
           <PostJobHeader
             onMenuOrBack={onOpenMenu}
             onOpenSearch={onOpenSearch}
@@ -247,7 +309,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                 <Text
                   style={[styles.pickerText, !draft.category && styles.placeholderText]}
                   numberOfLines={1}>
-                  {draft.category || 'Category *'}
+                  {draft.category || 'Select Your Category'}
                 </Text>
                 <Ionicons
                   name="chevron-down"
@@ -256,28 +318,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                 />
               </HapticPressable>
 
-              {/* 3. Duration */}
-              <HapticPressable
-                haptic="selection"
-                scaleTo={0.99}
-                borderRadius={50}
-                onPress={() => setActivePicker('duration')}
-                accessibilityRole="button"
-                accessibilityLabel="Select Duration"
-                style={styles.pillField}>
-                <Text
-                  style={[styles.pickerText, !draft.duration && styles.placeholderText]}
-                  numberOfLines={1}>
-                  {draft.duration || 'Duration'}
-                </Text>
-                <Ionicons
-                  name="chevron-down"
-                  size={15}
-                  color={isDark ? theme.textMuted : JOBPOST_PALETTE.ink}
-                />
-              </HapticPressable>
-
-              {/* 4. Budget * */}
+              {/* 3. Budget * */}
               <HapticPressable
                 haptic="selection"
                 scaleTo={0.99}
@@ -289,11 +330,32 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                 <Text
                   style={[styles.pickerText, !draft.budget && styles.placeholderText]}
                   numberOfLines={1}>
-                  {draft.budget || 'Budget *'}
+                  {draft.budget || 'Select Budget *'}
                 </Text>
                 <Ionicons
                   name="swap-vertical-outline"
                   size={16}
+                  color={isDark ? theme.textMuted : JOBPOST_PALETTE.ink}
+                />
+              </HapticPressable>
+
+              {/* 4. Duration */}
+              <HapticPressable
+                haptic="selection"
+                scaleTo={0.99}
+                borderRadius={50}
+                onPress={() => setActivePicker('duration')}
+                accessibilityRole="button"
+                accessibilityLabel="Select Duration"
+                style={styles.pillField}>
+                <Text
+                  style={[styles.pickerText, !draft.duration && styles.placeholderText]}
+                  numberOfLines={1}>
+                  {draft.duration || 'Select Duration'}
+                </Text>
+                <Ionicons
+                  name="chevron-down"
+                  size={15}
                   color={isDark ? theme.textMuted : JOBPOST_PALETTE.ink}
                 />
               </HapticPressable>
@@ -310,7 +372,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                 <Text
                   style={[styles.pickerText, !draft.validTillDate && styles.placeholderText]}
                   numberOfLines={1}>
-                  {draft.validTillDate || 'Valid Till Date *'}
+                  {draft.validTillDate || 'Select Valid Till Date *'}
                 </Text>
                 <Ionicons
                   name="calendar-outline"
@@ -321,6 +383,8 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
 
               {/* 6. Description * */}
               <View
+                ref={descRef}
+                collapsable={false}
                 style={[
                   styles.multilineField,
                   focusedField === 'description' && styles.pillFieldFocused,
@@ -336,11 +400,39 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                   placeholder="Description *"
                   placeholderTextColor={isDark ? theme.textMuted : JOBPOST_PALETTE.placeholder}
                   multiline
+                  scrollEnabled={false}
+                  onContentSizeChange={keepDescriptionVisible}
                   textAlignVertical="top"
                   style={styles.multilineInput}
                   accessibilityLabel="Ad Description"
                 />
               </View>
+
+              {/* 7. Mark as Featured Ad */}
+              <HapticPressable
+                haptic="selection"
+                scaleTo={0.99}
+                borderRadius={50}
+                onPress={() =>
+                  onChangeDraft((prev) => ({ ...prev, featured: !prev.featured }))
+                }
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: Boolean(draft.featured) }}
+                accessibilityLabel="Mark as Featured Ad"
+                style={styles.checkboxRow}>
+                <Ionicons
+                  name={draft.featured ? 'checkbox' : 'square-outline'}
+                  size={20}
+                  color={
+                    draft.featured
+                      ? JOBPOST_PALETTE.accent
+                      : isDark
+                        ? theme.textMuted
+                        : JOBPOST_PALETTE.placeholder
+                  }
+                />
+                <Text style={styles.checkboxLabel}>Mark as Featured Ad</Text>
+              </HapticPressable>
             </View>
 
             {/* Validation Banner */}
@@ -368,7 +460,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
             </HapticPressable>
           </Animated.View>
         </Animated.ScrollView>
-      </KeyboardAvoidingView>
+      </View>
       <StickyTopBar logo="adbazaar" sticky={sticky} title="Post an Ad" onBack={onBack} onOpenSearch={onOpenSearch} />
 
       {/* Selector Bottom Sheet */}
@@ -387,12 +479,23 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                 <Ionicons name="close" size={22} color={theme.textSecondary} />
               </TouchableOpacity>
             </View>
-            <View style={styles.sheetOptionsList}>
-              {pickerConfig.options.map((opt) => {
+            <ScrollView
+              style={{ maxHeight: 380 }}
+              contentContainerStyle={styles.sheetOptionsList}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled">
+              {activePicker === 'category' && categoriesLoading ? (
+                <ActivityIndicator
+                  size="small"
+                  color={JOBPOST_PALETTE.accent}
+                  style={{ paddingVertical: 24 }}
+                />
+              ) : null}
+              {pickerConfig.options.map((opt, idx) => {
                 const selected = draft[pickerConfig.key] === opt;
                 return (
                   <HapticPressable
-                    key={opt}
+                    key={`${opt}-${idx}`}
                     haptic="selection"
                     borderRadius={14}
                     onPress={() => {
@@ -424,7 +527,7 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
                   </HapticPressable>
                 );
               })}
-            </View>
+            </ScrollView>
           </View>
         ) : null}
       </BottomSheet>
@@ -561,6 +664,22 @@ const createStyles = (t: AppTheme) => {
       fontSize: 15.5,
       color: ink,
       paddingVertical: 0,
+    },
+    checkboxRow: {
+      height: 50,
+      borderRadius: 50,
+      borderWidth: 1,
+      borderColor: fieldBorder,
+      backgroundColor: fieldBg,
+      paddingHorizontal: 18,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+    },
+    checkboxLabel: {
+      fontSize: 14.5,
+      fontWeight: '500',
+      color: ink,
     },
     errorRow: {
       flexDirection: 'row',

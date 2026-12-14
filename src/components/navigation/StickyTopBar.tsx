@@ -22,6 +22,7 @@ import { HapticPressable } from '@/components/ui/HapticPressable';
 import { Shadows } from '@/constants/theme';
 import { openGlobalSearch, openNotifications } from '@/store/navActions';
 import { useUnreadNotificationsCount } from '@/store/notifications';
+import { useKeyboard } from '@/utils/useKeyboard';
 import { useAppTheme } from '@/theme/useAppTheme';
 
 
@@ -119,6 +120,7 @@ export const StickyTopBar: React.FC<StickyTopBarProps> = ({
   onScrollToTop,
 }) => {
   const unread = useUnreadNotificationsCount();
+  const keyboardVisible = useKeyboard().visible;
   // Every module page (everything except the plain ADSTREET pages) gets the same slim bar:
   // back on the left, bell on the right, in the module's colour.
   const minimal = minimalProp || logo !== 'adstreet';
@@ -229,7 +231,7 @@ export const StickyTopBar: React.FC<StickyTopBarProps> = ({
     </Animated.View>
 
     {/* Back to top (same as Home) */}
-    {topButtonOn && (
+    {topButtonOn && !keyboardVisible && (
       <Animated.View
         entering={ZoomIn.duration(200)}
         exiting={ZoomOut.duration(160)}
