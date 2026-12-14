@@ -8,13 +8,13 @@ import Animated, { FadeInLeft, FadeInRight, useReducedMotion } from 'react-nativ
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
 import { SocialLinkItem, useAccountState } from '@/store/account';
 import { AppTheme, withAlpha } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AccountProfileHeader } from './AccountProfileHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 type ProfileTab = 'about' | 'services' | 'activity' | 'reviews';
 
@@ -359,13 +359,13 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.buttonGlow,
     },
     segmentLabel: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: t.text,
-      fontWeight: '400',
+      fontFamily: SwitzerFonts.regular,
     },
     segmentLabelActive: {
       color: '#FFFFFF',
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     pane: {
       gap: 16,
@@ -375,7 +375,7 @@ const createStyles = (t: AppTheme) =>
     },
     sectionLabel: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     bioText: {
@@ -395,8 +395,8 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: t.primaryTint,
     },
     skillText: {
-      fontSize: 12.5,
-      fontWeight: '500',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.medium,
       color: BrandColors.primary,
     },
     socialsList: {
@@ -426,8 +426,8 @@ const createStyles = (t: AppTheme) =>
       gap: 2,
     },
     socialTitle: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 14.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 15,
       color: t.text,
     },
     socialUrl: {
@@ -447,24 +447,24 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     cardEyebrow: {
-      fontSize: 11.5,
-      fontWeight: '600',
+      fontSize: 12,
+      fontFamily: SwitzerFonts.semibold,
       color: BrandColors.primary,
       textTransform: 'uppercase',
       letterSpacing: 0.6,
     },
     cardSerifTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       color: t.text,
     },
     cardBody: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 20,
       color: t.textSecondary,
     },
     subHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 17,
       color: t.text,
       marginTop: 4,
@@ -488,8 +488,8 @@ const createStyles = (t: AppTheme) =>
       height: 106,
     },
     portfolioTitle: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
       padding: 8,
     },
@@ -517,8 +517,8 @@ const createStyles = (t: AppTheme) =>
       gap: 3,
     },
     activityTitle: {
-      fontSize: 13.5,
-      fontWeight: '500',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.medium,
       color: t.text,
       lineHeight: 19,
     },
@@ -542,7 +542,7 @@ const createStyles = (t: AppTheme) =>
       gap: 6,
     },
     ratingValue: {
-      fontFamily: DisplayFont.bold,
+      fontFamily: SuisseFonts.worksBold,
       fontSize: 22,
       color: t.text,
     },
@@ -570,8 +570,8 @@ const createStyles = (t: AppTheme) =>
       gap: 2,
     },
     reviewAuthor: {
-      fontSize: 14.5,
-      fontWeight: '600',
+      fontSize: 15,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     reviewRole: {
@@ -589,16 +589,16 @@ const createStyles = (t: AppTheme) =>
     },
     reviewScoreText: {
       fontSize: 12,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#B45309',
     },
     reviewComment: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 20,
       color: t.textSecondary,
     },
     reviewDate: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: t.textMuted,
     },
   });

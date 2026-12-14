@@ -14,7 +14,6 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import {
   iosShadow,
   BrandColors,
@@ -36,6 +35,7 @@ import {
 import { ModuleBannerHeader } from '@/components/ui/ModuleBannerHeader';
 import { CompanyLogoTile, GuruAvatarTile } from './AdBooksParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const CompanyRowCard = memo<{
   company: AdBooksCompany;
@@ -220,7 +220,7 @@ export const AdBooksHubView: React.FC<AdBooksHubViewProps> = ({
   const renderSharedHeader = () => (
     <View>
       <ModuleBannerHeader
-        art={require('@/assets/images/adbooks/adbooks-banner.jpg')}
+        art={require('@/assets/images/categories/adbooks.png')}
         bg="#F6B213"
         artTop="100%"
         accessibilityLabel="AdBooks"
@@ -466,7 +466,7 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: t.scheme === 'dark' ? t.canvas : ADBOOKS_PALETTE.lightCanvas,
     },
     heroHeadline: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 23,
       lineHeight: 30,
       letterSpacing: -0.6,
@@ -518,15 +518,15 @@ const createStyles = (t: AppTheme) =>
     },
     segText: {
       fontSize: 15,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: t.text,
     },
     segTextActive: {
       color: '#FFFFFF',
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       letterSpacing: -0.5,
       color: t.text,
@@ -556,8 +556,8 @@ const createStyles = (t: AppTheme) =>
       paddingVertical: 4,
     },
     companyName: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 15.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 16,
       color: t.text,
     },
     companySummary: {
@@ -580,7 +580,7 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     ctaHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       color: t.text,
@@ -605,8 +605,8 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     ctaWhiteText: {
-      fontSize: 14.5,
-      fontWeight: '700',
+      fontSize: 15,
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
     filterRow: {
@@ -631,12 +631,12 @@ const createStyles = (t: AppTheme) =>
     },
     filterText: {
       fontSize: 14,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: t.text,
     },
     filterTextActive: {
       color: '#FFFFFF',
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
     },
     guruGridRow: {
       paddingHorizontal: 16,
@@ -669,12 +669,12 @@ const createStyles = (t: AppTheme) =>
       gap: 1,
     },
     guruName: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
       color: t.text,
     },
     guruRole: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: t.textSecondary,
     },
     guruBlurb: {
@@ -691,8 +691,8 @@ const createStyles = (t: AppTheme) =>
       justifyContent: 'center',
     },
     viewProfileText: {
-      fontSize: 13.5,
-      fontWeight: '700',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     emptyBox: {
@@ -706,7 +706,7 @@ const createStyles = (t: AppTheme) =>
       gap: 10,
     },
     emptyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 16,
       color: t.text,
       textAlign: 'center',
@@ -719,7 +719,7 @@ const createStyles = (t: AppTheme) =>
     },
     resetPillText: {
       fontSize: 14,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

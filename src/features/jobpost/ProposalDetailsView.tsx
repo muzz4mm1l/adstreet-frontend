@@ -18,13 +18,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { AnimationPresets, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme, withAlpha } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { AdProposal, ProposalStatus } from './jobPostData';
 import { JOBPOST_PALETTE, PostJobHeader } from './PostJobHeader';
 import { TalentProfileView } from './TalentProfileView';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 type DetailsTab = 'proposal' | 'profile';
 
@@ -364,14 +364,14 @@ const createStyles = (t: AppTheme) => {
       marginBottom: 14,
     },
     switchBtn: { flex: 1, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 50 },
-    switchText: { fontSize: 13.5, fontWeight: '500', color: ink },
-    switchTextOn: { color: '#FFFFFF', fontWeight: '600' },
+    switchText: { fontSize: 14, fontFamily: SwitzerFonts.medium, color: ink },
+    switchTextOn: { color: '#FFFFFF', fontFamily: SwitzerFonts.semibold },
     senderRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-    avatarText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
+    avatarText: { color: '#FFFFFF', fontSize: 16, fontFamily: SwitzerFonts.black },
     senderText: { flex: 1, gap: 3 },
     senderName: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       letterSpacing: -0.5,
@@ -379,8 +379,8 @@ const createStyles = (t: AppTheme) => {
       color: ink,
     },
     senderMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    senderRole: { flexShrink: 1, fontSize: 12.5, color: muted },
-    senderRating: { fontSize: 12, fontWeight: '600', color: ink },
+    senderRole: { flexShrink: 1, fontSize: 13, color: muted },
+    senderRating: { fontSize: 12, fontFamily: SwitzerFonts.semibold, color: ink },
     timeAgo: { fontSize: 11, color: muted },
     body: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
     card: {
@@ -394,13 +394,13 @@ const createStyles = (t: AppTheme) => {
     },
     fieldsGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 },
     field: { width: '50%', gap: 4, paddingEnd: 8 },
-    fieldLabel: { fontSize: 11.5, color: muted },
-    fieldValue: { fontSize: 14, fontWeight: '600', color: ink },
+    fieldLabel: { fontSize: 12, color: muted },
+    fieldValue: { fontSize: 14, fontFamily: SwitzerFonts.semibold, color: ink },
     statusChip: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-    statusChipText: { fontSize: 12.5, fontWeight: '700' },
+    statusChipText: { fontSize: 13, fontFamily: SwitzerFonts.bold },
     contentBox: { gap: 6 },
     contentText: { fontSize: 14, lineHeight: 21, color: isDark ? t.textSecondary : ink },
-    sectionTitle: { fontSize: 14, fontWeight: '700', color: ink },
+    sectionTitle: { fontSize: 14, fontFamily: SwitzerFonts.bold, color: ink },
     bubble: {
       alignSelf: 'flex-end',
       maxWidth: '88%',
@@ -409,7 +409,7 @@ const createStyles = (t: AppTheme) => {
       borderRadius: 14,
       backgroundColor: withAlpha(JOBPOST_PALETTE.accent, 0.12),
     },
-    bubbleText: { fontSize: 13.5, color: ink },
+    bubbleText: { fontSize: 14, color: ink },
     actions: { flexDirection: 'row', gap: 10 },
     rejectBtn: {
       flex: 1,
@@ -423,7 +423,7 @@ const createStyles = (t: AppTheme) => {
       borderColor: JOBPOST_PALETTE.accent,
       backgroundColor: isDark ? t.surface : 'rgba(255, 255, 255, 0.8)',
     },
-    rejectText: { fontSize: 15, fontWeight: '600', color: JOBPOST_PALETTE.accent },
+    rejectText: { fontSize: 15, fontFamily: SwitzerFonts.semibold, color: JOBPOST_PALETTE.accent },
     acceptBtn: {
       flex: 1,
       height: 48,
@@ -435,7 +435,7 @@ const createStyles = (t: AppTheme) => {
       backgroundColor: JOBPOST_PALETTE.accent,
     },
     acceptBtnDone: { backgroundColor: JOBPOST_PALETTE.statusActive },
-    acceptText: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
+    acceptText: { fontSize: 15, fontFamily: SwitzerFonts.semibold, color: '#FFFFFF' },
     btnOff: { opacity: 0.5 },
     messageBtn: {
       height: 46,
@@ -448,12 +448,12 @@ const createStyles = (t: AppTheme) => {
       borderWidth: 1,
       borderColor: border,
     },
-    messageBtnText: { fontSize: 14.5, fontWeight: '600', color: ink },
+    messageBtnText: { fontSize: 15, fontFamily: SwitzerFonts.semibold, color: ink },
     hint: { fontSize: 12, color: muted, textAlign: 'center' },
     sheetBody: { paddingHorizontal: 4, paddingTop: 4, paddingBottom: 8, gap: 14 },
     sheetSendBtn: { flex: 0, width: '100%' },
     sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    sheetTitle: { fontSize: 18, fontWeight: '700', color: ink },
+    sheetTitle: { fontSize: 18, fontFamily: SwitzerFonts.bold, color: ink },
     sheetInput: {
       height: 110,
       borderRadius: 16,

@@ -15,11 +15,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenStatusBar } from '@/components/navigation/ScreenStatusBar';
 import { SwipeBackContainer, SwipeBackHandle } from '@/components/navigation/SwipeBackContainer';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Radii } from '@/constants/theme';
 import { setUserRole, UserRole } from '@/store/userRole';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -210,7 +210,7 @@ const createStyles = (t: AppTheme) =>
       marginTop: 14,
       color: '#FFFFFF',
       fontSize: 20,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       letterSpacing: 0.2,
       textAlign: 'center',
     },
@@ -220,7 +220,7 @@ const createStyles = (t: AppTheme) =>
       paddingTop: 30,
     },
     heading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 26,
       lineHeight: 32,
       letterSpacing: -0.4,
@@ -228,7 +228,7 @@ const createStyles = (t: AppTheme) =>
     },
     subheading: {
       marginTop: 6,
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 19,
       color: t.textSecondary,
     },
@@ -259,18 +259,18 @@ const createStyles = (t: AppTheme) =>
     },
     cardTitle: {
       fontSize: 18,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
     cardSub: {
       marginTop: 1,
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: BrandColors.primary,
     },
     cardBlurb: {
       marginTop: 5,
-      fontSize: 12.5,
+      fontSize: 13,
       lineHeight: 17,
       color: t.textSecondary,
     },

@@ -4,7 +4,6 @@ import { Text } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useThemedStyles } from '@/theme/useAppTheme';
@@ -14,6 +13,7 @@ import {
   AdMeetEvent,
   AdMeetSpeaker,
 } from './adMeetData';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export const HOST_AVATAR = require('@/assets/images/admeet/host-avatar.png');
 export const VERIFIED_BADGE = require('@/assets/images/admeet/verified-badge.png');
@@ -160,7 +160,7 @@ const createStyles = (t: AppTheme) =>
     },
     datePillText: {
       fontSize: 11,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ADMEET_PALETTE.amberText,
     },
     neutralPill: {
@@ -173,7 +173,7 @@ const createStyles = (t: AppTheme) =>
     },
     neutralPillText: {
       fontSize: 11,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     formatPill: {
@@ -184,7 +184,7 @@ const createStyles = (t: AppTheme) =>
     },
     formatPillText: {
       fontSize: 11,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ADMEET_PALETTE.skyText,
     },
     locRow: {
@@ -218,7 +218,7 @@ const createStyles = (t: AppTheme) =>
     },
     speakerMonogram: {
       fontSize: 12,
-      fontWeight: '800',
+      fontFamily: SwitzerFonts.black,
       color: '#FFFFFF',
     },
     speakerCol: {
@@ -226,8 +226,8 @@ const createStyles = (t: AppTheme) =>
       gap: 1,
     },
     speakerName: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 12.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 13,
       color: t.text,
     },
     speakerRole: {
@@ -261,7 +261,7 @@ const createStyles = (t: AppTheme) =>
       gap: 6,
     },
     summaryTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 16,
       lineHeight: 21,
       color: t.text,

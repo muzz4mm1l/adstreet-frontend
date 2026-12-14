@@ -12,6 +12,7 @@ import { HapticPressable } from '@/components/ui/HapticPressable';
 import { GradientButton } from '@/components/ui/GradientButton';
 import { CodeSlots, CodeSlotsStatus } from '@/components/ui/CodeSlots';
 import { BrandColors, Radii, Shadows } from '@/constants/theme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 
@@ -174,18 +175,14 @@ const createStyles = (t: AppTheme) =>
   heading: {
     fontSize: 24,
     lineHeight: 32,
-    fontWeight: 'bold',
     color: t.text,
     textAlign: 'center',
-    fontFamily: Platform.select({
-      ios: 'Georgia',
-      android: 'serif',
-      default: 'serif',
-    }),
+    fontFamily: SuisseFonts.worksBold,
     letterSpacing: -0.2,
+    includeFontPadding: false,
   },
   subtitle: {
-    fontSize: 12.5,
+    fontSize: 13,
     lineHeight: 18,
     color: t.textSecondary,
     textAlign: 'center',
@@ -194,7 +191,7 @@ const createStyles = (t: AppTheme) =>
   },
   emailHighlight: {
     color: t.text,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
   },
   codeSlotsWrapper: {
     alignItems: 'center',
@@ -209,16 +206,16 @@ const createStyles = (t: AppTheme) =>
   timerText: {
     fontSize: 13,
     color: t.textSecondary,
-    fontWeight: '400',
+    fontFamily: SwitzerFonts.regular,
   },
   timerHighlight: {
     color: BrandColors.primary,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
   },
   resendActiveText: {
     fontSize: 13,
     color: BrandColors.primary,
-    fontWeight: 'bold',
+    fontFamily: SwitzerFonts.bold,
     textDecorationLine: 'underline',
   },
   ctaButtonWrapper: {
@@ -239,6 +236,6 @@ const createStyles = (t: AppTheme) =>
   changeEmailText: {
     fontSize: 13,
     color: t.textSecondary,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
   },
 });

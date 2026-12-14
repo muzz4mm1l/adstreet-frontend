@@ -15,7 +15,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { CenterModal } from '@/components/ui/CenterModal';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import {
   iosShadow,
   BrandColors,
@@ -42,6 +41,7 @@ import {
   VERIFIED_BADGE,
 } from './AdBooksParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 type GuruProfileTab = 'overview' | 'portfolio';
 
@@ -608,7 +608,7 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     guruName: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 21,
       color: t.text,
     },
@@ -625,7 +625,7 @@ const createStyles = (t: AppTheme) =>
       height: 15,
     },
     guruRole: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: t.textSecondary,
     },
     contentPad: {
@@ -647,7 +647,7 @@ const createStyles = (t: AppTheme) =>
     },
     bookBtnText: {
       fontSize: 15,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     tabBar: {
@@ -671,7 +671,7 @@ const createStyles = (t: AppTheme) =>
     },
     tabText: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.textSecondary,
     },
     tabTextActive: {
@@ -687,7 +687,7 @@ const createStyles = (t: AppTheme) =>
       marginTop: 4,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 21,
       color: t.text,
     },
@@ -703,7 +703,7 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     careerBody: {
-      fontSize: 14.5,
+      fontSize: 15,
       lineHeight: 21,
       color: t.textSecondary,
     },
@@ -721,8 +721,8 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     readMoreText: {
-      fontSize: 13.5,
-      fontWeight: '600',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     achList: {
@@ -750,7 +750,7 @@ const createStyles = (t: AppTheme) =>
     },
     achInitials: {
       fontSize: 16,
-      fontWeight: '900',
+      fontFamily: SwitzerFonts.black,
       color: '#FFFFFF',
     },
     achCenterCol: {
@@ -762,7 +762,7 @@ const createStyles = (t: AppTheme) =>
       color: t.textSecondary,
     },
     achTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 16,
       color: t.text,
     },
@@ -776,9 +776,9 @@ const createStyles = (t: AppTheme) =>
       gap: 4,
     },
     yearText: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: t.textSecondary,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     addProjectBtn: {
       paddingHorizontal: 14,
@@ -787,8 +787,8 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: ADBOOKS_PALETTE.accentRed,
     },
     addProjectText: {
-      fontSize: 13.5,
-      fontWeight: '700',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     portfolioGrid: {
@@ -807,7 +807,7 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: '#111827',
     },
     portfolioCaption: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
       color: t.text,
     },
@@ -825,7 +825,7 @@ const createStyles = (t: AppTheme) =>
       gap: 6,
     },
     modalHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       color: t.text,
       flexShrink: 1,
@@ -842,7 +842,7 @@ const createStyles = (t: AppTheme) =>
       height: '100%',
     },
     modalDesc: {
-      fontSize: 14.5,
+      fontSize: 15,
       lineHeight: 21,
       color: t.textSecondary,
     },
@@ -863,7 +863,7 @@ const createStyles = (t: AppTheme) =>
       borderWidth: 1,
       borderColor: t.border,
       padding: 12,
-      fontSize: 14.5,
+      fontSize: 15,
       lineHeight: 21,
       color: t.text,
       textAlignVertical: 'top',
@@ -877,7 +877,7 @@ const createStyles = (t: AppTheme) =>
     },
     saveModalText: {
       fontSize: 15,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

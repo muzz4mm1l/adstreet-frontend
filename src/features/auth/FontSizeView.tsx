@@ -7,7 +7,7 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenStatusBar } from '@/components/navigation/ScreenStatusBar';
 import { GradientButton } from '@/components/ui/GradientButton';
-import { DisplayFont } from '@/constants/fonts';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { BrandColors, Radii, Shadows } from '@/constants/theme';
 import {
   FONT_SCALE_MAX,
@@ -23,7 +23,7 @@ const THUMB = 28;
 const STEPS = Math.round((FONT_SCALE_MAX - FONT_SCALE_MIN) / FONT_SCALE_STEP);
 
 const labelFor = (v: number) =>
-  v < 0.93 ? 'Small' : v < 1.07 ? 'Default' : v < 1.2 ? 'Large' : v < 1.3 ? 'Extra large' : 'Largest';
+  v < 1.03 ? 'Default' : v < 1.17 ? 'Large' : 'Largest';
 
 const stepOf = (v: number) => Math.round((v - FONT_SCALE_MIN) / FONT_SCALE_STEP);
 const valueOf = (step: number) => Number((FONT_SCALE_MIN + step * FONT_SCALE_STEP).toFixed(2));
@@ -116,35 +116,37 @@ export const FontSizeView: React.FC<FontSizeViewProps> = ({ onContinue }) => {
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.scrollContent, { paddingTop: Math.max(insets.top, 16) + 18 }]}>
+        contentContainerStyle={[styles.scrollContent, { paddingTop: Math.max(insets.top, 16) + 38 }]}>
 
       <Animated.View entering={enter(0)} style={styles.head}>
         <View style={styles.badge}>
-          <Ionicons name="text" size={22} color={BrandColors.primary} />
+          <Ionicons name="eye-outline" size={22} color={BrandColors.primary} />
         </View>
-        <Text style={styles.title}>Choose your text size</Text>
+        <Text style={styles.title}>Adjust your text size</Text>
         <Text style={styles.subtitle}>
           Pick what is comfortable to read. This applies to the whole app and you can change it later.
         </Text>
       </Animated.View>
 
       {/* Live preview */}
-      <Animated.View entering={enter(1)} style={styles.previewCard}>
-        <Text style={styles.previewTag}>PREVIEW</Text>
-        <Text style={[styles.previewHeading, { fontSize: px(21), lineHeight: px(28) }]}>
-          Brand Designer needed
-        </Text>
-        <Text style={[styles.previewMeta, { fontSize: px(12.5), lineHeight: px(17) }]}>
-          Karachi · Posted 2 days ago · PKR 80k
-        </Text>
-        <Text style={[styles.previewBody, { fontSize: px(14.5), lineHeight: px(21) }]}>
-          Join a fast-moving agency crafting campaigns for Pakistan's best-known brands. Send your
-          proposal before the deadline.
-        </Text>
-        <View style={styles.previewChip}>
-          <Text style={[styles.previewChipText, { fontSize: px(13), lineHeight: px(17) }]}>
-            Send proposal
+      <Animated.View entering={enter(1)}>
+        <Text style={styles.previewTag}>Preview</Text>
+        <View style={styles.previewCard}>
+          <Text style={[styles.previewHeading, { fontSize: px(21), lineHeight: px(28) }]}>
+            Brand Designer needed
           </Text>
+          <Text style={[styles.previewMeta, { fontSize: px(12.5), lineHeight: px(17) }]}>
+            Karachi · Posted 2 days ago · PKR 80k
+          </Text>
+          <Text style={[styles.previewBody, { fontSize: px(14.5), lineHeight: px(21) }]}>
+            Join a fast-moving agency crafting campaigns for Pakistan's best-known brands. Send your
+            proposal before the deadline.
+          </Text>
+          <View style={styles.previewChip}>
+            <Text style={[styles.previewChipText, { fontSize: px(13), lineHeight: px(17) }]}>
+              Send proposal
+            </Text>
+          </View>
         </View>
       </Animated.View>
 
@@ -178,7 +180,7 @@ export const FontSizeView: React.FC<FontSizeViewProps> = ({ onContinue }) => {
             </View>
             <View pointerEvents="none" style={[styles.ticks, { left: THUMB / 2, right: THUMB / 2 }]}>
               {Array.from({ length: STEPS + 1 }, (_, i) => (
-                <View key={i} style={[styles.tick, i === 3 && styles.tickDefault]} />
+                <View key={i} style={[styles.tick, i === 0 && styles.tickDefault]} />
               ))}
             </View>
             <View pointerEvents="none" style={[styles.thumb, { left: thumbX }]} />
@@ -193,8 +195,6 @@ export const FontSizeView: React.FC<FontSizeViewProps> = ({ onContinue }) => {
           </TouchableOpacity>
         </View>
       </Animated.View>
-
-      </ScrollView>
 
       <Animated.View
         entering={enter(3)}
@@ -212,6 +212,8 @@ export const FontSizeView: React.FC<FontSizeViewProps> = ({ onContinue }) => {
           <Text style={styles.reset}>Reset to default</Text>
         </TouchableOpacity>
       </Animated.View>
+
+      </ScrollView>
     </View>
   );
 };
@@ -243,23 +245,26 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 14,
     },
     title: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 25,
       lineHeight: 32,
       letterSpacing: -0.4,
       color: t.text,
       textAlign: 'center',
+      includeFontPadding: false,
     },
     subtitle: {
       marginTop: 8,
-      fontSize: 13.5,
+      fontFamily: SwitzerFonts.regular,
+      fontSize: 14,
       lineHeight: 19,
       color: t.textSecondary,
       textAlign: 'center',
       paddingHorizontal: 8,
+      includeFontPadding: false,
     },
     previewCard: {
-      marginTop: 24,
+      marginTop: 0,
       padding: 18,
       borderRadius: Radii.lg,
       backgroundColor: t.surface,
@@ -268,23 +273,31 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.card,
     },
     previewTag: {
-      fontSize: 10.5,
-      fontWeight: '700',
-      letterSpacing: 1.2,
-      color: t.textMuted,
-      marginBottom: 8,
+      fontFamily: SuisseFonts.worksBold,
+      fontSize: 18,
+      lineHeight: 24,
+      letterSpacing: -0.4,
+      color: t.text,
+      marginTop: 24,
+      marginBottom: 10,
+      includeFontPadding: false,
     },
     previewHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       color: t.text,
+      includeFontPadding: false,
     },
     previewMeta: {
       marginTop: 4,
+      fontFamily: SwitzerFonts.regular,
       color: t.textMuted,
+      includeFontPadding: false,
     },
     previewBody: {
       marginTop: 12,
+      fontFamily: SwitzerFonts.regular,
       color: t.textSecondary,
+      includeFontPadding: false,
     },
     previewChip: {
       alignSelf: 'flex-start',
@@ -295,8 +308,9 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: BrandColors.primary,
     },
     previewChipText: {
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
-      fontWeight: '700',
+      includeFontPadding: false,
     },
     sliderBlock: {
       marginTop: 26,
@@ -308,14 +322,17 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 10,
     },
     sliderLabel: {
+      fontFamily: SwitzerFonts.bold,
       fontSize: 15,
-      fontWeight: '700',
       color: t.text,
+      includeFontPadding: false,
     },
     sliderValue: {
+      fontFamily: SwitzerFonts.semibold,
       fontSize: 13,
-      fontWeight: '600',
       color: t.textMuted,
+      fontVariant: ['tabular-nums'],
+      includeFontPadding: false,
     },
     sliderRow: {
       flexDirection: 'row',
@@ -323,14 +340,16 @@ const createStyles = (t: AppTheme) =>
       gap: 14,
     },
     aSmall: {
+      fontFamily: SwitzerFonts.bold,
       fontSize: 13,
-      fontWeight: '700',
       color: t.textSecondary,
+      includeFontPadding: false,
     },
     aLarge: {
+      fontFamily: SwitzerFonts.bold,
       fontSize: 24,
-      fontWeight: '700',
       color: t.textSecondary,
+      includeFontPadding: false,
     },
     touchArea: {
       flex: 1,
@@ -383,8 +402,7 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.card,
     },
     footer: {
-      paddingHorizontal: 24,
-      paddingTop: 8,
+      marginTop: 28,
       alignItems: 'center',
       gap: 14,
     },
@@ -392,8 +410,9 @@ const createStyles = (t: AppTheme) =>
       width: '100%',
     },
     reset: {
-      fontSize: 13.5,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
+      fontSize: 14,
       color: BrandColors.primary,
+      includeFontPadding: false,
     },
   });

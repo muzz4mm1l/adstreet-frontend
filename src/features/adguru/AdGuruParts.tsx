@@ -3,11 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { ADGURU_PALETTE, AdGuruItem } from './adGuruData';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export const GURU_AVATAR = require('@/assets/images/adguru/guru-avatar.png');
 export const VERIFIED_BADGE = require('@/assets/images/account/verified-badge.png');
@@ -123,8 +123,8 @@ const createStyles = (t: AppTheme) =>
       color: t.textMuted,
     },
     guruName: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 13.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 14,
       lineHeight: 18,
       color: t.text,
     },
@@ -140,7 +140,7 @@ const createStyles = (t: AppTheme) =>
     },
     durationText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ADGURU_PALETTE.durationText,
     },
     pricePill: {
@@ -155,7 +155,7 @@ const createStyles = (t: AppTheme) =>
     },
     priceText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     topicPill: {
@@ -166,7 +166,7 @@ const createStyles = (t: AppTheme) =>
     },
     topicText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ADGURU_PALETTE.topicText,
     },
     locRow: {

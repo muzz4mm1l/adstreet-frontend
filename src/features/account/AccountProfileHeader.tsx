@@ -6,9 +6,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { useAccountState } from '@/store/account';
+import { SuisseFonts } from '@/constants/typography';
 
 interface AccountProfileHeaderProps {
   compact?: boolean;
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   name: {
-    fontFamily: DisplayFont.semibold,
+    fontFamily: SuisseFonts.worksMedium,
     fontSize: 20,
     lineHeight: 24,
     letterSpacing: -0.5,

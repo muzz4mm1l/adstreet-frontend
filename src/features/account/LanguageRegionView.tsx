@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
 import {
   addAccountLanguage,
@@ -20,6 +19,7 @@ import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AccountProfileHeader } from './AccountProfileHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const EXTRA_LANGUAGES = ['Français', 'Español', 'Deutsch', 'Türkçe', 'Bahasa Melayu'];
 
@@ -224,7 +224,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 14,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       letterSpacing: -0.5,
@@ -245,7 +245,7 @@ const createStyles = (t: AppTheme) =>
     },
     addBtnText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     langList: {
@@ -265,7 +265,7 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     langLabel: {
-      fontSize: 15.5,
+      fontSize: 16,
       color: t.text,
     },
     radioRing: {
@@ -296,8 +296,8 @@ const createStyles = (t: AppTheme) =>
       justifyContent: 'space-between',
     },
     regionValue: {
-      fontSize: 15.5,
-      fontWeight: '500',
+      fontSize: 16,
+      fontFamily: SwitzerFonts.medium,
       color: t.text,
       flexShrink: 1,
     },
@@ -307,12 +307,12 @@ const createStyles = (t: AppTheme) =>
       gap: 6,
     },
     hintText: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: t.textSecondary,
     },
     sheetTitle: {
       fontSize: 18,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
       marginBottom: 12,
     },
@@ -341,6 +341,6 @@ const createStyles = (t: AppTheme) =>
     },
     sheetRowTextActive: {
       color: BrandColors.primary,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
   });

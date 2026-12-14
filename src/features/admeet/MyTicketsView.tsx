@@ -9,7 +9,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { CenterModal } from '@/components/ui/CenterModal';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -29,6 +28,7 @@ import {
   EventPricePill,
   QR_CODE_IMAGE,
 } from './AdMeetParts';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 type TicketsSubTab = 'upcoming' | 'past';
 
@@ -297,8 +297,8 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: ADMEET_PALETTE.accentRed,
     },
     segText: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     segTextActive: {
@@ -334,8 +334,8 @@ const createStyles = (t: AppTheme) =>
       gap: 5,
     },
     passTitle: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 14.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 15,
       lineHeight: 19,
       color: t.text,
     },
@@ -356,7 +356,7 @@ const createStyles = (t: AppTheme) =>
     },
     qrBtnText: {
       fontSize: 12,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     sessionLink: {
@@ -365,7 +365,7 @@ const createStyles = (t: AppTheme) =>
     },
     sessionLinkText: {
       fontSize: 11,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ADMEET_PALETTE.skyText,
     },
     emptyCard: {
@@ -380,7 +380,7 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     emptyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 16,
       color: t.text,
     },
@@ -395,7 +395,7 @@ const createStyles = (t: AppTheme) =>
       justifyContent: 'space-between',
     },
     modalTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       color: t.text,
     },
@@ -414,7 +414,7 @@ const createStyles = (t: AppTheme) =>
       height: '100%',
     },
     qrEventTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 18,
       color: t.text,
       textAlign: 'center',
@@ -436,7 +436,7 @@ const createStyles = (t: AppTheme) =>
     },
     calBtnText: {
       fontSize: 15,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

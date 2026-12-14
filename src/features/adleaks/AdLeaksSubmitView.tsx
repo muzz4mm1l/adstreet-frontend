@@ -31,6 +31,7 @@ import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { ADLEAKS_PALETTE, AdLeaksArticle } from './adLeaksData';
 import { AdLeaksHeader } from './AdLeaksHeader';
+import { SwitzerFonts } from '@/constants/typography';
 
 interface AdLeaksSubmitViewProps {
   onBack: () => void;
@@ -452,7 +453,7 @@ const createStyles = (t: AppTheme) => {
     },
     uploadedBadgeText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ink,
     },
     formStack: {
@@ -477,13 +478,13 @@ const createStyles = (t: AppTheme) => {
     },
     textInput: {
       flex: 1,
-      fontSize: 15.5,
+      fontSize: 16,
       color: ink,
       paddingVertical: 0,
     },
     pickerText: {
       flex: 1,
-      fontSize: 15.5,
+      fontSize: 16,
       color: ink,
     },
     placeholderText: {
@@ -500,7 +501,7 @@ const createStyles = (t: AppTheme) => {
     },
     multilineInput: {
       minHeight: 64,
-      fontSize: 15.5,
+      fontSize: 16,
       color: ink,
       paddingVertical: 0,
     },
@@ -514,7 +515,7 @@ const createStyles = (t: AppTheme) => {
     errorText: {
       fontSize: 13,
       color: ADLEAKS_PALETTE.accent,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       flex: 1,
     },
     submitBtn: {
@@ -533,7 +534,7 @@ const createStyles = (t: AppTheme) => {
     submitBtnText: {
       color: '#FFFFFF',
       fontSize: 16,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
   });
 };

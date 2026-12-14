@@ -11,12 +11,12 @@ import { ScreenStatusBar } from '@/components/navigation/ScreenStatusBar';
 import { SwipeBackContainer, SwipeBackHandle } from '@/components/navigation/SwipeBackContainer';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { useUserRole } from '@/store/userRole';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { JobListing } from './PopularJobs';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const ACCENT = '#EC2029';
 const LIGHT_CANVAS = '#F9F2F2';
@@ -130,7 +130,7 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
             end={{ x: 0.5, y: 1 }}
             style={[styles.header, { paddingTop: Math.max(insets.top, 16) }]}>
             {/* Same header row as Home */}
-            <HomeTopBar tone="onLight" ink={isDark ? theme.text : '#3A3A3A'} onBack={handleHeaderBack} />
+            <HomeTopBar tone="onLight" hideBrandAndSearch onBack={handleHeaderBack} />
 
             <Image
               source={require('@/assets/images/adbazaar/adbazaar-logo.png')}
@@ -257,17 +257,17 @@ const createStyles = (t: AppTheme) => {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    roleAvatarText: { color: '#FFFFFF', fontSize: 18, fontWeight: '800', letterSpacing: 0.4 },
+    roleAvatarText: { color: '#FFFFFF', fontSize: 18, fontFamily: SwitzerFonts.black, letterSpacing: 0.4 },
     roleText: { flex: 1, gap: 2 },
     roleTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       lineHeight: 30,
       letterSpacing: -0.5,
       includeFontPadding: false,
       color: ink,
     },
-    roleMeta: { fontSize: 12.5, color: muted },
+    roleMeta: { fontSize: 13, color: muted },
     applyBtn: {
       height: 32,
       paddingHorizontal: 18,
@@ -277,7 +277,7 @@ const createStyles = (t: AppTheme) => {
       justifyContent: 'center',
     },
     applyBtnApplied: { backgroundColor: APPLIED_GREEN },
-    applyBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
+    applyBtnText: { color: '#FFFFFF', fontSize: 13, fontFamily: SwitzerFonts.semibold },
     tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
     tag: {
       paddingHorizontal: 12,
@@ -285,7 +285,7 @@ const createStyles = (t: AppTheme) => {
       borderRadius: 14,
       backgroundColor: isDark ? t.primaryTint : '#F9DCDD',
     },
-    tagText: { fontSize: 12, fontWeight: '500', color: isDark ? t.text : '#C92F35' },
+    tagText: { fontSize: 12, fontFamily: SwitzerFonts.medium, color: isDark ? t.text : '#C92F35' },
     body: { paddingHorizontal: 20, paddingTop: 6 },
     aboutHeader: {
       flexDirection: 'row',
@@ -295,7 +295,7 @@ const createStyles = (t: AppTheme) => {
       marginBottom: 10,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 21,
       lineHeight: 27,
       letterSpacing: -0.4,
@@ -314,7 +314,7 @@ const createStyles = (t: AppTheme) => {
       borderColor: isDark ? t.border : '#F0E3E4',
     },
     budgetLabel: { fontSize: 11, color: muted },
-    budgetValue: { fontSize: 11, fontWeight: '700', color: ink },
+    budgetValue: { fontSize: 11, fontFamily: SwitzerFonts.bold, color: ink },
     bodyText: { flex: 1, fontSize: 14, lineHeight: 21, color: isDark ? t.textSecondary : '#4B4B53' },
     bullets: { gap: 9 },
     bulletRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
@@ -334,7 +334,7 @@ const createStyles = (t: AppTheme) => {
       borderWidth: 1,
       borderColor: isDark ? t.border : '#F0E3E4',
     },
-    postedByLabel: { fontSize: 11.5, color: muted },
+    postedByLabel: { fontSize: 12, color: muted },
     posterRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     posterAvatar: {
       width: 46,
@@ -343,10 +343,10 @@ const createStyles = (t: AppTheme) => {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    posterAvatarText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
+    posterAvatarText: { color: '#FFFFFF', fontSize: 16, fontFamily: SwitzerFonts.black },
     posterInfo: { flex: 1, gap: 2 },
     posterName: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 17,
       lineHeight: 22,
       includeFontPadding: false,
@@ -362,8 +362,8 @@ const createStyles = (t: AppTheme) => {
       borderRadius: 12,
       backgroundColor: isDark ? t.surfaceAlt : '#FBF4F4',
     },
-    costLabel: { fontSize: 10.5, color: muted },
+    costLabel: { fontSize: 11, color: muted },
     costCoin: { width: 16, height: 16 },
-    costValue: { fontSize: 12, fontWeight: '700', color: ink },
+    costValue: { fontSize: 12, fontFamily: SwitzerFonts.bold, color: ink },
   });
 };

@@ -28,6 +28,7 @@ import {
 } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GradientButton } from '@/components/ui/GradientButton';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { AnimationPresets, Radii } from '@/constants/theme';
 import { AvatarImage, cropSquare, rotateImage } from './avatarImage';
@@ -347,10 +348,10 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 17,
-    fontWeight: '700',
     color: '#FFFFFF',
-    fontFamily: Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' }),
+    fontFamily: SuisseFonts.worksBold,
     letterSpacing: -0.1,
+    includeFontPadding: false,
   },
   tools: {
     flexDirection: 'row',
@@ -372,8 +373,8 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   toolLabel: {
-    fontSize: 13.5,
-    fontWeight: '600',
+    fontSize: 14,
+    fontFamily: SwitzerFonts.semibold,
     color: '#FFFFFF',
   },
   hint: {

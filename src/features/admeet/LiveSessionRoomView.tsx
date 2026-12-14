@@ -7,10 +7,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { appToast } from '@/lib/toast';
 import { ADMEET_PALETTE, AdMeetEvent } from './adMeetData';
 import { HOST_AVATAR, LIVE_SPEAKER_IMAGE } from './AdMeetParts';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface LiveSessionRoomViewProps {
   event: AdMeetEvent;
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   title: {
-    fontFamily: DisplayFont.semibold,
+    fontFamily: SuisseFonts.worksMedium,
     fontSize: 24,
     lineHeight: 30,
     color: '#FFFFFF',
@@ -196,8 +196,8 @@ const styles = StyleSheet.create({
     marginStart: -10,
   },
   hostListText: {
-    fontSize: 13.5,
-    fontWeight: '600',
+    fontSize: 14,
+    fontFamily: SwitzerFonts.semibold,
     color: '#FFFFFF',
   },
   categoryBadge: {
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   },
   categoryBadgeText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: '#38BDF8',
   },
   viewersBadge: {
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
   },
   viewersText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: '#FFFFFF',
   },
   bottomScrim: {
@@ -264,8 +264,8 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   leaveBtnText: {
-    fontSize: 15.5,
-    fontWeight: '700',
+    fontSize: 16,
+    fontFamily: SwitzerFonts.bold,
     color: '#FFFFFF',
   },
 });

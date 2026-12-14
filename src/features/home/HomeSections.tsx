@@ -2,18 +2,20 @@ import React, { useState } from 'react';
 import {
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Platform,
   ScrollView,
   StyleSheet,
   View,
   useWindowDimensions,
 } from 'react-native';
 import { Text } from '@/components/ui/AppText';
+import { PagerDot, usePagerScroll, type PagerScroll } from '@/components/ui/PagerDots';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { Image } from 'expo-image';
-import { DisplayFont } from '@/constants/fonts';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { BrandColors, Shadows } from '@/constants/theme';
 import { withAlpha } from '@/theme/colors';
 import { useAppTheme } from '@/theme/useAppTheme';
@@ -24,7 +26,7 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type Stops = readonly [string, string, ...string[]];
 
 const RED = BrandColors.primary;
-const SERIF = DisplayFont.bold;
+const SERIF = SuisseFonts.worksRegular;
 const PAGE_PAD = 20;
 const BANNER_RADIUS = 0; // sharp corners, edge-to-edge
 const BANNER_ASPECT = 2.34; // advision-banner.jpg is 1170 x 500
@@ -39,15 +41,21 @@ interface TitlePart {
 }
 
 /** Serif title where one phrase is picked out in brand red, as in the design. */
-const TwoToneTitle: React.FC<{ parts: TitlePart[]; center?: boolean; size?: number }> = ({
-  parts,
-  center,
-  size = 27,
-}) => {
+const TwoToneTitle: React.FC<{
+  parts: TitlePart[];
+  center?: boolean;
+  size?: number;
+  singleLine?: boolean;
+}> = ({ parts, center, size = 27, singleLine = false }) => {
   const styles = useThemedStyles(createStyles);
+  const fit = singleLine && Platform.OS === "ios";
   return (
   <Text
     accessibilityRole="header"
+    // Android's fit-to-width shrinks nested-Text titles to tiny sizes, so it wraps there instead.
+    numberOfLines={fit ? 1 : undefined}
+    adjustsFontSizeToFit={fit}
+    minimumFontScale={fit ? 0.78 : undefined}
     style={[styles.title, { fontSize: size, lineHeight: size * 1.25 }, center && styles.center]}>
     {parts.map((p, i) => (
       <Text key={i} style={p.accent ? styles.titleAccent : undefined}>
@@ -84,7 +92,7 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
       <View style={[styles.tag, { backgroundColor: withAlpha(tagColor, 0.16) }]}>
         <Text style={[styles.tagText, { color: tagColor }]}>{tag}</Text>
       </View>
-      <TwoToneTitle parts={title} center={center} />
+      <TwoToneTitle parts={title} center={center} singleLine={!center} />
     </View>
     {action ? (
       <HapticPressable
@@ -163,14 +171,14 @@ const Photo: React.FC<{ tint: Stops; icon: IconName; style?: object }> = ({ tint
   );
 };
 
-/** Page-dot indicator: red pill for the active page, grey dots for the rest. */
-const Dots: React.FC<{ count: number; active: number }> = ({ count, active }) => {
+/** Page-dot indicator: red pill for the active page, grey dots for the rest (scroll-linked). */
+const Dots: React.FC<{ count: number; pager: PagerScroll }> = ({ count, pager }) => {
   const styles = useThemedStyles(createStyles);
   return (
   <View style={styles.dotsWrap}>
     <View style={styles.dotsPill}>
       {Array.from({ length: count }).map((_, i) => (
-        <View key={i} style={[styles.dot, i === active && styles.dotActive]} />
+        <PagerDot key={i} index={i} count={count} pager={pager} baseStyle={styles.dot} activeStyle={styles.dotActive} />
       ))}
     </View>
   </View>
@@ -187,25 +195,21 @@ interface StripProps {
 /** Edge-bleeding horizontal card strip with snapping and page dots. */
 const Strip: React.FC<StripProps> = ({ cardWidth, gap = 12, count, children }) => {
   const styles = useThemedStyles(createStyles);
-  const [active, setActive] = useState(0);
   const step = cardWidth + gap;
-  const onEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const i = Math.round(e.nativeEvent.contentOffset.x / step);
-    setActive(Math.min(Math.max(i, 0), count - 1));
-  };
+  const pager = usePagerScroll();
   return (
     <View>
-      <ScrollView
+      <Animated.ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
         snapToInterval={step}
-        onMomentumScrollEnd={onEnd}
+        {...pager.scrollProps}
         style={styles.strip}
         contentContainerStyle={[styles.stripContent, { gap }]}>
         {children}
-      </ScrollView>
-      <Dots count={count} active={active} />
+      </Animated.ScrollView>
+      <Dots count={count} pager={pager} />
     </View>
   );
 };
@@ -806,7 +810,7 @@ const createStyles = (t: AppTheme) =>
   },
   tagText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     letterSpacing: 0.2,
   },
   action: {
@@ -815,8 +819,8 @@ const createStyles = (t: AppTheme) =>
     marginBottom: 2,
   },
   actionText: {
-    fontSize: 13.5,
-    fontWeight: '600',
+    fontSize: 14,
+    fontFamily: SwitzerFonts.semibold,
     color: t.primary,
     textDecorationLine: 'underline',
   },
@@ -837,10 +841,10 @@ const createStyles = (t: AppTheme) =>
   redButtonText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
   },
   redButtonTextSm: {
-    fontSize: 13.5,
+    fontSize: 14,
   },
   chip: {
     borderRadius: 999,
@@ -850,7 +854,7 @@ const createStyles = (t: AppTheme) =>
   },
   chipText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
   },
 
   // strips + dots
@@ -891,29 +895,34 @@ const createStyles = (t: AppTheme) =>
   // built for everyone
   audienceRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
     gap: 14,
-    marginBottom: 20,
+    marginBottom: 24,
   },
   audienceRowReverse: {
     flexDirection: 'row-reverse',
   },
   audiencePhotoWrap: {
-    width: 118,
-    height: 148,
-    borderRadius: 20,
-    backgroundColor: t.surfaceAlt,
-    ...Shadows.card,
+    position: 'relative',
+    width: 132,
+    minHeight: 168,
+    alignSelf: 'stretch',
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   audiencePhoto: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 20,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: 16,
   },
   audienceText: {
     flex: 1,
     alignItems: 'flex-start',
-    gap: 6,
+    justifyContent: 'space-between',
+    gap: 8,
   },
   audienceTitle: {
     fontFamily: SERIF,
@@ -941,7 +950,7 @@ const createStyles = (t: AppTheme) =>
   joinText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
   },
 
   // event banner
@@ -973,7 +982,7 @@ const createStyles = (t: AppTheme) =>
     letterSpacing: -0.2,
   },
   opportunityCompany: {
-    fontSize: 13.5,
+    fontSize: 14,
     color: t.textMuted,
   },
   opportunityMeta: {
@@ -983,7 +992,7 @@ const createStyles = (t: AppTheme) =>
     marginTop: 8,
   },
   posted: {
-    fontSize: 12.5,
+    fontSize: 13,
     color: t.textMuted,
   },
 
@@ -1007,18 +1016,18 @@ const createStyles = (t: AppTheme) =>
   avatarText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: SwitzerFonts.bold,
   },
   guruNames: {
     gap: 1,
   },
   guruName: {
     fontFamily: SERIF,
-    fontSize: 16.5,
+    fontSize: 17,
     color: t.text,
   },
   guruRole: {
-    fontSize: 12.5,
+    fontSize: 13,
     color: t.textMuted,
   },
   guruMeta: {
@@ -1044,8 +1053,8 @@ const createStyles = (t: AppTheme) =>
     gap: 6,
   },
   newsKicker: {
-    fontSize: 12.5,
-    fontWeight: '700',
+    fontSize: 13,
+    fontFamily: SwitzerFonts.bold,
     color: '#E5D26B',
   },
   newsHeadline: {
@@ -1055,7 +1064,7 @@ const createStyles = (t: AppTheme) =>
     color: '#FFFFFF',
   },
   newsSummary: {
-    fontSize: 12.5,
+    fontSize: 13,
     lineHeight: 18,
     color: 'rgba(255,255,255,0.88)',
   },
@@ -1113,7 +1122,7 @@ const createStyles = (t: AppTheme) =>
   },
   sessionKicker: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
   },
   sessionTitle: {
     fontFamily: SERIF,
@@ -1121,7 +1130,7 @@ const createStyles = (t: AppTheme) =>
     color: t.text,
   },
   sessionLength: {
-    fontSize: 12.5,
+    fontSize: 13,
     color: t.textMuted,
   },
   playButton: {
@@ -1149,7 +1158,7 @@ const createStyles = (t: AppTheme) =>
     marginBottom: 0,
   },
   ctaBody: {
-    fontSize: 13.5,
+    fontSize: 14,
     lineHeight: 20,
     color: t.textSecondary,
     textAlign: 'center',
@@ -1167,7 +1176,7 @@ const createStyles = (t: AppTheme) =>
   },
   ctaButtonText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: t.text,
   },
 });

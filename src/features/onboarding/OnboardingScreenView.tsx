@@ -3,29 +3,41 @@ import {
   View,
   StyleSheet,
   useWindowDimensions,
-  FlatList,
   Platform,
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
-import { Text } from '@/components/ui/AppText';
+import { Text, AnimatedText } from '@/components/ui/AppText';
 import { ScreenStatusBar } from '@/components/navigation/ScreenStatusBar';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   FadeInDown,
   FadeInUp,
   ZoomIn,
+  interpolate,
+  interpolateColor,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
 } from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
 import { GradientBackground } from '@/components/common/GradientBackground';
+import { LinearGradient } from 'expo-linear-gradient';
 import { RadarGraphic } from '@/components/onboarding/RadarGraphic';
 import { ProgressBar } from '@/components/onboarding/ProgressBar';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { SwipeBackContainer } from '@/components/navigation/SwipeBackContainer';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export interface OnboardingSlide {
   id: string;
   title: string;
   subtitle: string;
+  titleColor: string;
+  subtitleColor: string;
+  ringColor: string;
 }
 
 const ONBOARDING_SLIDES: OnboardingSlide[] = [
@@ -33,16 +45,25 @@ const ONBOARDING_SLIDES: OnboardingSlide[] = [
     id: '1',
     title: "First Industry Platform\nfor Marketing & Advertising\nProfessionals",
     subtitle: 'One destination for ads, Gurus, news,\nevents, courses, and podcasts.',
+    titleColor: '#FFFFFF',
+    subtitleColor: '#FFFFFF',
+    ringColor: '#FFFFFF',
   },
   {
     id: '2',
     title: 'Connect with Industry Gurus\n& Expand Your Professional\nNetwork',
     subtitle: 'Learn from seasoned leaders, collaborate\non projects, and grow your reach.',
+    titleColor: '#1A1A1A',
+    subtitleColor: '#4A4A4A',
+    ringColor: '#EC2029',
   },
   {
     id: '3',
     title: 'Empower Your Advertising\n& Scale Your Creative\nCareer',
     subtitle: 'Find top ads, read breaking industry leaks,\nand showcase your portfolio.',
+    titleColor: '#1A1A1A',
+    subtitleColor: '#4A4A4A',
+    ringColor: '#FFFFFF',
   },
 ];
 
@@ -64,7 +85,29 @@ export const OnboardingScreenView: React.FC<OnboardingScreenViewProps> = ({
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
-  const flatListRef = useRef<FlatList>(null);
+  const flatListRef = useRef<Animated.FlatList<OnboardingSlide>>(null);
+
+  // Pager position in pages, written on the UI thread: backgrounds and chrome colours are driven
+  // straight from it, so cross-fades never touch the JS thread while swiping.
+  const pageProgress = useSharedValue(0);
+  const onPagerScroll = useAnimatedScrollHandler((e) => {
+    pageProgress.value = e.contentOffset.x / windowWidth;
+  });
+
+  // Background layers: red base, white fades over it, pink gradient fades over that.
+  const whiteLayerStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(pageProgress.value, [0, 1, 2], [0, 1, 1], "clamp"),
+  }));
+  const pinkLayerStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(pageProgress.value, [0, 1, 2], [0, 0, 1], "clamp"),
+  }));
+  const ctaStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(pageProgress.value, [0, 1, 2], ["#FFFFFF", "#EC2029", "#FFFFFF"]),
+    shadowColor: interpolateColor(pageProgress.value, [0, 1, 2], ["#FFFFFF", "#EC2029", "#EC2029"]),
+  }));
+  const ctaTextStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(pageProgress.value, [0, 1, 2], ["#3A3A3A", "#FFFFFF", "#3A3A3A"]),
+  }));
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetX = event.nativeEvent.contentOffset.x;
@@ -114,6 +157,20 @@ export const OnboardingScreenView: React.FC<OnboardingScreenViewProps> = ({
     ? FadeInUp.duration(650).delay(1000)
     : undefined;
 
+  const isLastSlide = currentSlideIndex === ONBOARDING_SLIDES.length - 1;
+  const arrowX = useSharedValue(0);
+  const arrowStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: arrowX.value }],
+  }));
+
+  const handleCtaPress = () => {
+    arrowX.value = withSequence(
+      withTiming(8, { duration: 130 }),
+      withTiming(0, { duration: 150 })
+    );
+    setTimeout(handleNext, 140);
+  };
+
   const renderSlide = ({
     item,
     index,
@@ -121,8 +178,6 @@ export const OnboardingScreenView: React.FC<OnboardingScreenViewProps> = ({
     item: OnboardingSlide;
     index: number;
   }) => {
-    const isActive = index === currentSlideIndex && active;
-
     return (
       <View style={[styles.slidePage, { width: windowWidth }]}>
         {/* Central Visual Graphic with Outward Bloom Animation */}
@@ -131,7 +186,8 @@ export const OnboardingScreenView: React.FC<OnboardingScreenViewProps> = ({
           style={styles.graphicWrapper}>
           <RadarGraphic
             size={graphicSize}
-            active={isActive}
+            ringColor={item.ringColor}
+            active={active}
             isSpinning={isSpinning && index === 0}
           />
         </Animated.View>
@@ -140,10 +196,10 @@ export const OnboardingScreenView: React.FC<OnboardingScreenViewProps> = ({
         <Animated.View
           entering={index === 0 ? textEntering : undefined}
           style={styles.textContainer}>
-          <Text style={styles.titleText} numberOfLines={3}>
+          <Text style={[styles.titleText, { color: item.titleColor }]} numberOfLines={3}>
             {item.title}
           </Text>
-          <Text style={styles.subtitleText} numberOfLines={2}>
+          <Text style={[styles.subtitleText, { color: item.subtitleColor }]} numberOfLines={2}>
             {item.subtitle}
           </Text>
         </Animated.View>
@@ -158,10 +214,25 @@ export const OnboardingScreenView: React.FC<OnboardingScreenViewProps> = ({
       onBack={currentSlideIndex > 0 ? handleBack : undefined}
       enabled={currentSlideIndex > 0}
       gestureEnabled={false}>
-      <GradientBackground style={styles.container}>
-        <ScreenStatusBar style="light" />
-
-      <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+      <View style={[styles.outerFrame, { paddingTop: insets.top }]}>
+        <ScreenStatusBar style="dark" />
+        <View style={styles.cardContainer}>
+          <LinearGradient
+            colors={['#EC2029', '#7A1E22']}
+            start={{ x: 0, y: 1 }}
+            end={{ x: 1, y: 0 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#FFFFFF' }, whiteLayerStyle]} pointerEvents="none" />
+          <Animated.View style={[StyleSheet.absoluteFill, pinkLayerStyle]} pointerEvents="none">
+            <LinearGradient
+              colors={['#FFFFFF', '#F0525A']}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+          </Animated.View>
+          <SafeAreaView style={styles.safeArea} edges={['left', 'right']}>
         {/* Top Header: Segmented Progress & Skip */}
         <Animated.View entering={headerEntering}>
           <ProgressBar
@@ -169,11 +240,12 @@ export const OnboardingScreenView: React.FC<OnboardingScreenViewProps> = ({
             currentStep={currentSlideIndex}
             onSkip={onSkip || onGetStarted}
             showSkip={true}
+            pageProgress={pageProgress}
           />
         </Animated.View>
 
         {/* Whole-screen Left-Right Scrollable Carousel */}
-        <FlatList
+        <Animated.FlatList
           ref={flatListRef}
           data={ONBOARDING_SLIDES}
           renderItem={renderSlide}
@@ -181,7 +253,7 @@ export const OnboardingScreenView: React.FC<OnboardingScreenViewProps> = ({
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
-          onScroll={handleScroll}
+          onScroll={onPagerScroll}
           onMomentumScrollEnd={handleScroll}
           scrollEventThrottle={16}
           getItemLayout={(_, index) => ({
@@ -206,22 +278,43 @@ export const OnboardingScreenView: React.FC<OnboardingScreenViewProps> = ({
           ]}>
           <HapticPressable
             haptic="medium"
-            borderRadius={27}
+            borderRadius={16}
             hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
-            style={styles.ctaButton}
-            onPress={handleNext}>
-            <Text style={styles.ctaButtonText}>Get Started Free</Text>
+            style={styles.ctaPressable}
+            onPress={handleCtaPress}>
+            <Animated.View style={[styles.ctaButton, ctaStyle]}>
+              <View style={styles.ctaButtonContent}>
+                <AnimatedText style={[styles.ctaButtonText, ctaTextStyle]}>
+                  {isLastSlide ? 'Get Started Free' : 'Next'}
+                </AnimatedText>
+                <Animated.View style={arrowStyle}>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={18}
+                    color={currentSlideIndex === 1 ? '#FFFFFF' : '#000000'}
+                  />
+                </Animated.View>
+              </View>
+            </Animated.View>
           </HapticPressable>
         </Animated.View>
       </SafeAreaView>
-      </GradientBackground>
+      </View>
+      </View>
     </SwipeBackContainer>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  outerFrame: {
     flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  cardContainer: {
+    flex: 1,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    overflow: 'hidden',
   },
   safeArea: {
     flex: 1,
@@ -247,51 +340,53 @@ const styles = StyleSheet.create({
     flex: 0.8,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 12,
-    marginBottom: 8,
+    paddingHorizontal: 16,
+    marginBottom: 24,
   },
   titleText: {
     color: '#FFFFFF',
-    fontSize: 20,
-    lineHeight: 27,
-    fontWeight: 'bold',
+    fontSize: 24,
+    lineHeight: 30,
     textAlign: 'center',
-    fontFamily: Platform.select({
-      ios: 'Georgia',
-      android: 'serif',
-      default: 'serif',
-    }),
-    letterSpacing: -0.2,
+    fontFamily: SuisseFonts.worksMedium,
+    letterSpacing: -1.5,
   },
   subtitleText: {
-    color: 'rgba(255, 255, 255, 0.88)',
-    fontSize: 13,
-    lineHeight: 19,
+    color: '#FFFFFF',
+    fontFamily: SwitzerFonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    letterSpacing: -0.5,
     textAlign: 'center',
-    marginTop: 10,
-    fontWeight: '400',
-    paddingHorizontal: 16,
+    marginTop: 24,
+    maxWidth: 304,
   },
   bottomSection: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
     width: '100%',
+  },
+  ctaPressable: {
+    height: 54,
   },
   ctaButton: {
     height: 54,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 27,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FFFFFF',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.45,
     shadowRadius: 10,
     elevation: 6,
   },
+  ctaButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
   ctaButtonText: {
-    color: '#A61B24',
+    fontFamily: SwitzerFonts.semibold,
     fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.3,
+    letterSpacing: -0.5,
   },
 });

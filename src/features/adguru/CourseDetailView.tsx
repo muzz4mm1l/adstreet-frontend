@@ -6,7 +6,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -25,6 +24,7 @@ import {
 } from './AdGuruParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import Animated from 'react-native-reanimated';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface CourseDetailViewProps {
   course: AdGuruItem;
@@ -178,7 +178,7 @@ const createStyles = (t: AppTheme) =>
     },
     heroTitle: {
       flex: 1,
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 27,
       color: '#FFFFFF',
@@ -205,8 +205,8 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.buttonGlow,
     },
     enrollText: {
-      fontSize: 13.5,
-      fontWeight: '600',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     syllabusSection: {
@@ -214,13 +214,13 @@ const createStyles = (t: AppTheme) =>
       gap: 12,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       color: t.text,
     },
     overviewText: {
-      fontSize: 14.5,
+      fontSize: 15,
       lineHeight: 22,
       color: t.textSecondary,
     },
@@ -257,8 +257,8 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     lessonMetaTitle: {
-      fontSize: 14.5,
-      fontWeight: '600',
+      fontSize: 15,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     lessonMetaSub: {

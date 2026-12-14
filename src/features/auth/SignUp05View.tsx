@@ -7,6 +7,7 @@ import {
   Linking,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { Image } from 'expo-image';
 import { Ionicons, Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -446,18 +447,14 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 24,
     lineHeight: 32,
-    fontWeight: 'bold',
     color: SurfaceColors.textPrimary,
     textAlign: 'center',
-    fontFamily: Platform.select({
-      ios: 'Georgia',
-      android: 'serif',
-      default: 'serif',
-    }),
+    fontFamily: SuisseFonts.worksBold,
     letterSpacing: -0.2,
+    includeFontPadding: false,
   },
   subtitle: {
-    fontSize: 12.5,
+    fontSize: 13,
     lineHeight: 18,
     color: SurfaceColors.textSecondary,
     textAlign: 'center',
@@ -555,7 +552,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(0, 0, 0, 0.08)',
     paddingHorizontal: 20,
-    fontSize: 14.5,
+    fontSize: 15,
     color: SurfaceColors.textPrimary,
     ...Shadows.card,
   },
@@ -580,6 +577,6 @@ const styles = StyleSheet.create({
   skipButtonText: {
     fontSize: 13,
     color: SurfaceColors.textSecondary,
-    fontWeight: '500',
+    fontFamily: SwitzerFonts.medium,
   },
 });

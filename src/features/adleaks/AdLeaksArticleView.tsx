@@ -10,12 +10,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { ADLEAKS_PALETTE, AdLeaksArticle } from './adLeaksData';
 import { AdLeaksHeader } from './AdLeaksHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface AdLeaksArticleViewProps {
   article: AdLeaksArticle;
@@ -255,7 +255,7 @@ const createStyles = (t: AppTheme) => {
       gap: 14,
     },
     articleTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 21,
       lineHeight: 28,
       letterSpacing: -0.5,
@@ -282,14 +282,14 @@ const createStyles = (t: AppTheme) => {
     },
     tagText: {
       fontSize: 12,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     timeText: {
-      fontSize: 10.5,
+      fontSize: 11,
       color: muted,
     },
     authorDot: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: muted,
     },
     shareBtn: {
@@ -308,7 +308,7 @@ const createStyles = (t: AppTheme) => {
       marginTop: 2,
     },
     bodyParagraph: {
-      fontSize: 14.5,
+      fontSize: 15,
       lineHeight: 21,
       color: isDark ? t.textSecondary : muted,
     },
@@ -317,7 +317,7 @@ const createStyles = (t: AppTheme) => {
       gap: 12,
     },
     relatedHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       letterSpacing: -0.5,
@@ -338,7 +338,7 @@ const createStyles = (t: AppTheme) => {
       ...iosShadow(Shadows.card),
     },
     relatedCardTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 18,
       lineHeight: 26,
       letterSpacing: -0.4,
@@ -365,8 +365,8 @@ const createStyles = (t: AppTheme) => {
     },
     readMoreText: {
       color: '#FFFFFF',
-      fontSize: 13.5,
-      fontWeight: '600',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.semibold,
     },
     relatedMetaRight: {
       flex: 1,
@@ -381,7 +381,7 @@ const createStyles = (t: AppTheme) => {
       gap: 8,
     },
     authorText: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: muted,
       flexShrink: 1,
     },

@@ -7,7 +7,6 @@ import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -24,6 +23,7 @@ import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar
 import Animated from 'react-native-reanimated';
 import { AdMeetHeader } from './AdMeetHeader';
 import { EventSummaryMiniCard } from './AdMeetParts';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 type Method = 'adcoins' | 'card' | 'bank';
 
@@ -183,7 +183,7 @@ const createStyles = (t: AppTheme) =>
       gap: 14,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 21,
       color: t.text,
     },
@@ -216,8 +216,8 @@ const createStyles = (t: AppTheme) =>
       height: 20,
     },
     methodLabel: {
-      fontSize: 13.5,
-      fontWeight: '600',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     discountNote: {
@@ -239,7 +239,7 @@ const createStyles = (t: AppTheme) =>
     },
     confirmText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

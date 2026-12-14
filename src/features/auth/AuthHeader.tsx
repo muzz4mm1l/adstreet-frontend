@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { Image } from 'expo-image';
+import { Image, ImageSource } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
@@ -8,9 +8,14 @@ import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 interface AuthHeaderProps {
   showBack?: boolean;
   onBack?: () => void;
+  logoSource?: ImageSource;
 }
 
-export const AuthHeader: React.FC<AuthHeaderProps> = ({ showBack = false, onBack }) => {
+export const AuthHeader: React.FC<AuthHeaderProps> = ({
+  showBack = false,
+  onBack,
+  logoSource,
+}) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   return (
@@ -27,9 +32,9 @@ export const AuthHeader: React.FC<AuthHeaderProps> = ({ showBack = false, onBack
         )}
       </View>
 
-      <View style={styles.logoWrapper}>
+      <View style={[styles.logoWrapper, logoSource ? styles.loginLogoOffset : undefined]}>
         <Image
-          source={require('@/assets/images/auth-logo-clean.png')}
+          source={logoSource ?? require('@/assets/images/auth-logo-clean.png')}
           style={styles.logo}
           contentFit="contain"
           transition={200}
@@ -77,8 +82,11 @@ const createStyles = (t: AppTheme) =>
     alignItems: 'center',
     justifyContent: 'center',
   },
+  loginLogoOffset: {
+    marginTop: 10,
+  },
   logo: {
-    width: 52,
-    height: 52,
+    width: 72,
+    height: 70,
   },
 });

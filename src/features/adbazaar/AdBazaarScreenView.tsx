@@ -6,6 +6,7 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  Pressable,
   TouchableOpacity,
   View,
   useWindowDimensions,
@@ -18,12 +19,18 @@ import * as Haptics from 'expo-haptics';
 import Animated, {
   FadeInDown,
   FadeInRight,
+  LinearTransition,
+  Easing,
+  Extrapolation,
+  interpolate,
+  interpolateColor,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { PagerDot, usePagerScroll } from '@/components/ui/PagerDots';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
@@ -35,7 +42,6 @@ import {
 } from '@/components/navigation/SwipeBackContainer';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
@@ -44,6 +50,8 @@ import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOv
 import { useUserRole } from '@/store/userRole';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { JobListing } from './PopularJobs';
+import { AllFreelancersView } from './AllFreelancersView';
+import { TalentProfileView } from '@/features/jobpost/TalentProfileView';
 import {
   ADBAZAAR_CATEGORY_CLOUD,
   ADBAZAAR_FEATURED_OPPORTUNITIES,
@@ -56,6 +64,7 @@ import {
   AdBazaarQuickCategory,
   toAdBazaarJobListing,
 } from './adBazaarData';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 /** Last vertical scroll offset so the frozen back-preview matches the live scroll position. */
 let lastScrollY = 0;
@@ -93,6 +102,10 @@ interface AdBazaarScreenViewProps {
   onPressJob?: (job: JobListing) => void;
   onOpenSearch?: () => void;
   onOpenNotifications?: () => void;
+  /** Opens the Add (post an ad) flow, same as the + tab. */
+  onPostAd?: () => void;
+  /** True while another page is open on top (job details, category, Add flow...): pauses the Explore cloud. */
+  paused?: boolean;
 }
 
 const SectionHeading: React.FC<{
@@ -137,7 +150,14 @@ const FeaturedOpportunityCard: React.FC<{
 
   return (
 
-        <View style={styles.jobCard}>
+        <HapticPressable
+          haptic="light"
+          scaleTo={0.985}
+          borderRadius={20}
+          onPress={onOpenDetails}
+          accessibilityRole="button"
+          accessibilityLabel={`${item.title} at ${item.company}, Budget ${item.budgetShort}`}
+          style={styles.jobCard}>
           {showPastelWash ? (
             <LinearGradient
               colors={[theme.washPink, theme.surface, theme.washBlue]}
@@ -148,9 +168,9 @@ const FeaturedOpportunityCard: React.FC<{
             />
           ) : null}
 
-          {/* Top Row: Square Avatar + Title/Company + Details CTA */}
+          {/* Top Row: Square Avatar + Title/Company */}
           <View style={styles.featuredTopRow}>
-            <HapticPressable haptic="light" scaleTo={0.985} borderRadius={0} onPress={onOpenDetails} accessibilityRole="button" accessibilityLabel={`${item.title} at ${item.company}, Budget ${item.budgetShort}`} style={styles.featuredTitleGroup}>
+            <View style={styles.featuredTitleGroup}>
               <LinearGradient
                 colors={item.avatarColors}
                 start={{ x: 0, y: 0 }}
@@ -168,21 +188,7 @@ const FeaturedOpportunityCard: React.FC<{
                   {item.company}
                 </Text>
               </View>
-            </HapticPressable>
-
-            <HapticPressable
-              haptic="light"
-              scaleTo={0.94}
-              borderRadius={10}
-              onPress={onOpenDetails}
-              hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-              accessibilityRole="button"
-              accessibilityLabel={`View details for ${item.title}`}
-              style={styles.primarySmallBtn}>
-              <Text maxFontSizeMultiplier={1.3} style={styles.primarySmallBtnText}>
-                Details
-              </Text>
-            </HapticPressable>
+            </View>
           </View>
 
 
@@ -192,29 +198,35 @@ const FeaturedOpportunityCard: React.FC<{
             </Text>
           ) : null}
 
-          {/* Footer Meta: Tag + Time on left, Translucent Budget pill on right */}
-          <View style={styles.jobFooterSplitRow}>
-            <View style={styles.jobFooterMeta}>
-              <View style={[styles.tagPill, { backgroundColor: item.tagBg }]}>
-                <Text maxFontSizeMultiplier={1.3} style={[styles.tagPillText, { color: item.tagColor }]}>
-                  {item.tag}
-                </Text>
-              </View>
-              <Text maxFontSizeMultiplier={1.3} style={styles.postedText}>
-                {item.posted}
+          {/* Tag + posted time */}
+          <View style={styles.jobFooterMeta}>
+            <View style={[styles.tagPill, { backgroundColor: item.tagBg }]}>
+              <Text maxFontSizeMultiplier={1.3} style={[styles.tagPillText, { color: item.tagColor }]}>
+                {item.tag}
               </Text>
             </View>
+            <Text maxFontSizeMultiplier={1.3} style={styles.postedText}>
+              Posted {item.posted.toLowerCase()}
+            </Text>
+          </View>
 
+          {/* Budget on the left, clear call to action on the right */}
+          <View style={[styles.jobFooterSplitRow, { marginTop: 12 }]}>
             <View style={styles.budgetGlassPill}>
-              <Text maxFontSizeMultiplier={1.25} style={styles.budgetLabelText}>
-                Budget:{' '}
-              </Text>
               <Text maxFontSizeMultiplier={1.25} style={styles.budgetValueText}>
-                {item.budgetShort}
+                PKR {item.budgetShort.replace('-', '–')}
               </Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+              <Text
+                maxFontSizeMultiplier={1.25}
+                style={{ fontSize: 13, fontWeight: '600', color: BAZAAR_PALETTE.accent }}>
+                View details
+              </Text>
+              <Ionicons name="chevron-forward" size={15} color={BAZAAR_PALETTE.accent} />
             </View>
           </View>
-        </View>
+        </HapticPressable>
   );
 });
 
@@ -302,7 +314,14 @@ const FeaturedOpportunityCard: React.FC<{
         const theme = useAppTheme();
 
         return (
-        <View style={[styles.freelancerCard, { width: FREELANCER_CARD_W }]}>
+        <HapticPressable
+          haptic="light"
+          scaleTo={0.97}
+          borderRadius={20}
+          onPress={onViewProfile}
+          accessibilityRole="button"
+          accessibilityLabel={`View profile for ${item.name}`}
+          style={[styles.freelancerCard, { width: FREELANCER_CARD_W }]}>
           {showPastelWash ? (
             <LinearGradient
               colors={[theme.washPink, theme.surface, theme.washBlue]}
@@ -345,20 +364,7 @@ const FeaturedOpportunityCard: React.FC<{
               </Text>
             </View>
           </View>
-
-          <HapticPressable
-            haptic="light"
-            scaleTo={0.96}
-            borderRadius={10}
-            onPress={onViewProfile}
-            accessibilityRole="button"
-            accessibilityLabel={`View profile for ${item.name}`}
-            style={styles.viewProfileBtn}>
-            <Text maxFontSizeMultiplier={1.3} style={styles.viewProfileBtnText}>
-              View Profile
-            </Text>
-          </HapticPressable>
-        </View>
+        </HapticPressable>
         );
 });
 
@@ -369,6 +375,8 @@ const FeaturedOpportunityCard: React.FC<{
           onPressJob,
           onOpenSearch,
           onOpenNotifications,
+          onPostAd,
+          paused = false,
 }) => {
   const styles = useThemedStyles(createStyles);
           const theme = useAppTheme();
@@ -378,6 +386,7 @@ const FeaturedOpportunityCard: React.FC<{
           const {width: windowWidth } = useWindowDimensions();
 
           const swipeBackRef = useRef<SwipeBackHandle>(null);
+  const profileSwipeRef = useRef<SwipeBackHandle>(null);
             const searchInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
               const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
   const sticky = useStickyBar(220);
@@ -386,8 +395,9 @@ const FeaturedOpportunityCard: React.FC<{
                 const [selectedQuickCatId, setSelectedQuickCatId] = useState<string | null>(null);
                 const [selectedCloudFilter, setSelectedCloudFilter] = useState<string | null>(null);
                 const [appliedJobIds, setAppliedJobIds] = useState<Record<string, boolean>>({ });
-                  const [freelancerPage, setFreelancerPage] = useState(0);
+  const freelancerPager = usePagerScroll();
                   const [activeFreelancer, setActiveFreelancer] = useState<AdBazaarFreelancer | null>(null);
+  const [showAllFreelancers, setShowAllFreelancers] = useState(false);
                   const [postJobOpen, setPostJobOpen] = useState(false);
                   const [notificationsOpen, setNotificationsOpen] = useState(false);
                   const [postTitle, setPostTitle] = useState('');
@@ -403,6 +413,41 @@ const FeaturedOpportunityCard: React.FC<{
                     ? 'rgba(255, 255, 255, 0.14)'
                     : 'rgba(255, 255, 255, 0.92)',
   }));
+
+  // Search starts as a round icon button and grows to the full bar when tapped.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchExpand = useSharedValue(0);
+  const searchFullW = useSharedValue(0);
+  const searchBoxAnim = useAnimatedStyle(() => ({
+    width: searchFullW.value > 0 ? interpolate(searchExpand.value, [0, 1], [46, searchFullW.value]) : 46,
+  }));
+  const searchInputAnim = useAnimatedStyle(() => ({
+    opacity: interpolate(searchExpand.value, [0.35, 1], [0, 1], Extrapolation.CLAMP),
+  }));
+  // Chips live in one absolutely positioned strip that only translates (no relayout while animating):
+  // beside the icon when collapsed, below the full bar when open.
+  const sectionAnim = useAnimatedStyle(() => ({
+    height: interpolate(searchExpand.value, [0, 1], [48, 108]),
+  }));
+  const chipsAnim = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: interpolate(searchExpand.value, [0, 1], [62, 0]) },
+      { translateY: interpolate(searchExpand.value, [0, 1], [0, 60]) },
+    ],
+  }));
+  const chipsSpacerAnim = useAnimatedStyle(() => ({
+    width: interpolate(searchExpand.value, [0, 1], [0, 8]),
+  }));
+  const openSearch = () => {
+    setSearchOpen(true);
+    searchExpand.value = withTiming(1, { duration: 320, easing: Easing.out(Easing.quad) });
+    setTimeout(() => searchInputRef.current?.focus(), 140);
+  };
+  const closeSearchIfEmpty = () => {
+    if (query.length > 0) return;
+    searchExpand.value = withTiming(0, { duration: 280, easing: Easing.out(Easing.quad) });
+    setSearchOpen(false);
+  };
 
                     const [cloudActive, setCloudActive] = useState(false);
   const cloudBox = useRef({ y: 0, h: 0 });
@@ -507,13 +552,6 @@ const FeaturedOpportunityCard: React.FC<{
     handleOpenJob(item);
   };
 
-                      const handleFreelancerScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const step = FREELANCER_CARD_W + FREELANCER_GAP;
-                        const page = Math.round(e.nativeEvent.contentOffset.x / step);
-                        const maxPage = Math.max(0, filteredFreelancers.length - 1);
-                        setFreelancerPage(Math.min(Math.max(page, 0), maxPage));
-  };
-
   const clearAllFilters = () => {
                           Haptics.selectionAsync().catch(() => { });
                         setQuery('');
@@ -571,6 +609,7 @@ const FeaturedOpportunityCard: React.FC<{
     <SwipeBackContainer
       ref={swipeBackRef}
       onBack={onBack}
+      enabled={!showAllFreelancers && !activeFreelancer}
       backgroundColor={canvas}
       renderPrevious={renderPreviousScreen}
       previousMounted>
@@ -587,14 +626,14 @@ const FeaturedOpportunityCard: React.FC<{
             onScroll={onScrollTrack}
             contentOffset={inPeek ? { x: 0, y: lastScrollY } : undefined}
             contentContainerStyle={{ paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE }}>
-            {/* Red header: awning artwork on top, Home-style icon row, AdBazaar sign, tagline */}
-            <View style={styles.headerContainer}>
+            {/* Red header: AdBazaar banner artwork + Home-style icon row */}
+            <View style={[styles.headerContainer, { minHeight: insets.top + 220 }]}>
               <Image
-                source={require('@/assets/images/adbazaar/header-awning.png')}
-                style={[styles.hdrAwning, { height: insets.top + 74 }]}
+                source={require('@/assets/images/categories/adbazaar.png')}
+                style={StyleSheet.absoluteFill}
                 contentFit="cover"
                 contentPosition="bottom"
-                accessibilityElementsHidden
+                accessibilityLabel="AdBazaar - Seek/offer services"
               />
 
               <View style={[styles.hdrTopRow, { paddingTop: Math.max(insets.top, 16) }]}>
@@ -613,22 +652,59 @@ const FeaturedOpportunityCard: React.FC<{
                   }}
                 />
               </View>
-
-              <Image
-                source={require('@/assets/images/adbazaar/adbazaar-logo.png')}
-                style={styles.hdrLogo}
-                contentFit="contain"
-                accessibilityLabel="AdBazaar"
-              />
-              <Text style={styles.hdrTagline} accessibilityRole="header">
-                Seek/offer services
-              </Text>
             </View>
 
             {/* Search Bar below the merged header card */}
-            <View style={styles.searchSection}>
-              <Animated.View style={[styles.searchBox, searchBorderStyle]}>
+            <Animated.View
+              style={[styles.searchSection, sectionAnim]}
+              onLayout={(e) => {
+                searchFullW.value = e.nativeEvent.layout.width - 32;
+              }}>
+              <Animated.View style={[styles.chipsLayer, chipsAnim]}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                                    contentContainerStyle={styles.quickCategoriesContentInline}>
+                  <Animated.View style={chipsSpacerAnim} />
+                  {ADBAZAAR_QUICK_CATEGORIES.map((cat) => {
+                    const selected = selectedQuickCatId === cat.id;
+                    return (
+                      <HapticPressable
+                        key={cat.id}
+                        haptic="selection"
+                        scaleTo={0.95}
+                        borderRadius={14}
+                        onPress={() => handleQuickCategoryPress(cat)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                        accessibilityLabel={cat.label}
+                        style={[styles.quickCategoryChip, selected && styles.quickCategoryChipSelected]}>
+                        {cat.iconAsset ? (
+                          <Image
+                            source={cat.iconAsset}
+                            style={{ width: cat.iconWidth, height: cat.iconHeight }}
+                            contentFit="contain"
+                          />
+                        ) : (
+                          <Ionicons
+                            name={(cat.iconName ?? 'apps-outline') as React.ComponentProps<typeof Ionicons>['name']}
+                            size={22}
+                            color={BAZAAR_PALETTE.accent}
+                          />
+                        )}
+                        <Text maxFontSizeMultiplier={1.3} style={styles.quickCategoryLabel}>
+                          {cat.label}
+                        </Text>
+                      </HapticPressable>
+                    );
+                  })}
+                </ScrollView>
+              </Animated.View>
+              <Animated.View
+                style={[styles.searchBox, styles.searchBoxFixed, searchBorderStyle, searchBoxAnim]}>
                 <Ionicons name="search-outline" size={17} color={BAZAAR_PALETTE.accent} />
+                <Animated.View style={[{ flex: 1, marginLeft: 12 }, searchInputAnim]} pointerEvents={searchOpen ? 'auto' : 'none'}>
                 <TextInput
                   ref={searchInputRef}
                   value={query}
@@ -638,6 +714,7 @@ const FeaturedOpportunityCard: React.FC<{
                   }}
                   onBlur={() => {
                     searchFocus.value = withTiming(0, { duration: 180 });
+                    closeSearchIfEmpty();
                   }}
                   placeholder="Search for services"
                   placeholderTextColor={isDark ? theme.textMuted : BAZAAR_PALETTE.muted}
@@ -650,6 +727,7 @@ const FeaturedOpportunityCard: React.FC<{
                   style={styles.searchInput}
                   accessibilityLabel="Search for services"
                 />
+                </Animated.View>
                 {query.length > 0 ? (
                   <TouchableOpacity
                     onPress={() => setQuery('')}
@@ -663,48 +741,17 @@ const FeaturedOpportunityCard: React.FC<{
                     />
                   </TouchableOpacity>
                 ) : null}
-              </Animated.View>
-            </View>
-
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              style={styles.quickCategoriesWrap}
-              contentContainerStyle={styles.quickCategoriesContent}>
-              {ADBAZAAR_QUICK_CATEGORIES.map((cat) => {
-                const selected = selectedQuickCatId === cat.id;
-                return (
-                  <HapticPressable
-                    key={cat.id}
-                    haptic="selection"
-                    scaleTo={0.95}
-                    borderRadius={14}
-                    onPress={() => handleQuickCategoryPress(cat)}
+                {searchOpen ? null : (
+                  <Pressable
+                    style={StyleSheet.absoluteFill}
+                    onPress={openSearch}
                     accessibilityRole="button"
-                    accessibilityState={{ selected }}
-                    accessibilityLabel={cat.label}
-                    style={[styles.quickCategoryChip, selected && styles.quickCategoryChipSelected]}>
-                    {cat.iconAsset ? (
-                      <Image
-                        source={cat.iconAsset}
-                        style={{ width: cat.iconWidth, height: cat.iconHeight }}
-                        contentFit="contain"
-                      />
-                    ) : (
-                      <Ionicons
-                        name={(cat.iconName ?? 'apps-outline') as React.ComponentProps<typeof Ionicons>['name']}
-                        size={22}
-                        color={BAZAAR_PALETTE.accent}
-                      />
-                    )}
-                    <Text maxFontSizeMultiplier={1.3} style={styles.quickCategoryLabel}>
-                      {cat.label}
-                    </Text>
-                  </HapticPressable>
-                );
-              })}
-            </ScrollView>
+                    accessibilityLabel="Search for services"
+                  />
+                )}
+              </Animated.View>
+            </Animated.View>
+
 
             {effectiveCategoryFilter ? (
               <View style={styles.activeFilterRow}>
@@ -794,7 +841,7 @@ const FeaturedOpportunityCard: React.FC<{
                 items={ADBAZAAR_CATEGORY_CLOUD}
                 width={Math.max(windowWidth - 32, 280)}
                 height={350}
-                active={cloudActive}
+                active={cloudActive && !paused && !showAllFreelancers && !activeFreelancer && !postJobOpen}
                 selectedKey={selectedCloudFilter}
                 onPressItem={handleCloudCategoryPress}
                 styles={cloudStyles}
@@ -807,14 +854,14 @@ const FeaturedOpportunityCard: React.FC<{
                   prefix="Hire a "
                   accent="Freelancer"
                   action="Browse All"
-                  onAction={() => setActiveFreelancer(filteredFreelancers[0])}
+                  onAction={() => setShowAllFreelancers(true)}
                 />
-                <ScrollView
+                <Animated.ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
                   decelerationRate="fast"
                   snapToInterval={FREELANCER_CARD_W + FREELANCER_GAP}
-                  onMomentumScrollEnd={handleFreelancerScrollEnd}
+                  {...freelancerPager.scrollProps}
                   contentContainerStyle={styles.freelancerStrip}>
                   {filteredFreelancers.map((freelancer, idx) => (
                     <FreelancerCard
@@ -824,11 +871,18 @@ const FeaturedOpportunityCard: React.FC<{
                       onViewProfile={() => setActiveFreelancer(freelancer)}
                     />
                   ))}
-                </ScrollView>
+                </Animated.ScrollView>
                 <View style={styles.dotsWrap}>
                   <View style={styles.dotsPill}>
                     {filteredFreelancers.map((f, idx) => (
-                      <View key={f.id} style={[styles.dot, idx === freelancerPage && styles.dotActive]} />
+                      <PagerDot
+                        key={f.id}
+                        index={idx}
+                        count={filteredFreelancers.length}
+                        pager={freelancerPager}
+                        baseStyle={styles.dot}
+                        activeStyle={styles.dotActive}
+                      />
                     ))}
                   </View>
                 </View>
@@ -856,6 +910,10 @@ const FeaturedOpportunityCard: React.FC<{
                   scaleTo={0.96}
                   borderRadius={12}
                   onPress={() => {
+                    if (onPostAd) {
+                      onPostAd();
+                      return;
+                    }
                     setPostSubmitted(false);
                     setPostJobOpen(true);
                   }}
@@ -884,76 +942,39 @@ const FeaturedOpportunityCard: React.FC<{
           )}
 
 
-                          {/* Freelancer Profile Sheet */}
-                          <BottomSheet
-                            visible={Boolean(activeFreelancer)}
-                            onClose={() => setActiveFreelancer(null)}>
-                            {activeFreelancer ? (
-                              <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
-                                <View style={styles.sheetHeaderRow}>
-                                  <View style={styles.sheetProfileTop}>
-                                    <LinearGradient
-                                      colors={activeFreelancer.avatarColors}
-                                      start={{ x: 0, y: 0 }}
-                                      end={{ x: 1, y: 1 }}
-                                      style={styles.sheetAvatar}>
-                                      <Text style={styles.freelancerAvatarText}>
-                                        {activeFreelancer.initials}
-                                      </Text>
-                                    </LinearGradient>
-                                    <View style={styles.flexOne}>
-                                      <Text style={styles.sheetTitle}>{activeFreelancer.name}</Text>
-                                      <Text style={styles.sheetSub}>
-                                        {activeFreelancer.role} • {activeFreelancer.city}
-                                      </Text>
-                                    </View>
-                                  </View>
-                                  <TouchableOpacity
-                                    onPress={() => setActiveFreelancer(null)}
-                                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                                    accessibilityRole="button"
-                                    accessibilityLabel="Close profile">
-                                    <Ionicons name="close" size={22} color={theme.textSecondary} />
-                                  </TouchableOpacity>
-                                </View>
+          {/* All Freelancers Page */}
+          {showAllFreelancers ? (
+            <AllFreelancersView
+              freelancers={ADBAZAAR_FREELANCERS}
+              onBack={() => setShowAllFreelancers(false)}
+              onSelectFreelancer={(f) => setActiveFreelancer(f)}
+              backEnabled={!activeFreelancer}
+            />
+          ) : null}
 
-                                <Text style={styles.sheetBio}>{activeFreelancer.bio}</Text>
-
-                                <View style={styles.sheetStatsRow}>
-                                  <View style={styles.ratePill}>
-                                    <Text style={styles.ratePillText}>{activeFreelancer.rateLabel}</Text>
-                                  </View>
-                                  <Text style={styles.sheetSub}>
-                                    {activeFreelancer.completedProjects} completed briefs •{' '}
-                                    {activeFreelancer.rating} ★
-                                  </Text>
-                                </View>
-
-                                <HapticPressable
-                                  haptic="medium"
-                                  borderRadius={14}
-                                  onPress={() => {
-                                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
-                                      () => { },
-                                    );
-                                    setHiredFreelancerIds((prev) => ({
-                                      ...prev,
-                                      [activeFreelancer.id]: true,
-                                    }));
-                                  }}
-                                  style={[
-                                    styles.sheetPrimaryBtn,
-                                    hiredFreelancerIds[activeFreelancer.id] && styles.appliedSmallBtn,
-                                  ]}>
-                                  <Text maxFontSizeMultiplier={1.3} style={styles.sheetPrimaryBtnText}>
-                                    {hiredFreelancerIds[activeFreelancer.id]
-                                      ? 'Inquiry Sent'
-                                      : 'Request Quote'}
-                                  </Text>
-                                </HapticPressable>
-                              </View>
-                            ) : null}
-                          </BottomSheet>
+          {/* Provider Profile Page (TalentProfileView) */}
+          {activeFreelancer ? (
+            <View style={[StyleSheet.absoluteFill, { zIndex: 50 }]}>
+              <SwipeBackContainer
+                ref={profileSwipeRef}
+                onBack={() => setActiveFreelancer(null)}
+                previousMounted
+                backgroundColor={canvas}>
+                <TalentProfileView
+                  providerName={activeFreelancer.name}
+                  providerCity={activeFreelancer.city}
+                  providerBio={activeFreelancer.bio}
+                  providerRating={activeFreelancer.rating}
+                  onBack={() => profileSwipeRef.current?.goBack()}
+                  onOpenSearch={onOpenSearch}
+                  onOpenNotifications={() => {
+                    if (onOpenNotifications) onOpenNotifications();
+                    else setNotificationsOpen(true);
+                  }}
+                />
+              </SwipeBackContainer>
+            </View>
+          ) : null}
 
                           {/* Quick Post a Job Sheet */}
                           <BottomSheet visible={postJobOpen} onClose={() => setPostJobOpen(false)}>
@@ -1098,15 +1119,15 @@ const createStyles = (t: AppTheme) => {
                       height: 30,
     },
                       brandText: {
-                        fontSize: 11.5,
+                        fontSize: 12,
                       letterSpacing: 2.0,
     },
                       brandTextAd: {
-                        fontWeight: '700',
+                        fontFamily: SwitzerFonts.bold,
                       color: BAZAAR_PALETTE.brandAd,
     },
                       brandTextStreet: {
-                        fontWeight: '500',
+                        fontFamily: SwitzerFonts.medium,
                       color: BAZAAR_PALETTE.brandStreet,
     },
                       notificationDot: {
@@ -1137,7 +1158,7 @@ const createStyles = (t: AppTheme) => {
     },
                       coinCount: {
                         fontSize: 14,
-                      fontWeight: '600',
+                      fontFamily: SwitzerFonts.semibold,
                       color: ink,
     },
                       topBlur: {
@@ -1167,7 +1188,7 @@ const createStyles = (t: AppTheme) => {
                         marginTop: 12,
                         color: '#FFFFFF',
                         fontSize: 20,
-                        fontWeight: '700',
+                        fontFamily: SwitzerFonts.bold,
                         letterSpacing: 0.2,
                         textAlign: 'center',
     },
@@ -1187,7 +1208,7 @@ const createStyles = (t: AppTheme) => {
                         marginTop: -4,
                       color: '#FFFFFF',
                       fontSize: 22,
-                      fontWeight: '700',
+                      fontFamily: SwitzerFonts.bold,
                       letterSpacing: 0.2,
                       textAlign: 'center',
     },
@@ -1206,7 +1227,7 @@ const createStyles = (t: AppTheme) => {
                       borderRadius: 6,
     },
                       heroTitle: {
-                        fontFamily: DisplayFont.semibold,
+                        fontFamily: SuisseFonts.worksMedium,
                       fontSize: 24,
                       lineHeight: 30,
                       letterSpacing: -0.6,
@@ -1234,6 +1255,24 @@ const createStyles = (t: AppTheme) => {
                       color: ink,
                       paddingVertical: 0,
     },
+                      searchBoxFixed: {
+                        position: 'absolute',
+                      top: 1,
+                      left: 16,
+                      paddingHorizontal: 14.5,
+                      overflow: 'hidden',
+    },
+                      chipsLayer: {
+                        position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+    },
+                      quickCategoriesContentInline: {
+                        paddingEnd: 16 + 62,
+                      paddingVertical: 4,
+                      gap: 8,
+    },
                       quickCategoriesWrap: {
                         marginTop: 14,
     },
@@ -1259,8 +1298,8 @@ const createStyles = (t: AppTheme) => {
                       backgroundColor: isDark ? t.primaryTint : '#FFF2F2',
     },
                       quickCategoryLabel: {
-                        fontFamily: DisplayFont.semibold,
-                      fontSize: 15.5,
+                        fontFamily: SuisseFonts.worksMedium,
+                      fontSize: 16,
                       lineHeight: 20,
                       letterSpacing: -0.4,
                       includeFontPadding: false,
@@ -1274,13 +1313,13 @@ const createStyles = (t: AppTheme) => {
                       marginTop: 14,
     },
                       activeFilterLabel: {
-                        fontSize: 12.5,
+                        fontSize: 13,
                       color: t.textSecondary,
                       flex: 1,
     },
                       clearFilterText: {
-                        fontSize: 12.5,
-                      fontWeight: '600',
+                        fontSize: 13,
+                      fontFamily: SwitzerFonts.semibold,
                       color: BAZAAR_PALETTE.accent,
                       textDecorationLine: 'underline',
     },
@@ -1298,7 +1337,7 @@ const createStyles = (t: AppTheme) => {
                         justifyContent: 'center',
     },
                       sectionTitle: {
-                        fontFamily: DisplayFont.semibold,
+                        fontFamily: SuisseFonts.worksMedium,
                       fontSize: 22,
                       lineHeight: 28,
                       letterSpacing: -0.5,
@@ -1312,8 +1351,8 @@ const createStyles = (t: AppTheme) => {
                         textAlign: 'center',
     },
                       viewAllLink: {
-                        fontSize: 12.5,
-                      fontWeight: '600',
+                        fontSize: 13,
+                      fontFamily: SwitzerFonts.semibold,
                       color: BAZAAR_PALETTE.accent,
                       textDecorationLine: 'underline',
                       paddingBottom: 2,
@@ -1357,7 +1396,7 @@ const createStyles = (t: AppTheme) => {
                       featuredAvatarText: {
                         color: '#FFFFFF',
                       fontSize: 16,
-                      fontWeight: '800',
+                      fontFamily: SwitzerFonts.black,
                       letterSpacing: 0.4,
     },
                       featuredTitleTextCol: {
@@ -1375,23 +1414,23 @@ const createStyles = (t: AppTheme) => {
                       gap: 8,
     },
                       jobTitleFeatured: {
-                        fontFamily: DisplayFont.semibold,
-                      fontSize: 17.5,
+                        fontFamily: SuisseFonts.worksMedium,
+                      fontSize: 18,
                       lineHeight: 23,
                       letterSpacing: -0.4,
                       includeFontPadding: false,
                       color: ink,
     },
                       jobTitleListing: {
-                        fontFamily: DisplayFont.semibold,
-                      fontSize: 19.5,
+                        fontFamily: SuisseFonts.worksMedium,
+                      fontSize: 20,
                       lineHeight: 25,
                       letterSpacing: -0.4,
                       includeFontPadding: false,
                       color: ink,
     },
                       jobCompany: {
-                        fontSize: 12.5,
+                        fontSize: 13,
                       color: t.textSecondary,
     },
                       locationRow: {
@@ -1404,7 +1443,7 @@ const createStyles = (t: AppTheme) => {
                       color: muted,
     },
                       jobDescription: {
-                        fontSize: 13.5,
+                        fontSize: 14,
                       lineHeight: 19,
                       color: isDark ? t.textSecondary : BAZAAR_PALETTE.muted,
     },
@@ -1427,10 +1466,10 @@ const createStyles = (t: AppTheme) => {
     },
                       tagPillText: {
                         fontSize: 12,
-                      fontWeight: '500',
+                      fontFamily: SwitzerFonts.medium,
     },
                       postedText: {
-                        fontSize: 10.5,
+                        fontSize: 11,
                       color: muted,
     },
                       budgetGlassPill: {
@@ -1452,12 +1491,12 @@ const createStyles = (t: AppTheme) => {
                       backgroundColor: isDark ? t.primaryTint : BAZAAR_PALETTE.budgetTint,
     },
                       budgetLabelText: {
-                        fontSize: 10.5,
+                        fontSize: 11,
                       color: muted,
     },
                       budgetValueText: {
-                        fontSize: 10.5,
-                      fontWeight: '600',
+                        fontSize: 11,
+                      fontFamily: SwitzerFonts.semibold,
                       color: ink,
     },
                       primarySmallBtn: {
@@ -1475,7 +1514,7 @@ const createStyles = (t: AppTheme) => {
                       primarySmallBtnText: {
                         color: '#FFFFFF',
                       fontSize: 12,
-                      fontWeight: '600',
+                      fontFamily: SwitzerFonts.semibold,
     },
                       exploreBox: {
                         height: 350,
@@ -1507,14 +1546,14 @@ const createStyles = (t: AppTheme) => {
                       borderWidth: 1.5,
     },
                       explorePillTitle: {
-                        fontFamily: DisplayFont.semibold,
-                      fontSize: 13.5,
+                        fontFamily: SuisseFonts.worksMedium,
+                      fontSize: 14,
                       lineHeight: 18,
                       letterSpacing: -0.3,
                       includeFontPadding: false,
     },
                       explorePillCount: {
-                        fontSize: 11.5,
+                        fontSize: 12,
                       color: muted,
     },
                       freelancerStrip: {
@@ -1544,15 +1583,15 @@ const createStyles = (t: AppTheme) => {
                       freelancerAvatarText: {
                         color: '#FFFFFF',
                       fontSize: 16,
-                      fontWeight: '800',
+                      fontFamily: SwitzerFonts.black,
                       letterSpacing: 0.4,
     },
                       freelancerNameBlock: {
                         gap: 4,
     },
                       freelancerName: {
-                        fontFamily: DisplayFont.semibold,
-                      fontSize: 14.5,
+                        fontFamily: SuisseFonts.worksMedium,
+                      fontSize: 15,
                       lineHeight: 20,
                       includeFontPadding: false,
                       color: ink,
@@ -1575,9 +1614,9 @@ const createStyles = (t: AppTheme) => {
                       flexShrink: 1,
     },
                       ratePillText: {
-                        fontSize: 10.5,
+                        fontSize: 11,
                       color: BAZAAR_PALETTE.rateText,
-                      fontWeight: '500',
+                      fontFamily: SwitzerFonts.medium,
     },
                       ratingRow: {
                         flexDirection: 'row',
@@ -1586,7 +1625,7 @@ const createStyles = (t: AppTheme) => {
     },
                       ratingText: {
                         fontSize: 11,
-                      fontWeight: '500',
+                      fontFamily: SwitzerFonts.medium,
                       color: ink,
     },
                       viewProfileBtn: {
@@ -1600,7 +1639,7 @@ const createStyles = (t: AppTheme) => {
                       viewProfileBtnText: {
                         color: '#FFFFFF',
                       fontSize: 12,
-                      fontWeight: '600',
+                      fontFamily: SwitzerFonts.semibold,
     },
                       dotsWrap: {
                         alignItems: 'center',
@@ -1643,7 +1682,7 @@ const createStyles = (t: AppTheme) => {
                       ...iosShadow(Shadows.card),
     },
                       ctaTitle: {
-                        fontFamily: DisplayFont.semibold,
+                        fontFamily: SuisseFonts.worksMedium,
                       fontSize: 22,
                       lineHeight: 28,
                       letterSpacing: -0.5,
@@ -1652,7 +1691,7 @@ const createStyles = (t: AppTheme) => {
                       textAlign: 'center',
     },
                       ctaSubtitle: {
-                        fontSize: 12.5,
+                        fontSize: 13,
                       lineHeight: 17,
                       color: isDark ? t.textSecondary : BAZAAR_PALETTE.muted,
                       textAlign: 'center',
@@ -1671,7 +1710,7 @@ const createStyles = (t: AppTheme) => {
     },
                       postJobBtnText: {
                         fontSize: 14,
-                      fontWeight: '600',
+                      fontFamily: SwitzerFonts.semibold,
                       color: BAZAAR_PALETTE.ink,
     },
                       emptyCard: {
@@ -1687,7 +1726,7 @@ const createStyles = (t: AppTheme) => {
                       ...iosShadow(Shadows.card),
     },
                       emptyTitle: {
-                        fontFamily: DisplayFont.semibold,
+                        fontFamily: SuisseFonts.worksMedium,
                       fontSize: 18,
                       color: ink,
                       textAlign: 'center',
@@ -1732,7 +1771,7 @@ const createStyles = (t: AppTheme) => {
                       justifyContent: 'center',
     },
                       sheetTitle: {
-                        fontFamily: DisplayFont.semibold,
+                        fontFamily: SuisseFonts.worksMedium,
                       fontSize: 19,
                       color: t.text,
     },
@@ -1753,7 +1792,7 @@ const createStyles = (t: AppTheme) => {
     },
                       inputLabel: {
                         fontSize: 13,
-                      fontWeight: '600',
+                      fontFamily: SwitzerFonts.semibold,
                       color: t.textSecondary,
     },
                       sheetInput: {
@@ -1777,7 +1816,7 @@ const createStyles = (t: AppTheme) => {
                       sheetPrimaryBtnText: {
                         color: '#FFFFFF',
                       fontSize: 15,
-                      fontWeight: '600',
+                      fontFamily: SwitzerFonts.semibold,
     },
   });
 };

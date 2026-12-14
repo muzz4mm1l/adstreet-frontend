@@ -15,7 +15,6 @@ import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -28,6 +27,7 @@ import {
 import { AdReadHeader } from './AdReadHeader';
 import { ADREAD_COVERS, AgeBadge, HostOverlayCard } from './AdReadParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 type PlayerSubTab = 'description' | 'transcript' | 'discussion';
 
@@ -457,7 +457,7 @@ const createStyles = (t: AppTheme) =>
     },
     timeBadgeText: {
       fontSize: 11,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     expandBtn: {
@@ -513,7 +513,7 @@ const createStyles = (t: AppTheme) =>
     },
     jumpText: {
       fontSize: 10,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     scrubberWrap: {
@@ -568,20 +568,20 @@ const createStyles = (t: AppTheme) =>
       elevation: 3,
     },
     tabText: {
-      fontSize: 13.5,
-      fontWeight: '500',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.medium,
       color: t.text,
     },
     tabTextActive: {
       color: '#FFFFFF',
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
     },
     bodyPad: {
       paddingHorizontal: 16,
       marginTop: 18,
     },
     sectionHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 17,
       color: t.text,
       marginBottom: 12,
@@ -608,8 +608,8 @@ const createStyles = (t: AppTheme) =>
           : 'rgba(236, 32, 41, 0.14)',
     },
     cueTime: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 15.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 16,
       color: ADREAD_PALETTE.accentRed,
       width: 48,
       paddingTop: 1,
@@ -629,7 +629,7 @@ const createStyles = (t: AppTheme) =>
     },
     descTitle: {
       flex: 1,
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       lineHeight: 26,
       color: t.text,
@@ -639,13 +639,13 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 12,
     },
     descCopy: {
-      fontSize: 14.5,
+      fontSize: 15,
       lineHeight: 22,
       color: t.textSecondary,
       marginBottom: 18,
     },
     takeawayHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 16,
       color: t.text,
       marginBottom: 10,
@@ -673,7 +673,7 @@ const createStyles = (t: AppTheme) =>
     },
     takeawayText: {
       flex: 1,
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 20,
       color: t.textSecondary,
     },
@@ -687,8 +687,8 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     discussionCtaText: {
-      fontSize: 14.5,
-      fontWeight: '700',
+      fontSize: 15,
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

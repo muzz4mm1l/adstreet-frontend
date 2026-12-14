@@ -24,6 +24,7 @@ import { openGlobalSearch, openNotifications } from '@/store/navActions';
 import { useUnreadNotificationsCount } from '@/store/notifications';
 import { useKeyboard } from '@/utils/useKeyboard';
 import { useAppTheme } from '@/theme/useAppTheme';
+import { SwitzerFonts } from '@/constants/typography';
 
 
 /**
@@ -321,7 +322,7 @@ const styles = StyleSheet.create({
   title: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '800',
+    fontFamily: SwitzerFonts.black,
     letterSpacing: 1.4,
   },
 });

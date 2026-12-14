@@ -28,6 +28,7 @@ import { AdBooksHeader } from './AdBooksHeader';
 import { GURU_IMRAN_PHOTO } from './AdBooksParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import Animated from 'react-native-reanimated';
+import { SwitzerFonts } from '@/constants/typography';
 
 const DIAL_CODES = ['+92', '+971', '+44', '+1'] as const;
 
@@ -295,8 +296,8 @@ const createStyles = (t: AppTheme) =>
       justifyContent: 'center',
     },
     dialText: {
-      fontSize: 14.5,
-      fontWeight: '600',
+      fontSize: 15,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     phoneInput: {
@@ -323,7 +324,7 @@ const createStyles = (t: AppTheme) =>
     },
     submitText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

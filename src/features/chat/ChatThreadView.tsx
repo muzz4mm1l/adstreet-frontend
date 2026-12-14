@@ -16,7 +16,6 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, iosShadow, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { useAccountState } from '@/store/account';
@@ -31,6 +30,7 @@ import {
   sendChatMessage,
 } from './chatData';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const CHAT_AVATAR = require('@/assets/images/chat/chat-avatar.png');
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
@@ -535,7 +535,7 @@ const createStyles = (t: AppTheme) =>
     },
     brandText: {
       fontSize: 12,
-      fontWeight: '800',
+      fontFamily: SwitzerFonts.black,
       letterSpacing: 1.4,
     },
     brandTextAd: {
@@ -568,7 +568,7 @@ const createStyles = (t: AppTheme) =>
       gap: 2,
     },
     contactName: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 18,
       color: '#FFFFFF',
     },
@@ -584,9 +584,9 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: CHAT_PALETTE.onlineGreen,
     },
     activeStatusText: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: 'rgba(255,255,255,0.9)',
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     callActions: {
       flexDirection: 'row',
@@ -611,8 +611,8 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     datePillText: {
-      fontSize: 12.5,
-      fontWeight: '500',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.medium,
       color: t.text,
     },
     bubbleRow: {
@@ -657,7 +657,7 @@ const createStyles = (t: AppTheme) =>
       gap: 2,
     },
     quoteSender: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 13,
       color: t.text,
     },
@@ -710,11 +710,11 @@ const createStyles = (t: AppTheme) =>
     },
     replyBannerName: {
       fontSize: 12,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: BrandColors.primary,
     },
     replyBannerSnippet: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: t.textSecondary,
     },
     composerBar: {

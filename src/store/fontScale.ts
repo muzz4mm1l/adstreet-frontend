@@ -2,8 +2,8 @@ import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /** App-wide text size multiplier chosen on the "Text size" screen (1 = designed size). */
-export const FONT_SCALE_MIN = 0.85;
-export const FONT_SCALE_MAX = 1.35;
+export const FONT_SCALE_MIN = 1;
+export const FONT_SCALE_MAX = 1.2;
 export const FONT_SCALE_STEP = 0.05;
 
 const STORAGE_KEY = 'adstreet.fontScale';

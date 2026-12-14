@@ -6,6 +6,7 @@ import { HapticPressable } from '@/components/ui/HapticPressable';
 import { Radii } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { SwitzerFonts } from '@/constants/typography';
 
 export type SocialProvider = 'google' | 'apple' | 'facebook';
 
@@ -83,8 +84,8 @@ const createStyles = (t: AppTheme) =>
   label: {
     flex: 1,
     textAlign: 'center',
-    fontSize: 14.5,
-    fontWeight: '500',
+    fontSize: 15,
+    fontFamily: SwitzerFonts.medium,
     color: t.text,
     letterSpacing: -0.1,
   },

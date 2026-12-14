@@ -15,7 +15,6 @@ import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar
 import { SwipeBackContainer } from '@/components/navigation/SwipeBackContainer';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { JOBPOST_PALETTE, PostJobHeader } from '@/features/jobpost/PostJobHeader';
 import {
   Proposal,
@@ -27,6 +26,7 @@ import {
 } from '@/store/freelancer';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const ACCENT = JOBPOST_PALETTE.accent;
 
@@ -223,7 +223,7 @@ const createStyles = (t: AppTheme) => {
     flex: { flex: 1 },
     titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     screenTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 26,
       lineHeight: 32,
       letterSpacing: -0.6,
@@ -240,7 +240,7 @@ const createStyles = (t: AppTheme) => {
     },
     segmentBtn: { paddingHorizontal: 14, height: 30, borderRadius: 50, alignItems: 'center', justifyContent: 'center' },
     segmentBtnActive: { backgroundColor: ACCENT },
-    segmentText: { fontSize: 12.5, fontWeight: '600', color: muted },
+    segmentText: { fontSize: 13, fontFamily: SwitzerFonts.semibold, color: muted },
     segmentTextActive: { color: '#FFFFFF' },
     list: { paddingHorizontal: 20, paddingTop: 16, gap: 12 },
     card: {
@@ -254,7 +254,7 @@ const createStyles = (t: AppTheme) => {
     },
     cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
     cardTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 18,
       lineHeight: 23,
       includeFontPadding: false,
@@ -268,7 +268,7 @@ const createStyles = (t: AppTheme) => {
       maxWidth: 140,
       backgroundColor: isDark ? t.primaryTint : '#F9DCDD',
     },
-    ratePillText: { fontSize: 11, fontWeight: '600', color: isDark ? t.text : '#C92F35' },
+    ratePillText: { fontSize: 11, fontFamily: SwitzerFonts.semibold, color: isDark ? t.text : '#C92F35' },
     stepper: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 2 },
     stepItem: { alignItems: 'center', gap: 6, width: 78 },
     stepDot: {
@@ -282,8 +282,8 @@ const createStyles = (t: AppTheme) => {
     stepDotDone: { backgroundColor: ACCENT },
     stepLine: { flex: 1, height: 2, marginTop: 9, backgroundColor: isDark ? t.border : '#EFE6E7' },
     stepLineDone: { backgroundColor: ACCENT },
-    stepLabel: { fontSize: 10.5, color: muted, textAlign: 'center' },
-    stepLabelDone: { color: ink, fontWeight: '600' },
+    stepLabel: { fontSize: 11, color: muted, textAlign: 'center' },
+    stepLabelDone: { color: ink, fontFamily: SwitzerFonts.semibold },
     hiredBanner: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -292,7 +292,7 @@ const createStyles = (t: AppTheme) => {
       borderRadius: 12,
       backgroundColor: isDark ? t.surfaceAlt : '#E8F7EE',
     },
-    hiredText: { fontSize: 12.5, fontWeight: '600', color: '#16A34A' },
+    hiredText: { fontSize: 13, fontFamily: SwitzerFonts.semibold, color: '#16A34A' },
     demoBtn: { alignSelf: 'flex-start', paddingVertical: 4 },
     demoText: { fontSize: 11, textDecorationLine: 'underline' },
     emptyCard: {
@@ -313,7 +313,7 @@ const createStyles = (t: AppTheme) => {
       justifyContent: 'center',
       backgroundColor: isDark ? t.primaryTint : '#F9DCDD',
     },
-    emptyTitle: { fontFamily: DisplayFont.semibold, fontSize: 20, color: ink },
+    emptyTitle: { fontFamily: SuisseFonts.worksMedium, fontSize: 20, color: ink },
     emptyText: { fontSize: 13, lineHeight: 19, color: muted, textAlign: 'center' },
     primaryBtn: {
       height: 48,
@@ -325,7 +325,7 @@ const createStyles = (t: AppTheme) => {
       alignSelf: 'stretch',
       marginTop: 6,
     },
-    primaryBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
+    primaryBtnText: { color: '#FFFFFF', fontSize: 15, fontFamily: SwitzerFonts.semibold },
     secondaryBtn: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -336,10 +336,10 @@ const createStyles = (t: AppTheme) => {
       borderWidth: 1,
       borderColor: ACCENT,
     },
-    secondaryBtnText: { color: ACCENT, fontSize: 14, fontWeight: '600' },
+    secondaryBtnText: { color: ACCENT, fontSize: 14, fontFamily: SwitzerFonts.semibold },
     form: { paddingHorizontal: 20, paddingTop: 16, gap: 10 },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       lineHeight: 26,
       includeFontPadding: false,
@@ -350,7 +350,7 @@ const createStyles = (t: AppTheme) => {
       minHeight: 48,
       borderRadius: 18,
       paddingHorizontal: 16,
-      fontSize: 14.5,
+      fontSize: 15,
       color: ink,
       backgroundColor: cardFill,
       borderWidth: 1,
@@ -375,7 +375,7 @@ const createStyles = (t: AppTheme) => {
       borderRadius: 16,
       backgroundColor: isDark ? t.primaryTint : '#F9DCDD',
     },
-    chipText: { fontSize: 12.5, fontWeight: '500', color: isDark ? t.text : '#C92F35' },
+    chipText: { fontSize: 13, fontFamily: SwitzerFonts.medium, color: isDark ? t.text : '#C92F35' },
     projectRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -386,9 +386,9 @@ const createStyles = (t: AppTheme) => {
       borderWidth: 1,
       borderColor: line,
     },
-    projectTitle: { fontSize: 14.5, fontWeight: '600', color: ink },
+    projectTitle: { fontSize: 15, fontFamily: SwitzerFonts.semibold, color: ink },
     strengthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    strengthValue: { fontSize: 14, fontWeight: '700', color: ACCENT },
+    strengthValue: { fontSize: 14, fontFamily: SwitzerFonts.bold, color: ACCENT },
     meterTrack: { height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: isDark ? t.surfaceAlt : '#F1E6E7' },
     meterFill: { height: '100%', borderRadius: 4, backgroundColor: ACCENT },
     ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },

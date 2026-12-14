@@ -18,10 +18,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useIsPeek } from '@/components/navigation/SwipeBackContainer';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 /* -------------------------------------------------------------------------- */
 /* Feed state                                                                 */
@@ -291,14 +291,14 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 4,
     },
     stateTitle: {
-      fontFamily: DisplayFont.bold,
+      fontFamily: SuisseFonts.worksBold,
       fontSize: 19,
       lineHeight: 25,
       color: t.text,
       textAlign: 'center',
     },
     stateBody: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 20,
       color: t.textMuted,
       textAlign: 'center',
@@ -312,8 +312,8 @@ const createStyles = (t: AppTheme) =>
     },
     stateButtonText: {
       color: t.onPrimary,
-      fontSize: 13.5,
-      fontWeight: '600',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.semibold,
     },
     offline: {
       position: 'absolute',
@@ -329,7 +329,7 @@ const createStyles = (t: AppTheme) =>
     },
     offlineText: {
       color: '#FFFFFF',
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
     },
   });

@@ -12,7 +12,6 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
@@ -34,6 +33,7 @@ import {
   TopicTagBadge,
 } from './AdGuruParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const TABS: { id: AdGuruTab; label: string }[] = [
   { id: 'trainings', label: 'Trainings' },
@@ -106,7 +106,6 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
         accessibilityLabel="AdGuru"
         onBack={onBack}
         onOpenNotifications={onOpenNotifications}
-        action={{ label: 'My Courses', onPress: onOpenMyCourses }}
       />
     </View>
     <View style={styles.headerBelow}>
@@ -129,7 +128,7 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
               accessibilityState={{ selected: active }}
               style={[styles.segmentBtn, active && styles.segmentBtnActive]}>
               <Text
-                maxFontSizeMultiplier={1.25}
+                maxFontSizeMultiplier={1.2}
                 style={[styles.segmentText, active && styles.segmentTextActive]}
                 numberOfLines={1}>
                 {tItem.label}
@@ -137,6 +136,21 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
             </HapticPressable>
           );
         })}
+        <HapticPressable
+          haptic="selection"
+          scaleTo={0.96}
+          borderRadius={10}
+          onPress={onOpenMyCourses}
+          accessibilityRole="tab"
+          accessibilityLabel="My Courses"
+          style={styles.segmentBtn}>
+          <Text
+            maxFontSizeMultiplier={1.2}
+            style={styles.segmentText}
+            numberOfLines={1}>
+            My Courses
+          </Text>
+        </HapticPressable>
       </View>
 
       {/* Search + Grid/List View Toggle */}
@@ -349,7 +363,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 14,
     },
     heroTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       lineHeight: 30,
       letterSpacing: -0.6,
@@ -367,6 +381,7 @@ const createStyles = (t: AppTheme) =>
     segmentBtn: {
       flex: 1,
       paddingVertical: 9,
+      paddingHorizontal: 4,
       borderRadius: 8,
       alignItems: 'center',
       justifyContent: 'center',
@@ -376,13 +391,13 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.buttonGlow,
     },
     segmentText: {
-      fontSize: 13.5,
+      fontSize: 13,
       color: t.text,
-      fontWeight: '400',
+      fontFamily: SwitzerFonts.regular,
     },
     segmentTextActive: {
       color: '#FFFFFF',
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     searchRow: {
       flexDirection: 'row',
@@ -454,8 +469,8 @@ const createStyles = (t: AppTheme) =>
       height: 26,
     },
     catChipLabel: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 14.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 15,
       color: t.text,
       flexShrink: 1,
     },
@@ -463,7 +478,7 @@ const createStyles = (t: AppTheme) =>
       color: BrandColors.primary,
     },
     sectionHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       color: t.text,
@@ -499,7 +514,7 @@ const createStyles = (t: AppTheme) =>
       gap: 6,
     },
     cardTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
       lineHeight: 20,
       color: t.text,
@@ -542,12 +557,12 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     emptyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 18,
       color: t.text,
     },
     emptySub: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: t.textMuted,
       textAlign: 'center',
       lineHeight: 20,

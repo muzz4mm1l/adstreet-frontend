@@ -14,7 +14,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow,
   BrandColors,
   Radii,
@@ -39,6 +38,7 @@ import {
   HOST_AVATAR,
   SpeakerMiniTile,
 } from './AdMeetParts';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface EventDetailViewProps {
   event: AdMeetEvent;
@@ -342,7 +342,7 @@ const createStyles = (t: AppTheme) =>
       marginTop: 14,
     },
     heroEventTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 21,
       lineHeight: 27,
       color: t.text,
@@ -358,7 +358,7 @@ const createStyles = (t: AppTheme) =>
       paddingHorizontal: 16,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       color: t.text,
       marginTop: 20,
@@ -393,8 +393,8 @@ const createStyles = (t: AppTheme) =>
       gap: 2,
     },
     agendaTitle: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 14.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 15,
       color: t.text,
     },
     agendaSpeaker: {
@@ -411,7 +411,7 @@ const createStyles = (t: AppTheme) =>
     },
     timePillText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     organizerCard: {
@@ -434,12 +434,12 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 8,
     },
     orgName: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 19,
       color: t.text,
     },
     orgQuote: {
-      fontSize: 12.5,
+      fontSize: 13,
       lineHeight: 18,
       color: t.textSecondary,
       textAlign: 'center',
@@ -460,8 +460,8 @@ const createStyles = (t: AppTheme) =>
       gap: 2,
     },
     audienceTitle: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 14.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 15,
       color: t.text,
     },
     audienceSub: {
@@ -478,7 +478,7 @@ const createStyles = (t: AppTheme) =>
     },
     agePillText: {
       fontSize: 12,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
     sponsorsCard: {
@@ -502,8 +502,8 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: t.surfaceAlt,
     },
     sponsorText: {
-      fontSize: 12.5,
-      fontWeight: '700',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
     tiersGrid: {
@@ -526,7 +526,7 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: t.scheme === 'dark' ? t.surfaceAlt : '#FFFFFF',
     },
     tierName: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 17,
       color: t.text,
     },
@@ -538,8 +538,8 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: t.surfaceAlt,
     },
     tierPriceText: {
-      fontSize: 12.5,
-      fontWeight: '700',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
     galleryRow: {
@@ -595,7 +595,7 @@ const createStyles = (t: AppTheme) =>
     },
     buyText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     sessionBtn: {
@@ -610,8 +610,8 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     sessionText: {
-      fontSize: 13.5,
-      fontWeight: '700',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
   });

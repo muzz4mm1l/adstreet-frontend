@@ -28,6 +28,7 @@ import {
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AdMeetHeader } from './AdMeetHeader';
 import { HOST_AVATAR } from './AdMeetParts';
+import { SwitzerFonts } from '@/constants/typography';
 
 const TIERS = ['Free Open Room', 'Ticketed VIP', 'Invite Only'] as const;
 
@@ -290,7 +291,7 @@ const createStyles = (t: AppTheme) =>
       justifyContent: 'center',
     },
     uploadHint: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: t.textSecondary,
     },
     pillInput: {
@@ -329,8 +330,8 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 11,
     },
     hostChipName: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     dateRow: {
@@ -388,8 +389,8 @@ const createStyles = (t: AppTheme) =>
       borderColor: BrandColors.primary,
     },
     tierChipText: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: t.textSecondary,
     },
     tierChipTextActive: {
@@ -410,7 +411,7 @@ const createStyles = (t: AppTheme) =>
     },
     createText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

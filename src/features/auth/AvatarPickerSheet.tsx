@@ -6,6 +6,7 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, Radii, SurfaceColors } from '@/constants/theme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export interface AvatarPickerSheetProps {
   visible: boolean;
@@ -138,14 +139,14 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 20,
     lineHeight: 26,
-    fontWeight: 'bold',
     color: SurfaceColors.textPrimary,
     textAlign: 'center',
-    fontFamily: Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' }),
+    fontFamily: SuisseFonts.worksBold,
     letterSpacing: -0.2,
+    includeFontPadding: false,
   },
   subheading: {
-    fontSize: 12.5,
+    fontSize: 13,
     lineHeight: 18,
     color: SurfaceColors.textSecondary,
     textAlign: 'center',
@@ -184,14 +185,14 @@ const styles = StyleSheet.create({
   rowTitle: {
     fontSize: 15,
     lineHeight: 20,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: SurfaceColors.textPrimary,
   },
   rowTitleDestructive: {
     color: BrandColors.primary,
   },
   rowSubtitle: {
-    fontSize: 11.5,
+    fontSize: 12,
     lineHeight: 16,
     color: SurfaceColors.textSecondary,
     marginTop: 1,
@@ -205,7 +206,7 @@ const styles = StyleSheet.create({
   },
   cancelText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: SurfaceColors.textSecondary,
   },
 });

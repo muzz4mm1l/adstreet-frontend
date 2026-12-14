@@ -17,7 +17,6 @@ import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
@@ -28,6 +27,7 @@ import {
   AdLeaksCategoryId,
 } from './adLeaksData';
 import { ModuleBannerHeader } from '@/components/ui/ModuleBannerHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface AdLeaksFeedViewProps {
   articles: AdLeaksArticle[];
@@ -186,7 +186,7 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
   const listHeader = (
     <>
       <ModuleBannerHeader
-        art={require('@/assets/images/leaks/adleaks-banner.jpg')}
+        art={require('@/assets/images/categories/adleaks.png')}
         bg="#F1771E"
         artTop="100%"
         accessibilityLabel="AdLeaks"
@@ -485,8 +485,8 @@ const createStyles = (t: AppTheme) => {
       flex: 1,
     },
     heroHeading: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 23.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 24,
       lineHeight: 30,
       letterSpacing: -0.7,
       includeFontPadding: false,
@@ -545,7 +545,7 @@ const createStyles = (t: AppTheme) => {
       height: 24,
     },
     chipLabel: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
       lineHeight: 20,
       letterSpacing: -0.4,
@@ -569,8 +569,8 @@ const createStyles = (t: AppTheme) => {
     },
     submittedBannerText: {
       flex: 1,
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: ink,
     },
     sectionHeaderRow: {
@@ -580,7 +580,7 @@ const createStyles = (t: AppTheme) => {
       marginTop: 4,
     },
     sectionHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       letterSpacing: -0.5,
@@ -592,7 +592,7 @@ const createStyles = (t: AppTheme) => {
     },
     resetText: {
       fontSize: 13,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ADLEAKS_PALETTE.accent,
     },
     topStoryCard: {
@@ -623,7 +623,7 @@ const createStyles = (t: AppTheme) => {
       marginTop: 2,
     },
     topStoryTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 19,
       lineHeight: 26,
       letterSpacing: -0.4,
@@ -631,7 +631,7 @@ const createStyles = (t: AppTheme) => {
       color: ink,
     },
     topStorySummary: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 19,
       color: isDark ? t.textSecondary : muted,
     },
@@ -654,7 +654,7 @@ const createStyles = (t: AppTheme) => {
       ...iosShadow(Shadows.card),
     },
     storyCardTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 18,
       lineHeight: 26,
       letterSpacing: -0.4,
@@ -681,8 +681,8 @@ const createStyles = (t: AppTheme) => {
     },
     readMoreBtnText: {
       color: '#FFFFFF',
-      fontSize: 13.5,
-      fontWeight: '600',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.semibold,
     },
     storyFooterMeta: {
       flex: 1,
@@ -703,14 +703,14 @@ const createStyles = (t: AppTheme) => {
     },
     tagPillText: {
       fontSize: 12,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     timeText: {
-      fontSize: 10.5,
+      fontSize: 11,
       color: muted,
     },
     authorText: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: muted,
       flexShrink: 1,
     },
@@ -726,12 +726,12 @@ const createStyles = (t: AppTheme) => {
       ...Shadows.card,
     },
     emptyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 17,
       color: ink,
     },
     emptySub: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: muted,
       textAlign: 'center',
       lineHeight: 19,
@@ -755,7 +755,7 @@ const createStyles = (t: AppTheme) => {
       justifyContent: 'space-between',
     },
     sheetTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 19,
       color: t.text,
     },
@@ -775,7 +775,7 @@ const createStyles = (t: AppTheme) => {
     sheetCtaText: {
       color: '#FFFFFF',
       fontSize: 15,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
   });
 };

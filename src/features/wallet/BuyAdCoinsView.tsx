@@ -9,7 +9,6 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import {
   BrandColors,
   iosShadow,
@@ -29,6 +28,7 @@ import {
 } from './walletData';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import Animated from 'react-native-reanimated';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
 
@@ -312,7 +312,7 @@ const createStyles = (t: AppTheme) =>
     },
     brandText: {
       fontSize: 12,
-      fontWeight: '800',
+      fontFamily: SwitzerFonts.black,
       letterSpacing: 1.4,
     },
     brandTextAd: {
@@ -322,7 +322,7 @@ const createStyles = (t: AppTheme) =>
       color: BrandColors.primary,
     },
     pageTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 25,
       color: t.text,
     },
@@ -348,13 +348,13 @@ const createStyles = (t: AppTheme) =>
       gap: 10,
     },
     balanceLabel: {
-      fontSize: 15.5,
-      fontWeight: '500',
+      fontSize: 16,
+      fontFamily: SwitzerFonts.medium,
       color: t.textSecondary,
     },
     balanceNum: {
       fontSize: 24,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
     packsRow: {
@@ -390,21 +390,21 @@ const createStyles = (t: AppTheme) =>
     },
     packBadgeText: {
       fontSize: 10,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     packCoins: {
       fontSize: 17,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
     packPrice: {
-      fontSize: 11.5,
-      fontWeight: '600',
+      fontSize: 12,
+      fontFamily: SwitzerFonts.semibold,
       color: t.textSecondary,
     },
     historyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       color: t.text,
       marginTop: 6,

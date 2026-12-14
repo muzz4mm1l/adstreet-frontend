@@ -4,11 +4,11 @@ import { Text } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import { DisplayFont } from '@/constants/fonts';
 import { Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { JOBPOST_PALETTE } from './PostJobHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const MONTHS_SHORT = [
   'Jan',
@@ -486,7 +486,7 @@ const createStyles = (t: AppTheme) => {
       justifyContent: 'space-between',
     },
     sheetTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 19,
       color: t.text,
     },
@@ -508,13 +508,13 @@ const createStyles = (t: AppTheme) => {
       borderColor: JOBPOST_PALETTE.accent,
     },
     presetText: {
-      fontSize: 12.5,
-      fontWeight: '500',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.medium,
       color: t.textSecondary,
     },
     presetTextActive: {
       color: JOBPOST_PALETTE.accent,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     navBarRow: {
       flexDirection: 'row',
@@ -550,8 +550,8 @@ const createStyles = (t: AppTheme) => {
       justifyContent: 'center',
     },
     monthLabel: {
-      fontSize: 14.5,
-      fontWeight: '600',
+      fontSize: 15,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     yearBadgeBtn: {
@@ -563,8 +563,8 @@ const createStyles = (t: AppTheme) => {
       alignItems: 'center',
     },
     yearLabel: {
-      fontSize: 14.5,
-      fontWeight: '600',
+      fontSize: 15,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     calendarWrap: {
@@ -581,7 +581,7 @@ const createStyles = (t: AppTheme) => {
     },
     weekText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.textMuted,
     },
     rowsStack: {
@@ -614,16 +614,16 @@ const createStyles = (t: AppTheme) => {
     },
     dayText: {
       fontSize: 14,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: t.text,
     },
     dayTextToday: {
       color: JOBPOST_PALETTE.accent,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     dayTextSelected: {
       color: '#FFFFFF',
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
     },
     dayTextDisabled: {
       color: t.textMuted,
@@ -658,7 +658,7 @@ const createStyles = (t: AppTheme) => {
     },
     monthTileText: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     monthTileTextActive: {
@@ -684,8 +684,8 @@ const createStyles = (t: AppTheme) => {
       borderColor: JOBPOST_PALETTE.accent,
     },
     yearChipText: {
-      fontSize: 13.5,
-      fontWeight: '600',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.semibold,
       color: t.textSecondary,
     },
     yearChipTextActive: {

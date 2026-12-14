@@ -18,6 +18,7 @@ import { HapticPressable } from '@/components/ui/HapticPressable';
 import { AppTheme, withAlpha } from '@/theme/colors';
 import { REGIONS, Region, setRegion, useRegion } from '@/theme/regionStore';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface Anchor {
   x: number;
@@ -169,7 +170,7 @@ export const RegionSelector: React.FC = () => {
 const createStyles = (t: AppTheme) =>
   StyleSheet.create({
     block: { marginBottom: 14, gap: 8 },
-    label: { fontSize: 12, fontWeight: '600', letterSpacing: 0.4, color: t.textMuted, paddingStart: 14 },
+    label: { fontFamily: SuisseFonts.worksRegular, fontSize: 16, letterSpacing: -0.6, color: t.textMuted, paddingStart: 10 },
     pill: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -181,12 +182,12 @@ const createStyles = (t: AppTheme) =>
       borderColor: t.border,
     },
     flag: { fontSize: 20 },
-    city: { flex: 1, fontSize: 16, fontWeight: '600', color: t.text },
+    city: { flex: 1, fontFamily: SwitzerFonts.semibold, fontSize: 16, letterSpacing: -0.3, color: t.text },
     popWrap: { position: 'absolute' },
     pop: { padding: POP_PAD },
     row: { flexDirection: 'row', alignItems: 'center', gap: 10, height: ROW_H, paddingHorizontal: 12 },
     rowSep: {},
     rowOn: { backgroundColor: withAlpha(t.primary, 0.12) },
-    rowText: { flex: 1, fontSize: 15.5, fontWeight: '500', color: t.text },
-    rowTextOn: { fontWeight: '700' },
+    rowText: { flex: 1, fontFamily: SwitzerFonts.medium, fontSize: 16, color: t.text },
+    rowTextOn: { fontFamily: SwitzerFonts.bold },
   });

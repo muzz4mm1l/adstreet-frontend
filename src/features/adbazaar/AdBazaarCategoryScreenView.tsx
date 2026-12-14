@@ -29,7 +29,6 @@ import {
 } from '@/components/navigation/SwipeBackContainer';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
@@ -46,6 +45,7 @@ import {
   AdBazaarSortOption,
   toAdBazaarJobListing,
 } from './adBazaarData';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 /** Last vertical scroll offset so the frozen back-preview matches the live scroll position. */
 let lastScrollY = 0;
@@ -287,7 +287,6 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
         {/* Same header row as Home / AdBazaar (shared component) */}
         <HomeTopBar
           tone="onLight"
-          ink={isDark ? theme.text : CATEGORY_PALETTE.ink}
           onBack={handleHeaderBack}
           onOpenSearch={() => setSearchOpen((prev) => !prev)}
           onOpenNotifications={() => setNotificationsOpen(true)}
@@ -634,15 +633,15 @@ const createStyles = (t: AppTheme) => {
       height: 30,
     },
     brandText: {
-      fontSize: 11.5,
+      fontSize: 12,
       letterSpacing: 2.0,
     },
     brandTextAd: {
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: CATEGORY_PALETTE.brandAd,
     },
     brandTextStreet: {
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: CATEGORY_PALETTE.brandStreet,
     },
     notificationDot: {
@@ -673,7 +672,7 @@ const createStyles = (t: AppTheme) => {
     },
     coinCount: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ink,
     },
     adBazaarBadgeWrap: {
@@ -697,7 +696,7 @@ const createStyles = (t: AppTheme) => {
       height: 43,
     },
     categoryHeroTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       lineHeight: 30,
       letterSpacing: -0.6,
@@ -735,7 +734,7 @@ const createStyles = (t: AppTheme) => {
     },
     sortingTextActive: {
       color: ink,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     filterBtn: {
       width: 45,
@@ -787,7 +786,7 @@ const createStyles = (t: AppTheme) => {
       marginBottom: 4,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       letterSpacing: -0.5,
@@ -798,8 +797,8 @@ const createStyles = (t: AppTheme) => {
       color: CATEGORY_PALETTE.accent,
     },
     viewAllLink: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: CATEGORY_PALETTE.accent,
       textDecorationLine: 'underline',
       paddingBottom: 2,
@@ -828,7 +827,7 @@ const createStyles = (t: AppTheme) => {
       gap: 8,
     },
     jobTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       lineHeight: 25,
       letterSpacing: -0.4,
@@ -836,7 +835,7 @@ const createStyles = (t: AppTheme) => {
       color: ink,
     },
     jobCompany: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: t.textSecondary,
     },
     locationRow: {
@@ -867,10 +866,10 @@ const createStyles = (t: AppTheme) => {
     },
     tagPillText: {
       fontSize: 12,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     postedText: {
-      fontSize: 10.5,
+      fontSize: 11,
       color: muted,
     },
     budgetGlassPill: {
@@ -884,12 +883,12 @@ const createStyles = (t: AppTheme) => {
       borderColor: isDark ? t.border : '#F0E3E4',
     },
     budgetLabelText: {
-      fontSize: 10.5,
+      fontSize: 11,
       color: muted,
     },
     budgetValueText: {
-      fontSize: 10.5,
-      fontWeight: '600',
+      fontSize: 11,
+      fontFamily: SwitzerFonts.semibold,
       color: ink,
     },
     applyBtn: {
@@ -907,7 +906,7 @@ const createStyles = (t: AppTheme) => {
     applyBtnText: {
       color: '#FFFFFF',
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     emptyCard: {
       marginHorizontal: 16,
@@ -922,7 +921,7 @@ const createStyles = (t: AppTheme) => {
       ...Shadows.card,
     },
     emptyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 18,
       color: ink,
       textAlign: 'center',
@@ -954,7 +953,7 @@ const createStyles = (t: AppTheme) => {
       gap: 12,
     },
     sheetTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 19,
       color: t.text,
     },
@@ -981,11 +980,11 @@ const createStyles = (t: AppTheme) => {
       borderColor: CATEGORY_PALETTE.accent,
     },
     sheetOptionText: {
-      fontSize: 14.5,
+      fontSize: 15,
       color: t.text,
     },
     sheetOptionTextSelected: {
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: CATEGORY_PALETTE.accent,
     },
     sheetChipsWrap: {
@@ -1009,11 +1008,11 @@ const createStyles = (t: AppTheme) => {
       borderColor: t.border,
     },
     sheetChipText: {
-      fontSize: 13.5,
+      fontSize: 14,
     },
     sheetChipTextActive: {
       color: '#FFFFFF',
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     sheetChipTextIdle: {
       color: t.text,
@@ -1029,7 +1028,7 @@ const createStyles = (t: AppTheme) => {
     sheetPrimaryBtnText: {
       color: '#FFFFFF',
       fontSize: 15,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
   });
 };

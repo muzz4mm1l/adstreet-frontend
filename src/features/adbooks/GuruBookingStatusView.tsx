@@ -7,7 +7,6 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -21,6 +20,7 @@ import {
 import { AdBooksHeader } from './AdBooksHeader';
 import { BookingSummaryHeroCard, CALENDAR_3D } from './AdBooksParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface GuruBookingStatusViewProps {
   guru: AdBooksGuru;
@@ -182,7 +182,7 @@ const createStyles = (t: AppTheme) =>
       height: 78,
     },
     statusHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 21,
       color: t.text,
     },
@@ -194,7 +194,7 @@ const createStyles = (t: AppTheme) =>
     },
     statusBadgeText: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: BrandColors.primary,
     },
     statusBadgeCancelled: {
@@ -219,8 +219,8 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     cancelText: {
-      fontSize: 15.5,
-      fontWeight: '700',
+      fontSize: 16,
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
     contactBtn: {
@@ -237,8 +237,8 @@ const createStyles = (t: AppTheme) =>
       elevation: 4,
     },
     contactText: {
-      fontSize: 15.5,
-      fontWeight: '700',
+      fontSize: 16,
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

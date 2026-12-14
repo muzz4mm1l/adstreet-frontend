@@ -7,6 +7,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { SwitzerFonts } from '@/constants/typography';
 
 export interface ShelfItem {
   id: string;
@@ -77,7 +78,7 @@ const createStyles = (t: AppTheme) =>
   heading: {
     fontSize: 18,
     lineHeight: 27,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: t.text,
     paddingHorizontal: 20,
     marginBottom: 12,
@@ -105,9 +106,9 @@ const createStyles = (t: AppTheme) =>
   },
   caption: {
     marginTop: 8,
-    fontSize: 14.5,
+    fontSize: 15,
     lineHeight: 20,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     textAlign: 'center',
     color: t.text,
   },

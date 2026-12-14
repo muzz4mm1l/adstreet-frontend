@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Dimensions } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { HapticPressable } from '@/components/ui/HapticPressable';
@@ -9,8 +9,8 @@ import {
   SignaturePastelGradient,
   SurfaceColors,
 } from '@/constants/theme';
+import { SwitzerFonts } from '@/constants/typography';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export interface RoleCardProps {
   title: string;
@@ -85,12 +85,12 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: '500',
+    fontFamily: SwitzerFonts.medium,
     color: SurfaceColors.textPrimary,
     letterSpacing: -0.1,
   },
   selectedTitle: {
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: SurfaceColors.textPrimary,
   },
 });

@@ -22,17 +22,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { AnimationPresets, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { TALENT_PROFILE, TalentPortfolioItem } from './jobPostData';
 import { JOBPOST_PALETTE, PostJobHeader } from './PostJobHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
-type ProfileTab = 'about' | 'services' | 'portfolio' | 'reviews';
+type ProfileTab = 'services' | 'about' | 'portfolio' | 'reviews';
 const PROFILE_TABS: { id: ProfileTab; label: string }[] = [
-  { id: 'about', label: 'About' },
   { id: 'services', label: 'Services' },
+  { id: 'about', label: 'About' },
   { id: 'portfolio', label: 'Portfolio' },
   { id: 'reviews', label: 'Reviews' },
 ];
@@ -45,6 +45,12 @@ interface TalentProfileViewProps {
   headerExtra?: React.ReactNode;
   /** Overrides the displayed provider name (the sender of a proposal). */
   providerName?: string;
+  /** Optional city override when opened from AdBazaar freelancer cards. */
+  providerCity?: string;
+  /** Optional bio override when opened from AdBazaar freelancer cards. */
+  providerBio?: string;
+  /** Optional rating override so the detail view matches the outer freelancer card. */
+  providerRating?: string | number;
 }
 
 /** Talent / Creator Profile with About | Services | Portfolio | Reviews tabs (Figma 208:1117..1542). */
@@ -54,8 +60,13 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
   onOpenNotifications,
   headerExtra,
   providerName,
+  providerCity,
+  providerBio,
+  providerRating,
 }) => {
   const displayName = providerName ?? TALENT_PROFILE.name;
+  const displayLocation = providerCity ?? TALENT_PROFILE.location;
+  const displayAbout = providerBio ? [providerBio, ...TALENT_PROFILE.aboutParagraphs.slice(1)] : TALENT_PROFILE.aboutParagraphs;
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -63,7 +74,7 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
   const isDark = theme.scheme === 'dark';
   const sticky = useStickyBar(220);
 
-  const [activeTab, setActiveTab] = useState<ProfileTab>('about');
+  const [activeTab, setActiveTab] = useState<ProfileTab>('services');
   const [tabWidth, setTabWidth] = useState(86);
   const pillX = useSharedValue(0);
 
@@ -123,17 +134,26 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
                 <Text style={styles.profileName} numberOfLines={1}>
                   {displayName}
                 </Text>
-                <View style={styles.rankBadgeBox}>
-                  <Image
-                    source={TALENT_PROFILE.rankBadge}
-                    style={styles.rankBadgeImg}
-                    contentFit="contain"
-                  />
-                </View>
+                {providerRating != null ? (
+                  <View style={styles.ratingBadgeBox}>
+                    <Ionicons name="star" size={12} color="#F59E0B" />
+                    <Text style={styles.ratingBadgeText}>
+                      {typeof providerRating === 'number' ? providerRating.toFixed(1) : providerRating}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={styles.rankBadgeBox}>
+                    <Image
+                      source={TALENT_PROFILE.rankBadge}
+                      style={styles.rankBadgeImg}
+                      contentFit="contain"
+                    />
+                  </View>
+                )}
               </View>
               <View style={styles.locationRow}>
                 <Ionicons name="location" size={12} color={JOBPOST_PALETTE.accent} />
-                <Text style={styles.locationText}>{TALENT_PROFILE.location}</Text>
+                <Text style={styles.locationText}>{displayLocation}</Text>
               </View>
             </View>
           </View>
@@ -211,7 +231,7 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
             key="panel-about"
             entering={reduceMotion ? undefined : FadeIn.duration(200)}
             style={styles.panelWrap}>
-            {TALENT_PROFILE.aboutParagraphs.map((para, idx) => (
+            {displayAbout.map((para, idx) => (
               <Text key={idx} style={styles.aboutText}>
                 {para}
               </Text>
@@ -482,7 +502,7 @@ const createStyles = (t: AppTheme) => {
       gap: 10,
     },
     profileName: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       lineHeight: 24,
       letterSpacing: -0.5,
@@ -508,8 +528,28 @@ const createStyles = (t: AppTheme) => {
       gap: 4,
     },
     locationText: {
+      fontFamily: SwitzerFonts.regular,
       fontSize: 12,
       color: muted,
+      includeFontPadding: false,
+    },
+    ratingBadgeBox: {
+      height: 28,
+      paddingHorizontal: 8,
+      borderRadius: 8,
+      backgroundColor: isDark ? t.surfaceAlt : 'rgba(255, 255, 255, 0.72)',
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 4,
+      ...iosShadow(Shadows.card),
+    },
+    ratingBadgeText: {
+      fontFamily: SwitzerFonts.semibold,
+      fontSize: 12,
+      color: ink,
+      fontVariant: ['tabular-nums'],
+      includeFontPadding: false,
     },
     profileActionsRow: {
       flexDirection: 'row',
@@ -531,7 +571,7 @@ const createStyles = (t: AppTheme) => {
     hireBtnText: {
       color: '#FFFFFF',
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     chatIconBtn: {
       width: 37,
@@ -577,13 +617,13 @@ const createStyles = (t: AppTheme) => {
       justifyContent: 'center',
     },
     tabText: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: ink,
-      fontWeight: '400',
+      fontFamily: SwitzerFonts.regular,
     },
     tabTextActive: {
       color: '#FFFFFF',
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     panelWrap: {
       paddingHorizontal: 16,
@@ -609,7 +649,7 @@ const createStyles = (t: AppTheme) => {
       ...Shadows.card,
     },
     cardSerifTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       lineHeight: 26,
       letterSpacing: -0.4,
@@ -617,7 +657,7 @@ const createStyles = (t: AppTheme) => {
       color: ink,
     },
     cardBodyText: {
-      fontSize: 12.5,
+      fontSize: 13,
       lineHeight: 18,
       color: isDark ? t.textSecondary : muted,
     },
@@ -637,12 +677,12 @@ const createStyles = (t: AppTheme) => {
       borderColor: glassBorder,
     },
     metaLabel: {
-      fontSize: 10.5,
+      fontSize: 11,
       color: muted,
     },
     metaValue: {
       fontSize: 11,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ink,
     },
     portfolioGrid: {
@@ -667,8 +707,8 @@ const createStyles = (t: AppTheme) => {
       ...Shadows.card,
     },
     portfolioTitle: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 15.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 16,
       lineHeight: 20,
       letterSpacing: -0.3,
       includeFontPadding: false,
@@ -681,7 +721,7 @@ const createStyles = (t: AppTheme) => {
       gap: 8,
     },
     reviewAuthor: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 16,
       lineHeight: 22,
       includeFontPadding: false,
@@ -707,7 +747,7 @@ const createStyles = (t: AppTheme) => {
       gap: 12,
     },
     sheetTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 19,
       color: t.text,
     },
@@ -739,7 +779,7 @@ const createStyles = (t: AppTheme) => {
     sheetPrimaryText: {
       color: '#FFFFFF',
       fontSize: 15,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     sheetPortfolioPreview: {
       width: '100%',

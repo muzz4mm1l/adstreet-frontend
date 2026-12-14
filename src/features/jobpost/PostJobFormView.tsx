@@ -24,7 +24,6 @@ import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { fetchCategoriesByType } from '@/services/api/admin.service';
-import { DisplayFont } from '@/constants/fonts';
 import { Radii, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
@@ -37,6 +36,7 @@ import {
 } from './jobPostData';
 import { CalendarPickerSheet } from './CalendarPickerSheet';
 import { JOBPOST_PALETTE, PostJobHeader } from './PostJobHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 type PickerField = 'category' | 'duration' | 'budget' | 'validTillDate' | null;
 
@@ -566,7 +566,7 @@ const createStyles = (t: AppTheme) => {
       gap: 12,
     },
     screenTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       lineHeight: 30,
       letterSpacing: -0.6,
@@ -584,7 +584,7 @@ const createStyles = (t: AppTheme) => {
     },
     listingsLinkText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: JOBPOST_PALETTE.accent,
     },
     formContainer: {
@@ -638,13 +638,13 @@ const createStyles = (t: AppTheme) => {
     },
     textInput: {
       flex: 1,
-      fontSize: 15.5,
+      fontSize: 16,
       color: ink,
       paddingVertical: 0,
     },
     pickerText: {
       flex: 1,
-      fontSize: 15.5,
+      fontSize: 16,
       color: ink,
     },
     placeholderText: {
@@ -661,7 +661,7 @@ const createStyles = (t: AppTheme) => {
     },
     multilineInput: {
       minHeight: 64,
-      fontSize: 15.5,
+      fontSize: 16,
       color: ink,
       paddingVertical: 0,
     },
@@ -677,8 +677,8 @@ const createStyles = (t: AppTheme) => {
       gap: 10,
     },
     checkboxLabel: {
-      fontSize: 14.5,
-      fontWeight: '500',
+      fontSize: 15,
+      fontFamily: SwitzerFonts.medium,
       color: ink,
     },
     errorRow: {
@@ -690,7 +690,7 @@ const createStyles = (t: AppTheme) => {
     errorText: {
       fontSize: 13,
       color: JOBPOST_PALETTE.accent,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       flex: 1,
     },
     reviewBtn: {
@@ -709,7 +709,7 @@ const createStyles = (t: AppTheme) => {
     reviewBtnText: {
       color: '#FFFFFF',
       fontSize: 16,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     sheetBody: {
       borderTopLeftRadius: 24,
@@ -725,7 +725,7 @@ const createStyles = (t: AppTheme) => {
       justifyContent: 'space-between',
     },
     sheetTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 19,
       color: t.text,
     },
@@ -747,12 +747,12 @@ const createStyles = (t: AppTheme) => {
       borderColor: JOBPOST_PALETTE.accent,
     },
     sheetOptionText: {
-      fontSize: 14.5,
+      fontSize: 15,
       color: t.text,
     },
     sheetOptionTextSelected: {
       color: JOBPOST_PALETTE.accent,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
   });
 };

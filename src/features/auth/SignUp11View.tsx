@@ -12,6 +12,7 @@ import * as Haptics from 'expo-haptics';
 import { SocialButton, SocialProvider } from './SocialButton';
 import { GradientButton } from '@/components/ui/GradientButton';
 import { BrandColors, Radii, Shadows } from '@/constants/theme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 
@@ -70,15 +71,9 @@ export const SignUp11View: React.FC<SignUp11ViewProps> = ({
       <View style={styles.formGroup}>
         {/* Email Input */}
         <View style={styles.inputWrapper}>
-          <Ionicons
-            name="mail-outline"
-            size={18}
-            color="#94A3B8"
-            style={styles.leftInputIcon}
-          />
           <TextInput
-            style={[styles.input, styles.inputWithLeftIcon]}
-            placeholder="abc@gmail.com"
+            style={styles.input}
+            placeholder="Email address"
             placeholderTextColor={theme.textMuted}
             value={email}
             onChangeText={onChangeEmail}
@@ -90,12 +85,6 @@ export const SignUp11View: React.FC<SignUp11ViewProps> = ({
 
         {/* Password Input with Eye Toggle */}
         <View style={styles.inputWrapper}>
-          <Ionicons
-            name="lock-closed-outline"
-            size={18}
-            color="#94A3B8"
-            style={styles.leftInputIcon}
-          />
           <TextInput
             style={[styles.input, styles.passwordInput]}
             placeholder="Password"
@@ -114,7 +103,7 @@ export const SignUp11View: React.FC<SignUp11ViewProps> = ({
             <Ionicons
               name={showPassword ? 'eye-outline' : 'eye-off-outline'}
               size={18}
-              color={theme.textMuted}
+              color={BrandColors.primary}
             />
           </TouchableOpacity>
         </View>
@@ -131,14 +120,6 @@ export const SignUp11View: React.FC<SignUp11ViewProps> = ({
         </View>
       </View>
 
-      {/* Primary Sign In CTA with Red Gradient & Arrow */}
-      <GradientButton
-        title="Sign in"
-        showArrow={true}
-        onPress={handleSignIn}
-        style={styles.ctaButtonWrapper}
-      />
-
       {/* Divider */}
       <View style={styles.dividerRow}>
         <View style={styles.dividerLine} />
@@ -146,7 +127,7 @@ export const SignUp11View: React.FC<SignUp11ViewProps> = ({
         <View style={styles.dividerLine} />
       </View>
 
-      {/* Social Login Options (Apple removed) */}
+      {/* Social Login Options (Apple ignored) */}
       <View style={styles.socialGroup}>
         <SocialButton provider="google" onPress={() => onSocialLogin('google')} />
         <SocialButton
@@ -155,6 +136,14 @@ export const SignUp11View: React.FC<SignUp11ViewProps> = ({
         />
       </View>
 
+      {/* Primary Sign In CTA */}
+      <GradientButton
+        title="Sign in"
+        showArrow={false}
+        onPress={handleSignIn}
+        style={styles.ctaButtonWrapper}
+      />
+
       {/* Don't have an account Link */}
       <View style={styles.footerRow}>
         <Text style={styles.footerText}>Don't have an account? </Text>
@@ -162,7 +151,7 @@ export const SignUp11View: React.FC<SignUp11ViewProps> = ({
           onPress={handleSignUp}
           activeOpacity={0.7}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          style={{ paddingVertical: 6, paddingHorizontal: 4 }}>
+          style={{ paddingHorizontal: 4 }}>
           <Text style={styles.footerLink}>Sign up</Text>
         </TouchableOpacity>
       </View>
@@ -178,37 +167,33 @@ const createStyles = (t: AppTheme) =>
   },
   titleSection: {
     alignItems: 'center',
-    // Same height on every auth screen so the first text box always sits at the same y.
-    minHeight: AUTH_TITLE_HEIGHT,
-    marginBottom: AUTH_TITLE_GAP,
+    marginBottom: 24,
   },
   heading: {
+    fontFamily: SuisseFonts.worksMedium,
     fontSize: 24,
-    lineHeight: 32,
-    fontWeight: 'bold',
-    color: t.text,
+    lineHeight: 30,
+    letterSpacing: -1.5,
+    color: '#3A3A3A',
     textAlign: 'center',
-    fontFamily: Platform.select({
-      ios: 'Georgia',
-      android: 'serif',
-      default: 'serif',
-    }),
-    letterSpacing: -0.2,
+    includeFontPadding: false,
   },
   subtitle: {
-    fontSize: 12.5,
-    lineHeight: 18,
+    fontFamily: SwitzerFonts.regular,
+    fontSize: 13,
+    lineHeight: 19,
     color: t.textSecondary,
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: 14,
     paddingHorizontal: 16,
+    includeFontPadding: false,
   },
   formGroup: {
-    marginBottom: 12,
+    marginBottom: 0,
   },
   inputWrapper: {
     position: 'relative',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   leftInputIcon: {
     position: 'absolute',
@@ -221,7 +206,7 @@ const createStyles = (t: AppTheme) =>
     backgroundColor: t.surface,
     borderRadius: Radii.pill,
     paddingHorizontal: 20,
-    fontSize: 14.5,
+    fontSize: 15,
     color: t.text,
     borderWidth: 1,
     borderColor: t.border,
@@ -231,7 +216,6 @@ const createStyles = (t: AppTheme) =>
     paddingStart: 46,
   },
   passwordInput: {
-    paddingStart: 46,
     paddingEnd: 50,
   },
   eyeButton: {
@@ -241,27 +225,27 @@ const createStyles = (t: AppTheme) =>
   },
   forgotPasswordRow: {
     alignItems: 'flex-end',
-    marginTop: 4,
-    marginBottom: 4,
+    marginTop: 0,
+    marginBottom: 0,
     paddingEnd: 2,
     zIndex: 20,
     elevation: 5,
   },
   forgotPasswordButton: {
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    paddingVertical: 0,
+    paddingHorizontal: 0,
     zIndex: 20,
   },
   forgotPasswordText: {
-    fontSize: 12.5,
-    color: '#ED1C24',
-    fontWeight: '600',
+    fontSize: 12,
+    color: t.textSecondary,
+    fontFamily: SwitzerFonts.medium,
   },
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 16,
+    marginVertical: 24,
   },
   dividerLine: {
     flex: 1,
@@ -278,7 +262,7 @@ const createStyles = (t: AppTheme) =>
   },
   ctaButtonWrapper: {
     width: '100%',
-    marginBottom: 16,
+    marginBottom: 24,
   },
   footerRow: {
     flexDirection: 'row',
@@ -291,7 +275,8 @@ const createStyles = (t: AppTheme) =>
   },
   footerLink: {
     fontSize: 13,
-    fontWeight: 'bold',
+    fontFamily: SwitzerFonts.semibold,
     color: BrandColors.primary,
+    textDecorationLine: 'underline',
   },
 });

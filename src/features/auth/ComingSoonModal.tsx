@@ -11,6 +11,7 @@ import { FontAwesome5, FontAwesome } from '@expo/vector-icons';
 import Animated, { FadeIn, FadeOut, ZoomIn, ZoomOut } from 'react-native-reanimated';
 import { SocialProvider } from './SocialButton';
 import { Radii, Shadows, SurfaceColors } from '@/constants/theme';
+import { SuisseFonts } from '@/constants/typography';
 
 interface ComingSoonModalProps {
   visible: boolean;
@@ -119,14 +120,10 @@ const styles = StyleSheet.create({
   },
   comingSoonText: {
     fontSize: 20,
-    fontWeight: '700',
     color: SurfaceColors.textPrimary,
     textAlign: 'center',
-    fontFamily: Platform.select({
-      ios: 'Georgia',
-      android: 'serif',
-      default: 'serif',
-    }),
+    fontFamily: SuisseFonts.worksBold,
     letterSpacing: -0.2,
+    includeFontPadding: false,
   },
 });

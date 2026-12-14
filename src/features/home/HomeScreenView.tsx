@@ -62,12 +62,11 @@ import {
   OpportunitiesSection,
   SessionsSection,
 } from './HomeSections';
-import { DisplayFont } from '@/constants/fonts';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 /** Categories that are not available yet get the animated lock overlay. */
 // Locks are switched off for now, so every category counts as unlocked. To bring the locks back,
 // restore the list below and un-comment the <LockedOverlay /> block and its import.
@@ -87,7 +86,7 @@ const CARD_ASPECT: Record<string, number> = {
   adread: 1.72,
   adpro: 3.657,
 };
-const CARD_WIDTH = Math.floor((SCREEN_WIDTH - 20 * 2 - CARD_GAP) / 2);
+const cardWidth = () => Math.floor((Dimensions.get('window').width - 20 * 2 - CARD_GAP) / 2);
 
 export interface HeaderBanner {
   id: string;
@@ -582,9 +581,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
 
               {/* Top Bar: Menu, Brand Badge, Actions (shared with Global Search) */}
               <HomeTopBar
-                tone="onLight"
-                ink="#111111"
-                chipColor="rgba(255, 255, 255, 0.5)"
+                tone="onBrand"
                 onOpenMenu={openMenu}
                 onOpenSearch={openGlobalSearch}
                 onOpenNotifications={() => {
@@ -626,32 +623,30 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                       {cat.type === 'adbazaar' ? (
                         // The ADBAZAAR card artwork (striped awning, dual-tone badge, and subtitle)
                         <Image
-                          source={require('@/assets/images/categories/adbazaar-card.webp')}
+                          source={require('@/assets/images/categories/adbazaar-card.png')}
                           style={StyleSheet.absoluteFill}
                           contentFit="cover"
                         />
                       ) : cat.type === 'adleaks' ? (
                         // The ADLEAKS card artwork (world map silhouette, newspaper, dual-tone badge, and subtitle)
                         <Image
-                          source={require('@/assets/images/categories/adleaks-card.webp')}
+                          source={require('@/assets/images/categories/adleaks-card.png')}
                           style={StyleSheet.absoluteFill}
                           contentFit="cover"
                         />
                       ) : cat.type === 'adbooks' ? (
                         // The ADBOOKS card artwork (contact icons, dual-tone badge, and subtitle)
                         <Image
-                          source={require('@/assets/images/adbooks/adbooks-banner.jpg')}
+                          source={require('@/assets/images/categories/adbooks-card.png')}
                           style={StyleSheet.absoluteFill}
                           contentFit="cover"
-                          contentPosition={{ top: '100%' }}
                         />
                       ) : cat.type === 'admeet' ? (
                         // The ADMEET card artwork (people networking illustration, badge, and subtitle)
                         <Image
-                          source={require('@/assets/images/admeet/admeet-card.jpg')}
+                          source={require('@/assets/images/categories/admeet.png')}
                           style={StyleSheet.absoluteFill}
                           contentFit="cover"
-                          contentPosition={{ top: '100%' }}
                         />
                       ) : cat.type === 'adpro' ? (
                         // Full-width ADPRO SERVICES banner card (logo + tagline artwork)
@@ -665,8 +660,8 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                         <Image
                           source={
                             cat.type === 'adguru'
-                              ? require('@/assets/images/adguru/adguru-card.jpg')
-                              : require('@/assets/images/adread/adread-card.jpg')
+                              ? require('@/assets/images/categories/adguru-card.png')
+                              : require('@/assets/images/categories/adread-card.png')
                           }
                           style={StyleSheet.absoluteFill}
                           contentFit="cover"
@@ -953,7 +948,7 @@ const createStyles = (t: AppTheme) =>
     compactBrandText: {
       color: '#FFFFFF',
       fontSize: 14,
-      fontWeight: '800',
+      fontFamily: SwitzerFonts.black,
       letterSpacing: 1.4,
     },
     topButtonWrap: {
@@ -1025,15 +1020,15 @@ const createStyles = (t: AppTheme) =>
       height: 30,
     },
     brandText: {
-      fontSize: 11.5,
+      fontSize: 12,
       letterSpacing: 2.0,
     },
     brandTextAd: {
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#111827',
     },
     brandTextStreet: {
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: '#4B5563',
     },
     rightActionsGroup: {
@@ -1067,7 +1062,7 @@ const createStyles = (t: AppTheme) =>
     coinCount: {
       color: '#FFFFFF',
       fontSize: 15,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     bannerCarouselContainer: {
       marginTop: 18,
@@ -1127,7 +1122,7 @@ const createStyles = (t: AppTheme) =>
       fontSize: 26,
       lineHeight: 32,
       color: t.text,
-      fontFamily: DisplayFont.bold,
+      fontFamily: SuisseFonts.worksMedium,
       letterSpacing: -0.2,
       marginBottom: 12,
     },
@@ -1137,7 +1132,7 @@ const createStyles = (t: AppTheme) =>
       justifyContent: 'space-between',
     },
     cardWrapper: {
-      width: CARD_WIDTH,
+      width: cardWidth(),
       marginBottom: CARD_GAP,
     },
     sectionDivider: {
@@ -1182,14 +1177,14 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.card,
     },
     categoryBadgeText: {
-      fontSize: 11.5,
-      fontWeight: '800',
+      fontSize: 12,
+      fontFamily: SwitzerFonts.black,
       letterSpacing: 0.8,
     },
     cardSubtitle: {
       fontSize: 11,
       color: 'rgba(255, 255, 255, 0.95)',
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       marginTop: 6,
       textAlign: 'center',
     },
@@ -1325,7 +1320,7 @@ const createStyles = (t: AppTheme) =>
     activeHomeText: {
       color: '#0F172A',
       fontSize: 13,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
     },
     centerAddButton: {
       width: 44,

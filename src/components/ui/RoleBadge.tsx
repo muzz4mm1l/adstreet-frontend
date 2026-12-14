@@ -6,6 +6,7 @@ import { BrandColors } from '@/constants/theme';
 import { useUserRole } from '@/store/userRole';
 import { AppTheme } from '@/theme/colors';
 import { useThemedStyles } from '@/theme/useAppTheme';
+import { SwitzerFonts } from '@/constants/typography';
 
 /** Small pill showing which side of AdStreet the account is on: Job Seeker or Job Provider. */
 export const RoleBadge: React.FC = () => {
@@ -41,8 +42,8 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: t.primaryTint,
     },
     text: {
-      fontSize: 11.5,
-      fontWeight: '700',
+      fontSize: 12,
+      fontFamily: SwitzerFonts.bold,
       color: t.scheme === 'dark' ? t.text : BrandColors.primary,
     },
   });

@@ -9,6 +9,7 @@ import {
   SignaturePastelGradient,
   SurfaceColors,
 } from '@/constants/theme';
+import { SwitzerFonts } from '@/constants/typography';
 
 export interface LanguageCardProps {
   label: string;
@@ -93,16 +94,16 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: '500',
+    fontFamily: SwitzerFonts.medium,
     color: SurfaceColors.textPrimary,
     letterSpacing: -0.1,
   },
   rtlTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
   },
   selectedTitle: {
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: SurfaceColors.textPrimary,
   },
   sublabel: {

@@ -5,6 +5,7 @@ import { Image, type ImageSource } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
+import { SwitzerFonts } from '@/constants/typography';
 
 interface ModuleBannerHeaderProps {
   /** The module's card artwork (same image as its Home card). */
@@ -111,7 +112,7 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: SwitzerFonts.bold,
     color: '#FFFFFF',
   },
   content: {

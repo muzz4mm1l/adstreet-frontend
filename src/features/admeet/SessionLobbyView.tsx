@@ -7,7 +7,6 @@ import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -26,6 +25,7 @@ import {
   HOST_AVATAR,
   VERIFIED_BADGE,
 } from './AdMeetParts';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface SessionLobbyViewProps {
   event: AdMeetEvent;
@@ -180,7 +180,7 @@ const createStyles = (t: AppTheme) =>
       gap: 14,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 21,
       color: t.text,
     },
@@ -210,7 +210,7 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     hostName: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 19,
       color: t.text,
     },
@@ -250,9 +250,9 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     reminderText: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: t.text,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     buyBtn: {
       height: 50,
@@ -268,8 +268,8 @@ const createStyles = (t: AppTheme) =>
       elevation: 4,
     },
     buyBtnText: {
-      fontSize: 15.5,
-      fontWeight: '700',
+      fontSize: 16,
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     liveRoomBtn: {
@@ -285,7 +285,7 @@ const createStyles = (t: AppTheme) =>
     },
     liveRoomText: {
       fontSize: 14,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
   });

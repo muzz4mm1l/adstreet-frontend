@@ -10,7 +10,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { CenterModal } from '@/components/ui/CenterModal';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, iosShadow, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { useUnreadNotificationsCount } from '@/store/notifications';
@@ -23,6 +22,7 @@ import {
   useWalletStore,
 } from './walletData';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
 export const ADCOIN_COIN_BG = require('@/assets/images/wallet/adcoin-icon.png');
@@ -435,7 +435,7 @@ const createStyles = (t: AppTheme) =>
     },
     brandText: {
       fontSize: 12,
-      fontWeight: '800',
+      fontFamily: SwitzerFonts.black,
       letterSpacing: 1.4,
     },
     brandTextAd: {
@@ -445,7 +445,7 @@ const createStyles = (t: AppTheme) =>
       color: BrandColors.primary,
     },
     pageTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 25,
       color: t.text,
     },
@@ -479,13 +479,13 @@ const createStyles = (t: AppTheme) =>
       gap: 2,
     },
     metricLabel: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: t.textSecondary,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     metricValue: {
       fontSize: 22,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
     plusCircle: {
@@ -525,13 +525,13 @@ const createStyles = (t: AppTheme) =>
       justifyContent: 'space-between',
     },
     levelTitle: {
-      fontSize: 15.5,
-      fontWeight: '600',
+      fontSize: 16,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     levelRatio: {
-      fontSize: 13.5,
-      fontWeight: '600',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     levelRatioRed: {
@@ -550,7 +550,7 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: WALLET_PALETTE.accentRed,
     },
     historyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       color: t.text,
       marginTop: 14,
@@ -592,7 +592,7 @@ const createStyles = (t: AppTheme) =>
     },
     txTitle: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     txTime: {
@@ -601,7 +601,7 @@ const createStyles = (t: AppTheme) =>
     },
     txAmount: {
       fontSize: 16,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     modalWrap: {
@@ -613,12 +613,12 @@ const createStyles = (t: AppTheme) =>
       justifyContent: 'space-between',
     },
     modalTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       color: t.text,
     },
     modalSubtitle: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 20,
       color: t.textSecondary,
     },
@@ -631,7 +631,7 @@ const createStyles = (t: AppTheme) =>
     },
     redeemBtnText: {
       fontSize: 14,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

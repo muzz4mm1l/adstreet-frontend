@@ -6,7 +6,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -20,6 +19,7 @@ import { AdGuruHeader } from './AdGuruHeader';
 import { ADGURU_COVERS, DurationBadge, GuruMiniCard } from './AdGuruParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import Animated from 'react-native-reanimated';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface TrainingBookingViewProps {
   training: AdGuruItem;
@@ -139,7 +139,7 @@ const createStyles = (t: AppTheme) =>
       paddingTop: 10,
     },
     pageTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       lineHeight: 30,
       color: t.text,
@@ -167,7 +167,7 @@ const createStyles = (t: AppTheme) =>
       alignItems: 'flex-start',
     },
     cardTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
       lineHeight: 20,
       color: t.text,
@@ -182,11 +182,11 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     seatsLabel: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: t.textMuted,
     },
     seatsCount: {
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
     detailsBlock: {
@@ -194,7 +194,7 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     subHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 18,
       color: t.text,
     },
@@ -219,7 +219,7 @@ const createStyles = (t: AppTheme) =>
     },
     reserveBtnText: {
       fontSize: 16,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
   });

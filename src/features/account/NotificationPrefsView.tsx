@@ -6,7 +6,6 @@ import * as Haptics from 'expo-haptics';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Shadows, iosShadow } from '@/constants/theme';
 import {
   NotificationPreferences,
@@ -17,6 +16,7 @@ import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AccountProfileHeader } from './AccountProfileHeader';
+import { SuisseFonts } from '@/constants/typography';
 
 interface PrefRow {
   key: keyof NotificationPreferences;
@@ -123,7 +123,7 @@ const createStyles = (t: AppTheme) =>
       paddingTop: 18,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       letterSpacing: -0.5,
@@ -153,7 +153,7 @@ const createStyles = (t: AppTheme) =>
       flex: 1,
     },
     rowLabel: {
-      fontSize: 15.5,
+      fontSize: 16,
       color: t.text,
     },
   });

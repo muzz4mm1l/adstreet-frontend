@@ -16,9 +16,9 @@ const OriginalTextInput = ReactNative.TextInput;
  */
 export const FixedText = React.forwardRef<any, TextProps>((props, ref) => {
   return React.createElement(OriginalText, {
+    ...props,
     allowFontScaling: false,
     maxFontSizeMultiplier: 1,
-    ...props,
     ref,
   });
 });
@@ -30,9 +30,9 @@ export const FixedText = React.forwardRef<any, TextProps>((props, ref) => {
  */
 export const FixedTextInput = React.forwardRef<any, TextInputProps>((props, ref) => {
   return React.createElement(OriginalTextInput, {
+    ...props,
     allowFontScaling: false,
     maxFontSizeMultiplier: 1,
-    ...props,
     ref,
   });
 });

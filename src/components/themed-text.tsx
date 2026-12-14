@@ -1,7 +1,8 @@
 import { Platform, StyleSheet, type TextProps } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 
-import { Fonts, ThemeColor } from '@/constants/theme';
+import { ThemeColor } from '@/constants/theme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
@@ -17,42 +18,51 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 
 const styles = StyleSheet.create({
   small: {
+    fontFamily: SwitzerFonts.medium,
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: 500,
+    includeFontPadding: false,
   },
   smallBold: {
+    fontFamily: SwitzerFonts.bold,
     fontSize: 14,
     lineHeight: 20,
-    fontWeight: 700,
+    includeFontPadding: false,
   },
   default: {
+    fontFamily: SwitzerFonts.medium,
     fontSize: 16,
     lineHeight: 24,
-    fontWeight: 500,
+    includeFontPadding: false,
   },
   title: {
+    fontFamily: SwitzerFonts.semibold,
     fontSize: 48,
-    fontWeight: 600,
     lineHeight: 52,
+    includeFontPadding: false,
   },
   subtitle: {
+    fontFamily: SwitzerFonts.semibold,
     fontSize: 32,
     lineHeight: 44,
-    fontWeight: 600,
+    includeFontPadding: false,
   },
   link: {
+    fontFamily: SwitzerFonts.regular,
     lineHeight: 30,
     fontSize: 14,
+    includeFontPadding: false,
   },
   linkPrimary: {
+    fontFamily: SwitzerFonts.regular,
     lineHeight: 30,
     fontSize: 14,
     color: '#3c87f7',
+    includeFontPadding: false,
   },
   code: {
-    fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
+    fontFamily: Platform.select({ android: SuisseFonts.monoBold }) ?? SuisseFonts.monoRegular,
     fontSize: 12,
+    includeFontPadding: false,
   },
 });

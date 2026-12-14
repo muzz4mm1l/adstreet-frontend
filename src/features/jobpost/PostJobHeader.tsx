@@ -10,6 +10,7 @@ import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { BrandColors, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { SwitzerFonts } from '@/constants/typography';
 
 export const JOBPOST_PALETTE = {
   lightCanvas: '#F9F2F2',
@@ -76,7 +77,8 @@ export const PostJobHeader: React.FC<PostJobHeaderProps> = ({
       {/* Same header row as Home / AdBazaar (shared component) */}
       <HomeTopBar
         tone="onLight"
-        ink={isDark ? theme.text : JOBPOST_PALETTE.ink}
+        hideBrandAndSearch
+        hideBell
         onOpenMenu={showBackInTopNav ? undefined : onMenuOrBack}
         onBack={showBackInTopNav ? onMenuOrBack : undefined}
         onOpenSearch={onOpenSearch}
@@ -188,15 +190,15 @@ const createStyles = (t: AppTheme) => {
       height: 30,
     },
     brandText: {
-      fontSize: 11.5,
+      fontSize: 12,
       letterSpacing: 2.0,
     },
     brandTextAd: {
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: JOBPOST_PALETTE.brandAd,
     },
     brandTextStreet: {
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: JOBPOST_PALETTE.brandStreet,
     },
     notificationDot: {
@@ -227,7 +229,7 @@ const createStyles = (t: AppTheme) => {
     },
     coinCount: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ink,
     },
     badgeRow: {

@@ -19,6 +19,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { DrawerGestureContext } from '@/components/navigation/SideDrawer';
 import { GlassSurface } from '@/components/ui/GlassSurface';
 import { useAppTheme } from '@/theme/useAppTheme';
+import { SwitzerFonts } from '@/constants/typography';
 
 const TRACK_W = 112;
 const TRACK_H = 38;
@@ -211,7 +212,7 @@ const styles = StyleSheet.create({
   label: {
     position: 'absolute',
     fontSize: 15,
-    fontWeight: '500',
+    fontFamily: SwitzerFonts.medium,
     color: 'rgba(255,255,255,0.92)',
   },
   labelRight: { right: 16 },

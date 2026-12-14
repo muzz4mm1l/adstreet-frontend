@@ -11,6 +11,7 @@ import { BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { ADGURU_PALETTE } from './adGuruData';
+import { SwitzerFonts } from '@/constants/typography';
 
 const ADGURU_BADGE = require('@/assets/images/adguru/adguru-badge.png');
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
@@ -239,15 +240,15 @@ const createStyles = (t: AppTheme) =>
       height: 30,
     },
     brandText: {
-      fontSize: 11.5,
+      fontSize: 12,
       letterSpacing: 2.0,
     },
     brandTextAd: {
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#111827',
     },
     brandTextStreet: {
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: '#4B5563',
     },
     redHeaderPill: {
@@ -260,8 +261,8 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.buttonGlow,
     },
     redHeaderPillText: {
-      fontSize: 13.5,
-      fontWeight: '600',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     badgeRow: {

@@ -357,7 +357,11 @@ export const SignUpFlow: React.FC<SignUpFlowProps> = ({
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.keyboardContainer}>
           {/* Header with Centered Logo & Symmetrical Back Button */}
-          <AuthHeader showBack={true} onBack={() => backRef.current?.goBack()} />
+          <AuthHeader
+            showBack={step !== 11}
+            onBack={() => backRef.current?.goBack()}
+            logoSource={step === 11 ? require('@/assets/images/login-logo.png') : undefined}
+          />
 
           {/* Scrollable Form Body with 60fps Bidirectional Transitions */}
           <ScrollView keyboardDismissMode="on-drag"

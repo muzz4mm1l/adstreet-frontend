@@ -11,6 +11,7 @@ import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { ADREAD_PALETTE } from './adReadData';
+import { SwitzerFonts } from '@/constants/typography';
 
 const ADREAD_BADGE = require('@/assets/images/adread/adread-badge.png');
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
@@ -232,7 +233,7 @@ const createStyles = (t: AppTheme) =>
     },
     brandText: {
       fontSize: 12,
-      fontWeight: '800',
+      fontFamily: SwitzerFonts.black,
       letterSpacing: 1.4,
     },
     brandTextAd: {
@@ -256,7 +257,7 @@ const createStyles = (t: AppTheme) =>
     },
     rightPillText: {
       fontSize: 13,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
       letterSpacing: -0.2,
     },

@@ -12,7 +12,6 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { useAccountState } from '@/store/account';
@@ -38,6 +37,7 @@ import {
 } from './AdGuruParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import Animated from 'react-native-reanimated';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface ActivityThreadViewProps {
   item: AdGuruItem;
@@ -255,7 +255,7 @@ const createStyles = (t: AppTheme) =>
       gap: 6,
     },
     cardTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
       lineHeight: 20,
       color: t.text,
@@ -267,7 +267,7 @@ const createStyles = (t: AppTheme) =>
       flexWrap: 'wrap',
     },
     threadHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 17,
       color: t.text,
       marginTop: 22,
@@ -303,8 +303,8 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 6,
     },
     authorName: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 12.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 13,
       color: t.text,
     },
     verifiedImg: {
@@ -312,7 +312,7 @@ const createStyles = (t: AppTheme) =>
       height: 12,
     },
     commentBody: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 20,
       color: t.textSecondary,
     },
@@ -331,13 +331,13 @@ const createStyles = (t: AppTheme) =>
       gap: 5,
     },
     reactionCount: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: t.text,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     timeText: {
       marginStart: 'auto',
-      fontSize: 11.5,
+      fontSize: 12,
       color: t.textMuted,
     },
     composerDock: {

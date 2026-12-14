@@ -9,7 +9,6 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -23,6 +22,7 @@ import {
 import { AdGuruHeader } from './AdGuruHeader';
 import { ADGURU_COVERS } from './AdGuruParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface CoursePlayerViewProps {
   course: AdGuruItem;
@@ -286,8 +286,8 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: BrandColors.primary,
     },
     completeBtnText: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     completeBtnDoneText: {
@@ -332,7 +332,7 @@ const createStyles = (t: AppTheme) =>
     nowPlayingText: {
       flex: 1,
       fontSize: 13,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     nowPlayingTime: {
@@ -345,7 +345,7 @@ const createStyles = (t: AppTheme) =>
     },
     progressLabel: {
       fontSize: 13,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     progressTrack: {
@@ -360,7 +360,7 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: BrandColors.primary,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       color: t.text,
@@ -394,7 +394,7 @@ const createStyles = (t: AppTheme) =>
     },
     lessonTitle: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
       flexShrink: 1,
     },
@@ -405,7 +405,7 @@ const createStyles = (t: AppTheme) =>
       gap: 12,
     },
     lessonSummary: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 20,
       color: t.textSecondary,
     },
@@ -423,8 +423,8 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: BrandColors.primary,
     },
     lessonPlayBtnText: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     lessonMarkBtn: {
@@ -436,8 +436,8 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: t.surfaceAlt,
     },
     lessonMarkBtnText: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
   });

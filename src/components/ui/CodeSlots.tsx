@@ -27,6 +27,7 @@ import Animated, {
 import * as Haptics from 'expo-haptics';
 import { Feather } from '@expo/vector-icons';
 import { BrandColors, Radii, SurfaceColors } from '@/constants/theme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export type CodeSlotsStatus = 'idle' | 'error' | 'success';
 
@@ -565,13 +566,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   digitText: {
-    fontWeight: '700',
-    fontFamily: Platform.select({
-      ios: 'Menlo',
-      android: 'monospace',
-      default: 'monospace',
-    }),
+    fontFamily: SuisseFonts.monoBold,
     fontVariant: ['tabular-nums'],
+    includeFontPadding: false,
   },
   caretBar: {
     position: 'absolute',
@@ -587,7 +584,7 @@ const styles = StyleSheet.create({
   },
   splitHyphenText: {
     fontSize: 14,
-    fontWeight: '300',
+    fontFamily: SwitzerFonts.light,
     color: SurfaceColors.textMuted,
   },
   successWash: {

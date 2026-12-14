@@ -8,12 +8,12 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { JobPostDraft, makeCompanyInitials } from './jobPostData';
 import { JOBPOST_PALETTE, PostJobHeader } from './PostJobHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface JobPreviewViewProps {
   draft: JobPostDraft;
@@ -198,7 +198,7 @@ const createStyles = (t: AppTheme) => {
       flex: 1,
     },
     screenTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       lineHeight: 30,
       letterSpacing: -0.6,
@@ -240,14 +240,14 @@ const createStyles = (t: AppTheme) => {
     avatarInitials: {
       color: '#FFFFFF',
       fontSize: 17,
-      fontWeight: '800',
+      fontFamily: SwitzerFonts.black,
     },
     titleBlock: {
       flex: 1,
       gap: 3,
     },
     jobTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       lineHeight: 25,
       letterSpacing: -0.4,
@@ -255,7 +255,7 @@ const createStyles = (t: AppTheme) => {
       color: ink,
     },
     companyName: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: isDark ? t.textSecondary : ink,
     },
     locationRow: {
@@ -293,10 +293,10 @@ const createStyles = (t: AppTheme) => {
     categoryPillText: {
       fontSize: 12,
       color: JOBPOST_PALETTE.tagCreativeText,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     postedText: {
-      fontSize: 10.5,
+      fontSize: 11,
       color: muted,
     },
     footerRightStack: {
@@ -314,12 +314,12 @@ const createStyles = (t: AppTheme) => {
       borderColor: isDark ? t.border : 'rgba(255, 255, 255, 0.8)',
     },
     metaLabel: {
-      fontSize: 10.5,
+      fontSize: 11,
       color: muted,
     },
     metaValue: {
-      fontSize: 10.5,
-      fontWeight: '600',
+      fontSize: 11,
+      fontFamily: SwitzerFonts.semibold,
       color: ink,
     },
     actionsRow: {
@@ -344,7 +344,7 @@ const createStyles = (t: AppTheme) => {
     },
     editBtnText: {
       fontSize: 16,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ink,
     },
     publishBtn: {
@@ -362,7 +362,7 @@ const createStyles = (t: AppTheme) => {
     },
     publishBtnText: {
       fontSize: 16,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
   });

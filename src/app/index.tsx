@@ -12,7 +12,6 @@ import { useLiveNotifications } from '@/store/notifications';
 import { HomeMenuHost } from '@/features/home/HomeMenuHost';
 import { AdBazaarScreenView } from '@/features/adbazaar/AdBazaarScreenView';
 import { FontSizeView } from '@/features/auth/FontSizeView';
-import { AdBazaarSplashView } from '@/features/adbazaar/AdBazaarSplashView';
 import { AdLeaksFlowView, AdLeaksStep } from '@/features/adleaks/AdLeaksFlowView';
 import { AdGuruFlowView, AdGuruStep } from '@/features/adguru/AdGuruFlowView';
 import type { AdGuruTab } from '@/features/adguru/adGuruData';
@@ -30,12 +29,17 @@ import {
   AdBazaarQuickCategory,
 } from '@/features/adbazaar/adBazaarData';
 import { addProposal } from '@/store/freelancer';
+import { useUserRole } from '@/store/userRole';
+import { setHomeMenuOpen } from '@/store/homeMenu';
+import { PostJobFlow } from '@/features/jobpost/PostJobFlow';
+import { FreelancerFlow } from '@/features/freelancer/FreelancerFlow';
 import { ApplyJobScreenView } from '@/features/adbazaar/ApplyJobScreenView';
 import { JobDetailsScreenView } from '@/features/adbazaar/JobDetailsScreenView';
 import { JobListing } from '@/features/adbazaar/PopularJobs';
 import type { HomeTab } from '@/features/home/LiquidTabBar';
 import { GlobalTabBar } from '@/components/navigation/FloatingTabBarOverlay';
 import { BlurTargetView } from 'expo-blur';
+import { SwitzerFonts } from '@/constants/typography';
 
 type AppScreen = 'splash' | 'onboarding' | 'signup' | 'fontsize' | 'home';
 const APP_SCREENS: readonly AppScreen[] = ['splash', 'onboarding', 'signup', 'fontsize', 'home'];
@@ -163,15 +167,6 @@ export default function AppEntry() {
 
   const [currentScreen, setCurrentScreen] = useState<AppScreen>(initialScreen);
   // Category page shown on top of Home (Home stays mounted underneath, so back is a pure slide-off).
-  // AdBazaar opens on a splash asking "Continue as" Post Ads / Find Work; it shows on every entry.
-  const [bazaarRolePicked, setBazaarRolePicked] = useState(false);
-  // The splash stays underneath while the AdBazaar page slides in over it, then unmounts.
-  const [splashLingering, setSplashLingering] = useState(false);
-  const handleBazaarContinue = () => {
-    setBazaarRolePicked(true);
-    setSplashLingering(true);
-    setTimeout(() => setSplashLingering(false), 380);
-  };
   // Dev deep link: /?screen=home&open=adbazaar|adleaks|adguru|adread|adbooks|admeet|wallet
   const [openCategory, setOpenCategory] = useState<
     'adbazaar' | 'adleaks' | 'adguru' | 'adread' | 'adbooks' | 'admeet' | 'wallet' | null
@@ -222,11 +217,27 @@ export default function AppEntry() {
   const [leakSubmitKey, setLeakSubmitKey] = useState(0);
   // Side menu is hosted here, outside the blur target: on Android a Modal inside it never shows.
   const menuHandlersRef = useRef<HomeMenuHandlers | null>(null);
+  // + tapped on the AdBazaar page: the Add flow opens as an overlay ON TOP of AdBazaar (like AdLeaks keeps
+  // its page), so back just slides it off and reveals AdBazaar underneath.
+  const [bazaarAddOpen, setBazaarAddOpen] = useState(false);
+  const role = useUserRole();
+  useEffect(() => {
+    if (openCategory !== 'adbazaar') setBazaarAddOpen(false);
+  }, [openCategory]);
   const goToHomeTab = (tab: HomeTab) => {
     if (tab === 'add' && openCategory === 'adleaks') {
       setLeakSubmitKey((k) => k + 1);
       return;
     }
+    if (tab === 'add' && openCategory === 'adbazaar') {
+      setAddTapKey((k) => k + 1);
+      setApplyJob(null);
+      setSelectedJob(null);
+      setSelectedBazaarCategory(null);
+      setBazaarAddOpen(true);
+      return;
+    }
+    setBazaarAddOpen(false);
     if (tab === 'add') setAddTapKey((k) => k + 1);
     setApplyJob(null);
     setSelectedJob(null);
@@ -248,13 +259,6 @@ export default function AppEntry() {
       setOpenWalletHandler(null);
     };
   });
-
-  useEffect(() => {
-    if (openCategory !== 'adbazaar') {
-      setBazaarRolePicked(false);
-      setSplashLingering(false);
-    }
-  }, [openCategory]);
 
   useLiveNotifications({
     // Paused for now: set back to `currentScreen === 'home'` to resume the live notification pushes.
@@ -523,21 +527,8 @@ export default function AppEntry() {
         </View>
       )}
 
-      {/* 5a. AdBazaar entry splash: choose Post Ads / Find Work */}
-      {currentScreen === 'home' &&
-        openCategory === 'adbazaar' &&
-        (!bazaarRolePicked || splashLingering) && (
-          <View style={StyleSheet.absoluteFill}>
-            <AdBazaarSplashView
-              onBack={() => setOpenCategory(null)}
-              onContinue={handleBazaarContinue}
-              renderPreviousScreen={() => <HomeScreenView />}
-            />
-          </View>
-        )}
-
       {/* 5. AdBazaar page (over Home) */}
-      {currentScreen === 'home' && openCategory === 'adbazaar' && bazaarRolePicked && (
+      {currentScreen === 'home' && openCategory === 'adbazaar' && (
         <View style={StyleSheet.absoluteFill}>
           <AdBazaarScreenView
             onBack={() => {
@@ -547,8 +538,33 @@ export default function AppEntry() {
             }}
             onSelectCategory={(category) => setSelectedBazaarCategory(category)}
             onPressJob={(job) => setSelectedJob(job)}
+            onPostAd={() => goToHomeTab('add')}
+            paused={bazaarAddOpen || !!selectedBazaarCategory || !!selectedJob || !!openAccountStep}
             renderPreviousScreen={() => <HomeScreenView />}
           />
+        </View>
+      )}
+
+      {/* 5a. + from AdBazaar: Add flow over the AdBazaar page */}
+      {currentScreen === 'home' && openCategory === 'adbazaar' && bazaarAddOpen && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 25 }]}>
+          {role === 'provider' ? (
+            <FreelancerFlow
+              onClose={() => setBazaarAddOpen(false)}
+              onOpenMenu={() => setHomeMenuOpen(true)}
+              onOpenSearch={() => goToHomeTab('search')}
+              onOpenNotifications={() => goToHomeTab('notifications')}
+              onBrowseJobs={() => setBazaarAddOpen(false)}
+            />
+          ) : (
+            <PostJobFlow
+              resetToken={addTapKey}
+              onClose={() => setBazaarAddOpen(false)}
+              onOpenMenu={() => setHomeMenuOpen(true)}
+              onOpenSearch={() => goToHomeTab('search')}
+              onOpenNotifications={() => goToHomeTab('notifications')}
+            />
+          )}
         </View>
       )}
 
@@ -646,7 +662,7 @@ export default function AppEntry() {
           // || (openCategory === 'admeet' && adMeetStep === 'live-session')
         ) && (
         <GlobalTabBar
-          active={homeTab}
+          active={bazaarAddOpen && openCategory === 'adbazaar' ? 'add' : homeTab}
           onChange={goToHomeTab}
           androidBlurTarget={blurTargetRef}
           showAdd={openCategory === 'adbazaar' || openCategory === 'adleaks' || homeTab === 'add'}
@@ -710,6 +726,6 @@ const styles = StyleSheet.create({
   devButtonText: {
     color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
   },
 });

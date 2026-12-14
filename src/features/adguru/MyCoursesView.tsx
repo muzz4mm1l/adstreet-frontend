@@ -8,7 +8,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { CenterModal } from '@/components/ui/CenterModal';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { useAccountState } from '@/store/account';
@@ -18,6 +17,7 @@ import { ADGURU_PALETTE, AdGuruItem, useAdGuruStore } from './adGuruData';
 import { AdGuruHeader } from './AdGuruHeader';
 import { ADGURU_COVERS, TopicTagBadge, VERIFIED_BADGE } from './AdGuruParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 type CoursesSubTab = 'in-progress' | 'completed';
 
@@ -249,7 +249,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 16,
     },
     pageTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       lineHeight: 30,
       color: t.text,
@@ -275,11 +275,11 @@ const createStyles = (t: AppTheme) =>
     toggleText: {
       fontSize: 13,
       color: t.text,
-      fontWeight: '400',
+      fontFamily: SwitzerFonts.regular,
     },
     toggleTextActive: {
       color: '#FFFFFF',
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     cardList: {
       gap: 12,
@@ -310,14 +310,14 @@ const createStyles = (t: AppTheme) =>
       alignItems: 'flex-start',
     },
     courseTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
       lineHeight: 20,
       color: t.text,
     },
     progressText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     progressTrack: {
@@ -344,7 +344,7 @@ const createStyles = (t: AppTheme) =>
     },
     actionBtnText: {
       fontSize: 13,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     emptyCard: {
@@ -357,7 +357,7 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     emptyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 17,
       color: t.text,
     },
@@ -382,13 +382,13 @@ const createStyles = (t: AppTheme) =>
       height: 22,
     },
     certEyebrow: {
-      fontSize: 11.5,
-      fontWeight: '700',
+      fontSize: 12,
+      fontFamily: SwitzerFonts.bold,
       letterSpacing: 1.2,
       color: BrandColors.primary,
     },
     certHeading: {
-      fontFamily: DisplayFont.bold,
+      fontFamily: SuisseFonts.worksBold,
       fontSize: 22,
       color: t.text,
       textAlign: 'center',
@@ -415,8 +415,8 @@ const createStyles = (t: AppTheme) =>
       justifyContent: 'center',
     },
     certCloseText: {
-      fontSize: 14.5,
-      fontWeight: '600',
+      fontSize: 15,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     certSaveBtn: {
@@ -429,8 +429,8 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.buttonGlow,
     },
     certSaveText: {
-      fontSize: 14.5,
-      fontWeight: '600',
+      fontSize: 15,
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
   });

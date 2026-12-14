@@ -21,11 +21,11 @@ import { SwipeBackContainer, SwipeBackHandle } from '@/components/navigation/Swi
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { CenterModal } from '@/components/ui/CenterModal';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { JobListing } from './PopularJobs';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const ACCENT = '#EC2029';
 const LIGHT_CANVAS = '#F9F2F2';
@@ -182,7 +182,7 @@ export const ApplyJobScreenView: React.FC<Props> = ({
               start={{ x: 0.5, y: 0 }}
               end={{ x: 0.5, y: 1 }}
               style={[styles.header, { paddingTop: Math.max(insets.top, 16) }]}>
-              <HomeTopBar tone="onLight" ink={isDark ? theme.text : '#3A3A3A'} onBack={handleHeaderBack} />
+              <HomeTopBar tone="onLight" onBack={handleHeaderBack} />
               <Image
                 source={require('@/assets/images/adbazaar/adbazaar-logo.png')}
                 style={styles.logo}
@@ -494,29 +494,29 @@ const createStyles = (t: AppTheme) => {
     },
     summaryTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     summaryAvatar: { width: 42, height: 42, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-    summaryAvatarText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800', letterSpacing: 0.3 },
+    summaryAvatarText: { color: '#FFFFFF', fontSize: 14, fontFamily: SwitzerFonts.black, letterSpacing: 0.3 },
     summaryTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       lineHeight: 25,
       letterSpacing: -0.3,
       includeFontPadding: false,
       color: ink,
     },
-    summaryCompany: { fontSize: 11.5, fontWeight: '500', color: ink },
+    summaryCompany: { fontSize: 12, fontFamily: SwitzerFonts.medium, color: ink },
     summaryMeta: { fontSize: 12, color: muted },
     summaryRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     summaryTags: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
     locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
-    locationText: { fontSize: 11.5, color: muted },
-    postedText: { fontSize: 10.5, color: muted },
+    locationText: { fontSize: 12, color: muted },
+    postedText: { fontSize: 11, color: muted },
     tag: {
       paddingHorizontal: 12,
       paddingVertical: 5,
       borderRadius: 14,
       backgroundColor: isDark ? t.primaryTint : '#F9DCDD',
     },
-    tagText: { fontSize: 12, fontWeight: '500', color: isDark ? t.text : '#C92F35' },
+    tagText: { fontSize: 12, fontFamily: SwitzerFonts.medium, color: isDark ? t.text : '#C92F35' },
     factPill: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -525,11 +525,11 @@ const createStyles = (t: AppTheme) => {
       borderRadius: 12,
       backgroundColor: isDark ? t.surfaceAlt : '#F8E6E6',
     },
-    factLabel: { fontSize: 10.5, color: muted },
-    factValue: { fontSize: 10.5, fontWeight: '700', color: ink },
+    factLabel: { fontSize: 11, color: muted },
+    factValue: { fontSize: 11, fontFamily: SwitzerFonts.bold, color: ink },
     form: { paddingHorizontal: 20, paddingTop: 16, gap: 12 },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       lineHeight: 26,
       letterSpacing: -0.3,
@@ -581,7 +581,7 @@ const createStyles = (t: AppTheme) => {
       paddingVertical: 11,
     },
     optionText: { fontSize: 14, color: ink },
-    optionTextActive: { color: ACCENT, fontWeight: '600' },
+    optionTextActive: { color: ACCENT, fontFamily: SwitzerFonts.semibold },
     browseBtn: {
       height: 34,
       borderRadius: 17,
@@ -591,7 +591,7 @@ const createStyles = (t: AppTheme) => {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    browseText: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
+    browseText: { color: '#FFFFFF', fontSize: 13, fontFamily: SwitzerFonts.semibold },
     costPill: {
       alignSelf: 'flex-start',
       flexDirection: 'row',
@@ -615,14 +615,14 @@ const createStyles = (t: AppTheme) => {
     },
     submitBtnOff: { opacity: 0.5 },
     submitBtnDone: { backgroundColor: '#16A34A', opacity: 1 },
-    submitText: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
+    submitText: { color: '#FFFFFF', fontSize: 15, fontFamily: SwitzerFonts.semibold },
     afterRow: { flexDirection: 'row', gap: 18, justifyContent: 'center', marginTop: 4 },
     linkBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 6 },
-    linkText: { fontSize: 13, fontWeight: '600', color: ACCENT },
+    linkText: { fontSize: 13, fontFamily: SwitzerFonts.semibold, color: ACCENT },
     dialogHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
     dialogTitle: {
       flex: 1,
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       includeFontPadding: false,
@@ -667,10 +667,10 @@ const createStyles = (t: AppTheme) => {
       backgroundColor: t.surfaceAlt,
     },
     shield: { width: 76, height: 84, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
-    disputeLabel: { fontFamily: DisplayFont.semibold, fontSize: 18, color: t.text },
+    disputeLabel: { fontFamily: SuisseFonts.worksMedium, fontSize: 18, color: t.text },
     statusPill: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, backgroundColor: '#F9DCDD' },
     statusPillIdle: { backgroundColor: t.border },
-    statusText: { fontSize: 12, fontWeight: '600', color: '#C92F35' },
+    statusText: { fontSize: 12, fontFamily: SwitzerFonts.semibold, color: '#C92F35' },
     statusTextIdle: { color: t.textSecondary },
   });
 };

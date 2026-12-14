@@ -14,7 +14,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
 import {
   addPaymentMethod,
@@ -28,6 +27,7 @@ import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { appToast } from '@/lib/toast';
 import { AccountProfileHeader } from './AccountProfileHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface SubViewProps {
   onBack: () => void;
@@ -461,7 +461,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 14,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       letterSpacing: -0.5,
@@ -479,7 +479,7 @@ const createStyles = (t: AppTheme) =>
     },
     addBtnText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     list: {
@@ -517,12 +517,12 @@ const createStyles = (t: AppTheme) =>
     },
     rowTitle: {
       fontSize: 15,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: t.text,
       flexShrink: 1,
     },
     rowSub: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: t.textSecondary,
     },
     pmActions: {
@@ -540,7 +540,7 @@ const createStyles = (t: AppTheme) =>
     },
     sheetTitle: {
       fontSize: 18,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
       marginBottom: 12,
     },
@@ -559,12 +559,12 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: BrandColors.primary,
     },
     brandText: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: t.text,
     },
     brandTextActive: {
       color: '#FFFFFF',
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     sheetInput: {
       height: 46,
@@ -578,7 +578,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 10,
     },
     errText: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: BrandColors.primary,
       marginBottom: 10,
     },
@@ -591,8 +591,8 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.buttonGlow,
     },
     primaryCtaText: {
-      fontSize: 15.5,
-      fontWeight: '600',
+      fontSize: 16,
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     faqCard: {
@@ -611,7 +611,7 @@ const createStyles = (t: AppTheme) =>
       gap: 10,
     },
     faqAnswer: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 20,
       color: t.textSecondary,
     },
@@ -632,12 +632,12 @@ const createStyles = (t: AppTheme) =>
       borderColor: t.border,
       backgroundColor: t.surfaceAlt,
       padding: 12,
-      fontSize: 14.5,
+      fontSize: 15,
       color: t.text,
     },
     sentText: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: '#10B981',
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
   });

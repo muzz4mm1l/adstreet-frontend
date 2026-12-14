@@ -11,6 +11,7 @@ import { BrandColors, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { ADLEAKS_PALETTE } from './adLeaksData';
+import { SwitzerFonts } from '@/constants/typography';
 
 interface AdLeaksHeaderProps {
   onOpenMenu?: () => void;
@@ -193,15 +194,15 @@ const createStyles = (t: AppTheme) => {
       height: 30,
     },
     brandText: {
-      fontSize: 11.5,
+      fontSize: 12,
       letterSpacing: 2.0,
     },
     brandTextAd: {
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#111827',
     },
     brandTextStreet: {
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: '#4B5563',
     },
     badgeRow: {

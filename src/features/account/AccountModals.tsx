@@ -6,10 +6,10 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { CenterModal } from '@/components/ui/CenterModal';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useThemedStyles } from '@/theme/useAppTheme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const LOGOUT_ILLUSTRATION = require('@/assets/images/account/logout-illustration.png');
 const DELETE_ILLUSTRATION = require('@/assets/images/account/delete-illustration.png');
@@ -205,7 +205,7 @@ const createStyles = (t: AppTheme) =>
       height: 88,
     },
     title: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       lineHeight: 30,
       letterSpacing: -0.6,
@@ -237,8 +237,8 @@ const createStyles = (t: AppTheme) =>
       justifyContent: 'center',
     },
     cancelText: {
-      fontSize: 15.5,
-      fontWeight: '600',
+      fontSize: 16,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     confirmBtn: {
@@ -251,8 +251,8 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.buttonGlow,
     },
     confirmText: {
-      fontSize: 15.5,
-      fontWeight: '600',
+      fontSize: 16,
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
   });

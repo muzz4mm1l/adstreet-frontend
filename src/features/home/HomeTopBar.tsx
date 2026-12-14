@@ -17,6 +17,8 @@ import { useUnreadNotificationsCount } from '@/store/notifications';
 import { setBellCenterX, usePulseCount } from '@/store/bellAnchor';
 import { openWallet } from '@/store/navActions';
 import { useAccountState } from '@/store/account';
+import { useAppTheme } from '@/theme/useAppTheme';
+import { SwitzerFonts } from '@/constants/typography';
 
 // Last balance this header showed. Kept at module level so a header that mounts after coins were
 // earned elsewhere (e.g. buying a pack, then going back Home) still plays the coin reward.
@@ -71,7 +73,7 @@ const fxStyles = StyleSheet.create({
   plus: {
     position: 'absolute',
     fontSize: 17,
-    fontWeight: '900',
+    fontFamily: SwitzerFonts.black,
     color: GOLD,
     textShadowColor: 'rgba(120, 60, 0, 0.85)',
     textShadowOffset: { width: 0, height: 1 },
@@ -98,6 +100,10 @@ interface HomeTopBarProps {
   chipColor?: string;
   /** Module pages: only the notification bell (right) and a back arrow (left). */
   minimal?: boolean;
+  /** Hides the ADSTREET badge and the search button (e.g. on detail pages). */
+  hideBrandAndSearch?: boolean;
+  /** Also hides the notification bell. */
+  hideBell?: boolean;
 }
 
 /**
@@ -114,9 +120,11 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
   onOpenWallet,
   notificationsActive = false,
   tone = 'onBrand',
-  ink = '#3A3A3A',
+  ink,
   chipColor,
   minimal = false,
+  hideBrandAndSearch = false,
+  hideBell = false,
 }) => {
   const unreadCount = useUnreadNotificationsCount();
   const pulse = usePulseCount();
@@ -143,7 +151,8 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
     transform: [{ perspective: 300 }, { rotateY: `${coinPop.value * 360}deg` }, { scale: 1 + coinPop.value * 0.35 }],
   }));
   const onBrand = tone === 'onBrand';
-  const iconColor = onBrand ? '#FFFFFF' : ink;
+  const theme = useAppTheme();
+  const iconColor = onBrand ? '#FFFFFF' : ink ?? theme.text;
   const chipBg = chipColor ?? (onBrand ? 'rgba(255, 255, 255, 0.1)' : 'rgba(128, 128, 128, 0.14)');
   const bellChipBg = notificationsActive ? '#EC2029' : chipBg;
   const bellIconColor = notificationsActive ? '#FFFFFF' : iconColor;
@@ -194,6 +203,7 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
 
   return (
     <View style={styles.topBar}>
+      <View style={styles.leftGroup}>
       {onBack ? (
         <TouchableOpacity
           onPress={onBack}
@@ -220,6 +230,7 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
         </TouchableOpacity>
       )}
 
+      {hideBrandAndSearch ? null : (
       <View style={styles.brandBadge}>
         <View style={styles.brandPill}>
           <Text style={styles.brandText}>
@@ -233,8 +244,11 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
           contentFit="contain"
         />
       </View>
+      )}
+      </View>
 
       <View style={styles.rightActionsGroup}>
+        {hideBrandAndSearch ? null : (
         <TouchableOpacity
           onPress={onOpenSearch}
           activeOpacity={0.75}
@@ -243,8 +257,9 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
           style={[styles.iconButton, { backgroundColor: chipBg }]}>
           <Ionicons name="search-outline" size={18} color={iconColor} />
         </TouchableOpacity>
+        )}
 
-        {bellButton}
+        {hideBell ? null : bellButton}
 
         <TouchableOpacity
           onPress={onOpenWallet ?? openWallet}
@@ -273,6 +288,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 8,
+  },
+  leftGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10, // badge sits right next to the menu chip, not centred in the row
   },
   iconButton: {
     width: 36,
@@ -306,6 +326,7 @@ const styles = StyleSheet.create({
     marginStart: 13,
     justifyContent: 'center',
   },
+  // (leftGroup gap handles the space between the menu chip and the badge)
   brandEmblem: {
     position: 'absolute',
     start: 0,
@@ -313,21 +334,21 @@ const styles = StyleSheet.create({
     height: 30,
   },
   brandText: {
-    fontSize: 11.5,
-    letterSpacing: 2.0,
+    fontSize: 13,
+    letterSpacing: 3,
   },
   brandTextAd: {
-    fontWeight: '700',
+    fontFamily: SwitzerFonts.bold,
     color: '#111827',
   },
   brandTextStreet: {
-    fontWeight: '500',
+    fontFamily: SwitzerFonts.medium,
     color: '#4B5563',
   },
   rightActionsGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
   },
   notificationDot: {
     position: 'absolute',
@@ -342,16 +363,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 36,
     borderRadius: 14,
-    paddingStart: 9,
-    paddingEnd: 13,
+    paddingStart: 11,
+    paddingEnd: 11,
     gap: 7,
   },
   coinImage: {
-    width: 21,
-    height: 21,
+    width: 19,
+    height: 19,
   },
   coinCount: {
     fontSize: 15,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
   },
 });

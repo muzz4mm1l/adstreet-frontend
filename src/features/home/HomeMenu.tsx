@@ -25,6 +25,7 @@ import { RoleBadge } from '@/components/ui/RoleBadge';
 import { RegionSelector } from './RegionSelector';
 import { LiquidThemeSwitch } from '@/components/ui/LiquidThemeSwitch';
 import { setThemePreference } from '@/theme/themePreference';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export type HomeMenuItem = 'settings' | 'profile' | 'help';
 
@@ -124,7 +125,7 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
             accessibilityState={{ expanded }}
             style={styles.categoriesHeader}>
             <LinearGradient
-              colors={[BrandColors.primary, 'rgba(227, 30, 36, 0.3)']}
+              colors={['rgba(236, 32, 41, 0.8)', 'rgba(236, 32, 41, 0)']}
               start={{ x: 0, y: 0.5 }}
               end={{ x: 1, y: 0.5 }}
               style={StyleSheet.absoluteFill}
@@ -320,7 +321,7 @@ const createStyles = (t: AppTheme) =>
   },
   brandText: {
     fontSize: 16,
-    fontWeight: '900',
+    fontFamily: SwitzerFonts.black,
     letterSpacing: 1.6,
     color: '#0F172A',
   },
@@ -332,18 +333,22 @@ const createStyles = (t: AppTheme) =>
   categoriesHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    height: 48,
-    paddingHorizontal: 14,
+    gap: 8,
+    paddingVertical: 15,
+    paddingStart: 10,
+    paddingEnd: 14,
   },
   categoriesLabel: {
-    fontSize: 15.5,
-    fontWeight: '700',
+    fontFamily: SuisseFonts.worksRegular,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -1.5,
     color: '#FFFFFF',
   },
   categoryList: {
-    paddingTop: 6,
-    paddingBottom: 6,
+    paddingTop: 10,
+    paddingBottom: 20,
+    gap: 15,
   },
   flexOne: {
     flex: 1,
@@ -368,41 +373,47 @@ const createStyles = (t: AppTheme) =>
   },
   subText: {
     fontSize: 14,
-    fontWeight: '500',
+    fontFamily: SwitzerFonts.medium,
     color: t.text,
   },
   categoryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    minHeight: 38,
-    paddingHorizontal: 14,
+    gap: 8,
+    minHeight: 21,
+    paddingStart: 10,
+    paddingEnd: 14,
   },
   dot: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   categoryText: {
-    fontSize: 15.5,
+    fontFamily: SwitzerFonts.regular,
+    fontSize: 18,
+    lineHeight: 18,
+    letterSpacing: -0.5,
     color: t.text,
-    fontWeight: '500',
   },
   divider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: t.border,
-    marginVertical: 3,
+    marginVertical: 5,
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    minHeight: 42,
-    paddingHorizontal: 14,
+    gap: 10,
+    paddingVertical: 15,
+    paddingStart: 10,
+    paddingEnd: 14,
   },
   menuText: {
-    fontSize: 15.5,
-    fontWeight: '600',
+    fontFamily: SuisseFonts.worksRegular,
+    fontSize: 22,
+    lineHeight: 30,
+    letterSpacing: -1.5,
     color: t.text,
   },
   switcherBlock: {
@@ -410,11 +421,12 @@ const createStyles = (t: AppTheme) =>
     alignItems: 'center',
     justifyContent: 'flex-start',
     marginBottom: 8,
-    paddingStart: 14,
+    paddingStart: 10,
   },
   switcherLabel: {
-    fontSize: 15,
-    fontWeight: '600',
+    fontFamily: SuisseFonts.worksRegular,
+    fontSize: 18,
+    letterSpacing: -0.8,
     color: t.text,
   },
   switcherHint: {
@@ -437,8 +449,8 @@ const createStyles = (t: AppTheme) =>
     borderTopColor: t.border,
   },
   logoutText: {
-    fontSize: 15.5,
-    fontWeight: '600',
+    fontSize: 16,
+    fontFamily: SwitzerFonts.semibold,
     color: t.text,
   },
 });

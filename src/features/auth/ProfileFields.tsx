@@ -24,6 +24,7 @@ import {
   Shadows,
   SurfaceColors,
 } from '@/constants/theme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -332,7 +333,7 @@ const styles = StyleSheet.create({
     // Android adds its own vertical padding / top-aligns text; centre it like iOS
     paddingVertical: 0,
     textAlignVertical: 'center',
-    fontSize: 14.5,
+    fontSize: 15,
     color: SurfaceColors.textPrimary,
   },
   focusRing: {
@@ -368,7 +369,7 @@ const styles = StyleSheet.create({
   },
   selectText: {
     flex: 1,
-    fontSize: 14.5,
+    fontSize: 15,
     color: SurfaceColors.textPrimary,
     marginEnd: 8,
   },
@@ -379,12 +380,12 @@ const styles = StyleSheet.create({
   sheetHeading: {
     fontSize: 20,
     lineHeight: 26,
-    fontWeight: 'bold',
     color: SurfaceColors.textPrimary,
     textAlign: 'center',
-    fontFamily: Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' }),
+    fontFamily: SuisseFonts.worksBold,
     letterSpacing: -0.2,
     marginBottom: 14,
+    includeFontPadding: false,
   },
   optionList: {
     gap: 8,
@@ -410,7 +411,7 @@ const styles = StyleSheet.create({
     color: SurfaceColors.textPrimary,
   },
   optionTextSelected: {
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
   },
   empty: {
     alignItems: 'center',
@@ -428,11 +429,11 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: SurfaceColors.textPrimary,
   },
   emptyBody: {
-    fontSize: 12.5,
+    fontSize: 13,
     lineHeight: 18,
     color: SurfaceColors.textSecondary,
     textAlign: 'center',
@@ -447,7 +448,7 @@ const styles = StyleSheet.create({
   },
   closeText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: SurfaceColors.textSecondary,
   },
 
@@ -479,7 +480,7 @@ const styles = StyleSheet.create({
     color: SurfaceColors.textSecondary,
   },
   termsLink: {
-    fontWeight: '700',
+    fontFamily: SwitzerFonts.bold,
     color: BrandColors.primary,
   },
 });

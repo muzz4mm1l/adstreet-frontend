@@ -7,7 +7,6 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useThemedStyles } from '@/theme/useAppTheme';
@@ -15,6 +14,7 @@ import { withAlpha } from '@/theme/colors';
 import { proposalStatusColor } from './ProposalDetailsView';
 import { AdProposal, getProposalsForAd, ProposalStatus, JobListingStatus, PostedJobItem } from './jobPostData';
 import { JOBPOST_PALETTE, PostJobHeader } from './PostJobHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface AdDetailsViewProps {
   job: PostedJobItem;
@@ -239,16 +239,16 @@ const createStyles = (t: AppTheme) => {
     identityRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     identityText: { flex: 1, gap: 3 },
     avatar: { width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-    avatarText: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
+    avatarText: { color: '#FFFFFF', fontSize: 18, fontFamily: SwitzerFonts.black },
     title: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       lineHeight: 30,
       letterSpacing: -0.6,
       includeFontPadding: false,
       color: ink,
     },
-    company: { fontSize: 12.5, color: muted },
+    company: { fontSize: 13, color: muted },
     statusBadge: {
       paddingHorizontal: 10,
       paddingVertical: 5,
@@ -257,7 +257,7 @@ const createStyles = (t: AppTheme) => {
       borderWidth: 1,
       borderColor: border,
     },
-    statusText: { fontSize: 12, fontWeight: '600' },
+    statusText: { fontSize: 12, fontFamily: SwitzerFonts.semibold },
     body: { paddingHorizontal: 16, paddingTop: 16, gap: 12 },
     card: {
       borderRadius: 20,
@@ -268,13 +268,13 @@ const createStyles = (t: AppTheme) => {
       gap: 12,
       ...iosShadow(Shadows.card),
     },
-    sectionTitle: { fontSize: 15, fontWeight: '700', color: ink },
-    description: { fontSize: 13.5, lineHeight: 20, color: isDark ? t.textSecondary : muted },
+    sectionTitle: { fontSize: 15, fontFamily: SwitzerFonts.bold, color: ink },
+    description: { fontSize: 14, lineHeight: 20, color: isDark ? t.textSecondary : muted },
     factsGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
     fact: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: 8 },
     factText: { flex: 1 },
     factLabel: { fontSize: 11, color: muted },
-    factValue: { fontSize: 13, fontWeight: '600', color: ink },
+    factValue: { fontSize: 13, fontFamily: SwitzerFonts.semibold, color: ink },
     editBtn: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -285,10 +285,10 @@ const createStyles = (t: AppTheme) => {
       borderWidth: 1,
       borderColor: JOBPOST_PALETTE.accent,
     },
-    editText: { fontSize: 13, fontWeight: '600', color: ink },
+    editText: { fontSize: 13, fontFamily: SwitzerFonts.semibold, color: ink },
     proposalsHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
     proposalsTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       letterSpacing: -0.4,
       includeFontPadding: false,
@@ -303,26 +303,33 @@ const createStyles = (t: AppTheme) => {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    countText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+    countText: { color: '#FFFFFF', fontSize: 12, fontFamily: SwitzerFonts.bold },
     emptyCard: { alignItems: 'center', paddingVertical: 28, gap: 6 },
-    emptyTitle: { fontSize: 15, fontWeight: '700', color: ink },
-    emptyBody: { fontSize: 12.5, color: muted, textAlign: 'center' },
+    emptyTitle: { fontSize: 15, fontFamily: SwitzerFonts.bold, color: ink },
+    emptyBody: { fontSize: 13, color: muted, textAlign: 'center' },
     proposalCard: { gap: 10 },
     proposalTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     pAvatar: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
-    pAvatarText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
-    pName: { fontSize: 15, fontWeight: '700', color: ink },
+    pAvatarText: { color: '#FFFFFF', fontSize: 14, fontFamily: SwitzerFonts.black },
+    pName: {
+      fontSize: 16,
+      lineHeight: 21,
+      letterSpacing: -0.3,
+      fontFamily: SuisseFonts.worksMedium,
+      color: ink,
+      includeFontPadding: false,
+    },
     pMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     pRole: { flexShrink: 1, fontSize: 12, color: muted },
-    pRating: { fontSize: 11.5, fontWeight: '600', color: ink },
+    pRating: { fontSize: 12, fontFamily: SwitzerFonts.semibold, color: ink },
     pTime: { fontSize: 11, color: muted },
     pMessage: { fontSize: 13, lineHeight: 19, color: isDark ? t.textSecondary : muted },
     pFields: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 },
     pField: { width: '50%', gap: 3, paddingEnd: 8 },
     pFieldLabel: { fontSize: 11, color: muted },
-    pFieldValue: { fontSize: 13, fontWeight: '600', color: ink },
+    pFieldValue: { fontSize: 13, fontFamily: SwitzerFonts.semibold, color: ink },
     statusChip: { alignSelf: 'flex-start', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 8 },
-    statusChipText: { fontSize: 12, fontWeight: '700' },
+    statusChipText: { fontSize: 12, fontFamily: SwitzerFonts.bold },
     pContentBox: { gap: 4 },
     pFooter: { flexDirection: 'row', alignItems: 'center' },
     ratePill: {
@@ -334,6 +341,6 @@ const createStyles = (t: AppTheme) => {
       backgroundColor: isDark ? t.surfaceAlt : 'rgba(236, 32, 41, 0.08)',
     },
     rateLabel: { fontSize: 11, color: muted },
-    rateValue: { fontSize: 12, fontWeight: '700', color: ink },
+    rateValue: { fontSize: 12, fontFamily: SwitzerFonts.bold, color: ink },
   });
 };

@@ -6,13 +6,13 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { DeleteAccountModal, LogoutConfirmModal } from './AccountModals';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AccountProfileHeader } from './AccountProfileHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export type AccountSubRoute =
   | 'profile'
@@ -188,7 +188,7 @@ const createStyles = (t: AppTheme) =>
       paddingTop: 18,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       letterSpacing: -0.5,
@@ -221,7 +221,7 @@ const createStyles = (t: AppTheme) =>
       flex: 1,
     },
     rowLabel: {
-      fontSize: 15.5,
+      fontSize: 16,
       color: t.text,
       flexShrink: 1,
     },
@@ -243,8 +243,8 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.buttonGlow,
     },
     logoutText: {
-      fontSize: 15.5,
-      fontWeight: '600',
+      fontSize: 16,
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     deleteBtn: {
@@ -261,8 +261,8 @@ const createStyles = (t: AppTheme) =>
       paddingHorizontal: 12,
     },
     deleteText: {
-      fontSize: 15.5,
-      fontWeight: '600',
+      fontSize: 16,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
   });

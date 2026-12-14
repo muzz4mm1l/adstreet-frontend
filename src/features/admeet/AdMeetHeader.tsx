@@ -7,11 +7,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { ADMEET_PALETTE } from './adMeetData';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const ADMEET_BADGE = require('@/assets/images/admeet/admeet-badge.png');
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
@@ -241,7 +241,7 @@ const createStyles = (t: AppTheme) =>
     },
     brandText: {
       fontSize: 12,
-      fontWeight: '800',
+      fontFamily: SwitzerFonts.black,
       letterSpacing: 1.4,
     },
     brandTextAd: {
@@ -265,7 +265,7 @@ const createStyles = (t: AppTheme) =>
     },
     rightPillText: {
       fontSize: 13,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
       letterSpacing: -0.2,
     },
@@ -297,7 +297,7 @@ const createStyles = (t: AppTheme) =>
       gap: 10,
     },
     pageTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       lineHeight: 30,
       letterSpacing: -0.6,

@@ -12,6 +12,7 @@ import * as Haptics from 'expo-haptics';
 import { SocialButton, SocialProvider } from './SocialButton';
 import { GradientButton } from '@/components/ui/GradientButton';
 import { BrandColors, Radii, Shadows } from '@/constants/theme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 
@@ -140,18 +141,14 @@ const createStyles = (t: AppTheme) =>
   heading: {
     fontSize: 24,
     lineHeight: 32,
-    fontWeight: 'bold',
     color: t.text,
     textAlign: 'center',
-    fontFamily: Platform.select({
-      ios: 'Georgia',
-      android: 'serif',
-      default: 'serif',
-    }),
+    fontFamily: SuisseFonts.worksBold,
     letterSpacing: -0.2,
+    includeFontPadding: false,
   },
   subtitle: {
-    fontSize: 12.5,
+    fontSize: 13,
     lineHeight: 18,
     color: t.textSecondary,
     textAlign: 'center',
@@ -176,7 +173,7 @@ const createStyles = (t: AppTheme) =>
     backgroundColor: t.surface,
     borderRadius: Radii.pill,
     paddingHorizontal: 20,
-    fontSize: 14.5,
+    fontSize: 15,
     color: t.text,
     borderWidth: 1,
     borderColor: t.border,
@@ -219,7 +216,7 @@ const createStyles = (t: AppTheme) =>
   },
   footerLink: {
     fontSize: 13,
-    fontWeight: 'bold',
+    fontFamily: SwitzerFonts.bold,
     color: BrandColors.primary,
   },
 });

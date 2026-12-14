@@ -14,7 +14,6 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { useAccountState } from '@/store/account';
@@ -37,6 +36,7 @@ import {
   VERIFIED_BADGE,
 } from './AdReadParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts } from '@/constants/typography';
 
 interface CommentCardProps {
   comment: AdReadComment;
@@ -348,19 +348,19 @@ const createStyles = (t: AppTheme) =>
     },
     featuredTitle: {
       flex: 1,
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 18,
       lineHeight: 24,
       letterSpacing: -0.4,
       color: t.text,
     },
     featuredSummary: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 19,
       color: t.textSecondary,
     },
     threadHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 17,
       color: t.text,
       paddingHorizontal: 16,
@@ -399,8 +399,8 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 6,
     },
     authorName: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 12.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 13,
       color: t.text,
     },
     verifiedIcon: {
@@ -427,7 +427,7 @@ const createStyles = (t: AppTheme) =>
       gap: 5,
     },
     metricText: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: t.text,
     },
     emptyWrap: {
@@ -435,7 +435,7 @@ const createStyles = (t: AppTheme) =>
       paddingVertical: 20,
     },
     emptyText: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: t.textSecondary,
     },
     composerDock: {

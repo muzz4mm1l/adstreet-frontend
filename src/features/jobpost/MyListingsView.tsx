@@ -11,12 +11,12 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { JobListingStatus, PostedJobItem } from './jobPostData';
 import { JOBPOST_PALETTE, PostJobHeader } from './PostJobHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface MyListingsViewProps {
   jobs: PostedJobItem[];
@@ -337,7 +337,7 @@ const createStyles = (t: AppTheme) => {
       gap: 10,
     },
     screenTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       lineHeight: 30,
       letterSpacing: -0.6,
@@ -373,13 +373,13 @@ const createStyles = (t: AppTheme) => {
       justifyContent: 'center',
     },
     segmentText: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: ink,
-      fontWeight: '400',
+      fontFamily: SwitzerFonts.regular,
     },
     segmentTextActive: {
       color: '#FFFFFF',
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     publishedBanner: {
       marginHorizontal: 16,
@@ -397,8 +397,8 @@ const createStyles = (t: AppTheme) => {
     },
     publishedBannerText: {
       flex: 1,
-      fontSize: 12.5,
-      fontWeight: '500',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.medium,
       color: ink,
     },
     newPostMiniBtn: {
@@ -411,8 +411,8 @@ const createStyles = (t: AppTheme) => {
       borderRadius: 999,
     },
     newPostMiniText: {
-      fontSize: 11.5,
-      fontWeight: '600',
+      fontSize: 12,
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     subActionBar: {
@@ -436,8 +436,8 @@ const createStyles = (t: AppTheme) => {
       ...iosShadow(Shadows.card),
     },
     quickActionText: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: ink,
     },
     cardPad: {
@@ -480,14 +480,14 @@ const createStyles = (t: AppTheme) => {
     avatarInitials: {
       color: '#FFFFFF',
       fontSize: 17,
-      fontWeight: '800',
+      fontFamily: SwitzerFonts.black,
     },
     titleBlock: {
       flex: 1,
       gap: 3,
     },
     jobTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       lineHeight: 25,
       letterSpacing: -0.4,
@@ -495,7 +495,7 @@ const createStyles = (t: AppTheme) => {
       color: ink,
     },
     companyName: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: isDark ? t.textSecondary : ink,
     },
     statusGlassBadge: {
@@ -509,7 +509,7 @@ const createStyles = (t: AppTheme) => {
     },
     statusText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     locationRow: {
       flexDirection: 'row',
@@ -539,10 +539,10 @@ const createStyles = (t: AppTheme) => {
     },
     categoryPillText: {
       fontSize: 12,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     postedText: {
-      fontSize: 10.5,
+      fontSize: 11,
       color: muted,
     },
     footerRightStack: {
@@ -560,12 +560,12 @@ const createStyles = (t: AppTheme) => {
       borderColor: isDark ? t.border : 'rgba(255, 255, 255, 0.8)',
     },
     metaLabel: {
-      fontSize: 10.5,
+      fontSize: 11,
       color: muted,
     },
     metaValue: {
-      fontSize: 10.5,
-      fontWeight: '600',
+      fontSize: 11,
+      fontFamily: SwitzerFonts.semibold,
       color: ink,
     },
     tripleActionRow: {
@@ -590,7 +590,7 @@ const createStyles = (t: AppTheme) => {
     },
     outlineActionText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ink,
     },
     outlineActionBtnDisabled: {
@@ -601,7 +601,7 @@ const createStyles = (t: AppTheme) => {
       color: muted,
     },
     gigSummary: {
-      fontSize: 12.5,
+      fontSize: 13,
       lineHeight: 18,
       color: isDark ? t.textSecondary : muted,
     },

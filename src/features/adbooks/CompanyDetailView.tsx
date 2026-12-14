@@ -6,7 +6,6 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -15,6 +14,7 @@ import { ADBOOKS_PALETTE, AdBooksCompany } from './adBooksData';
 import { AdBooksHeader } from './AdBooksHeader';
 import { CompanyLogoTile } from './AdBooksParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts } from '@/constants/typography';
 
 interface CompanyDetailViewProps {
   company: AdBooksCompany;
@@ -163,7 +163,7 @@ const createStyles = (t: AppTheme) =>
       gap: 4,
     },
     companyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       lineHeight: 26,
       color: t.text,
@@ -174,7 +174,7 @@ const createStyles = (t: AppTheme) =>
       gap: 4,
     },
     cityText: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: t.textSecondary,
     },
     bodyPad: {
@@ -182,7 +182,7 @@ const createStyles = (t: AppTheme) =>
       marginTop: 8,
     },
     sectionHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 21,
       color: t.text,
       marginBottom: 12,
@@ -205,24 +205,24 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     infoLabel: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
       color: t.text,
     },
     infoValue: {
-      fontSize: 14.5,
+      fontSize: 15,
       color: t.text,
       textAlign: 'right',
     },
     infoValueAddress: {
       flex: 1,
-      fontSize: 14.5,
+      fontSize: 15,
       lineHeight: 20,
       color: t.text,
       textAlign: 'right',
     },
     aboutHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 21,
       color: t.text,
       marginBottom: 10,

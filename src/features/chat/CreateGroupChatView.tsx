@@ -15,7 +15,6 @@ import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, iosShadow, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -28,6 +27,7 @@ import {
 } from './chatData';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import Animated from 'react-native-reanimated';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const CHAT_AVATAR = require('@/assets/images/chat/chat-avatar.png');
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
@@ -327,7 +327,7 @@ const createStyles = (t: AppTheme) =>
     },
     brandText: {
       fontSize: 12,
-      fontWeight: '800',
+      fontFamily: SwitzerFonts.black,
       letterSpacing: 1.4,
     },
     brandTextAd: {
@@ -337,7 +337,7 @@ const createStyles = (t: AppTheme) =>
       color: BrandColors.primary,
     },
     pageTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       color: t.text,
       marginBottom: 16,
@@ -402,8 +402,8 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 11,
     },
     memberChipName: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     suggestionsSection: {
@@ -411,8 +411,8 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 18,
     },
     suggestionsLabel: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: t.textSecondary,
     },
     suggestionsWrap: {
@@ -432,8 +432,8 @@ const createStyles = (t: AppTheme) =>
       borderColor: t.border,
     },
     suggestionText: {
-      fontSize: 12.5,
-      fontWeight: '500',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.medium,
       color: t.text,
     },
     createBtn: {
@@ -450,7 +450,7 @@ const createStyles = (t: AppTheme) =>
     },
     createBtnText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

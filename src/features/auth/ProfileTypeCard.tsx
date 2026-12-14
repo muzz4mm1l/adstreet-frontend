@@ -20,6 +20,7 @@ import {
   Shadows,
   SurfaceColors,
 } from '@/constants/theme';
+import { SwitzerFonts } from '@/constants/typography';
 
 export type ProfileType = 'seeker' | 'provider' | 'freelancer';
 
@@ -208,12 +209,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 15,
     lineHeight: 20,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: SurfaceColors.textPrimary,
     letterSpacing: -0.1,
   },
   subtitle: {
-    fontSize: 11.5,
+    fontSize: 12,
     lineHeight: 16,
     color: SurfaceColors.textSecondary,
     marginTop: 1,

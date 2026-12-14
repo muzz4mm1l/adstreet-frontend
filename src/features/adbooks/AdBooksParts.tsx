@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useThemedStyles } from '@/theme/useAppTheme';
@@ -13,6 +12,7 @@ import {
   AdBooksGuru,
   AdBooksPortfolioItem,
 } from './adBooksData';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export const SIDAT_LOGO = require('@/assets/images/adbooks/sidat-logo.png');
 export const GURU_IMRAN_PHOTO = require('@/assets/images/adbooks/guru-imran.png');
@@ -193,7 +193,7 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     monogramText: {
-      fontWeight: '900',
+      fontFamily: SwitzerFonts.black,
       color: '#FFFFFF',
       letterSpacing: 0.5,
     },
@@ -227,18 +227,18 @@ const createStyles = (t: AppTheme) =>
     },
     openText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ADBOOKS_PALETTE.emeraldText,
     },
     rateTitle: {
       flex: 1,
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 14,
       color: t.text,
     },
     rateValue: {
-      fontSize: 13.5,
-      fontWeight: '700',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
     summaryHeroCard: {
@@ -263,7 +263,7 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     summaryName: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 19,
       color: t.text,
       flexShrink: 1,
@@ -300,7 +300,7 @@ const createStyles = (t: AppTheme) =>
     },
     datePillText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: ADBOOKS_PALETTE.amberText,
     },
     metaPill: {
@@ -313,7 +313,7 @@ const createStyles = (t: AppTheme) =>
     },
     metaPillText: {
       fontSize: 12,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: t.text,
     },
   });

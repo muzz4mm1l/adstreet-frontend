@@ -35,7 +35,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimationPresets, BrandColors, iosShadow, Radii, Shadows } from '@/constants/theme';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { pulseBell, useBellCenterX } from '@/store/bellAnchor';
 import {
   dismissToast,
@@ -49,6 +48,7 @@ import {
 } from '@/lib/toast';
 import { AppTheme, withAlpha } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export interface ToasterProps {
   /** Default placement for toasts without an explicit position (default: 'top-center') */
@@ -586,7 +586,7 @@ const createStyles = (_t: AppTheme) =>
     },
     titleText: {
       flex: 1,
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 14,
       lineHeight: 19,
       textTransform: 'none',
@@ -606,7 +606,7 @@ const createStyles = (_t: AppTheme) =>
       gap: 10,
     },
     descText: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 19,
       letterSpacing: 0.1,
       paddingStart: 24,
@@ -627,7 +627,7 @@ const createStyles = (_t: AppTheme) =>
     },
     actionBtnPrimaryText: {
       fontSize: 13,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     actionBtnSecondary: {
@@ -640,6 +640,6 @@ const createStyles = (_t: AppTheme) =>
     },
     actionBtnSecondaryText: {
       fontSize: 13,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
   });

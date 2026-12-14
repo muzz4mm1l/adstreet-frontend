@@ -1,5 +1,6 @@
 import '@/global.css';
 import { Platform } from 'react-native';
+import { AppFont, DisplayFont } from '@/constants/fonts';
 
 /**
  * AdStreet Core Brand Colors
@@ -126,21 +127,9 @@ export const Spacing = {
  */
 export const Typography = {
   fontFamilies: {
-    serif: Platform.select({
-      ios: 'Georgia',
-      android: 'serif',
-      default: 'serif',
-    }),
-    sans: Platform.select({
-      ios: 'System',
-      android: 'Roboto',
-      default: 'normal',
-    }),
-    mono: Platform.select({
-      ios: 'Courier',
-      android: 'monospace',
-      default: 'monospace',
-    }),
+    serif: DisplayFont.regular,
+    sans: AppFont.regular,
+    mono: AppFont.monoRegular,
   },
   weights: {
     regular: '400' as const,
@@ -283,26 +272,12 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
-export const Fonts = Platform.select({
-  ios: {
-    sans: 'system-ui',
-    serif: 'ui-serif',
-    rounded: 'ui-rounded',
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+export const Fonts = {
+  sans: AppFont.regular,
+  serif: DisplayFont.regular,
+  rounded: AppFont.medium,
+  mono: AppFont.monoRegular,
+} as const;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const FloatingBarBottomPadding = 96;

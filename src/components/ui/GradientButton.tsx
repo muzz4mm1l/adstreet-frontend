@@ -20,6 +20,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { AnimationPresets, Radii } from '@/constants/theme';
+import { SwitzerFonts } from '@/constants/typography';
 
 export interface GradientButtonProps {
   title: string;
@@ -164,7 +165,7 @@ const styles = StyleSheet.create({
   buttonText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     letterSpacing: 0.2,
     textAlign: 'center',
   },

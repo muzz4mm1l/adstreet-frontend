@@ -15,7 +15,6 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -24,6 +23,7 @@ import { ADBOOKS_PALETTE, AdBooksGuru } from './adBooksData';
 import { AdBooksHeader } from './AdBooksHeader';
 import { GuruAvatarTile, RateStripCard, VERIFIED_BADGE } from './AdBooksParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const OCCASION_OPTIONS = [
   'Consultation',
@@ -292,7 +292,7 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     guruName: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 21,
       color: t.text,
     },
@@ -309,7 +309,7 @@ const createStyles = (t: AppTheme) =>
       height: 15,
     },
     guruRole: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: t.textSecondary,
     },
     bodyPad: {
@@ -318,7 +318,7 @@ const createStyles = (t: AppTheme) =>
       marginTop: 6,
     },
     pageTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 23,
       color: t.text,
       marginBottom: 4,
@@ -362,8 +362,8 @@ const createStyles = (t: AppTheme) =>
       borderColor: BrandColors.primary,
     },
     dropChipText: {
-      fontSize: 13.5,
-      fontWeight: '600',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.semibold,
       color: t.textSecondary,
     },
     dropChipTextActive: {
@@ -382,7 +382,7 @@ const createStyles = (t: AppTheme) =>
       textAlignVertical: 'top',
     },
     subHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 19,
       color: t.text,
       marginTop: 6,
@@ -401,8 +401,8 @@ const createStyles = (t: AppTheme) =>
       elevation: 4,
     },
     continueBtnText: {
-      fontSize: 15.5,
-      fontWeight: '700',
+      fontSize: 16,
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

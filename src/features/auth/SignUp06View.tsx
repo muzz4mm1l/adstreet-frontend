@@ -11,6 +11,7 @@ import { Text, TextInput } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, Radii, Shadows, SurfaceColors } from '@/constants/theme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface SignUp06ViewProps {
   category: string;
@@ -257,18 +258,14 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 24,
     lineHeight: 32,
-    fontWeight: 'bold',
     color: SurfaceColors.textPrimary,
     textAlign: 'center',
-    fontFamily: Platform.select({
-      ios: 'Georgia',
-      android: 'serif',
-      default: 'serif',
-    }),
+    fontFamily: SuisseFonts.worksBold,
     letterSpacing: -0.2,
+    includeFontPadding: false,
   },
   subtitle: {
-    fontSize: 12.5,
+    fontSize: 13,
     lineHeight: 18,
     color: SurfaceColors.textSecondary,
     textAlign: 'center',
@@ -285,7 +282,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: SurfaceColors.borderLight,
     paddingHorizontal: 20,
-    fontSize: 14.5,
+    fontSize: 15,
     color: SurfaceColors.textPrimary,
   },
   dropdownInput: {
@@ -295,7 +292,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   dropdownText: {
-    fontSize: 14.5,
+    fontSize: 15,
     color: SurfaceColors.textPrimary,
   },
   dropdownPlaceholder: {
@@ -328,9 +325,9 @@ const styles = StyleSheet.create({
     borderColor: '#FCA5A5',
   },
   skillChipText: {
-    fontSize: 12.5,
+    fontSize: 13,
     color: BrandColors.primary,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     marginRight: 6,
   },
   chipRemoveButton: {
@@ -339,12 +336,12 @@ const styles = StyleSheet.create({
   chipRemoveText: {
     fontSize: 11,
     color: BrandColors.primary,
-    fontWeight: 'bold',
+    fontFamily: SwitzerFonts.bold,
   },
   skillTextInput: {
     minWidth: 80,
     height: 32,
-    fontSize: 13.5,
+    fontSize: 14,
     color: SurfaceColors.textPrimary,
   },
   suggestionsRow: {
@@ -361,9 +358,9 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
   },
   suggestionPillText: {
-    fontSize: 11.5,
+    fontSize: 12,
     color: SurfaceColors.textSecondary,
-    fontWeight: '500',
+    fontFamily: SwitzerFonts.medium,
   },
   priceWrapper: {
     position: 'relative',
@@ -396,7 +393,7 @@ const styles = StyleSheet.create({
   continueButtonText: {
     color: SurfaceColors.textInverted,
     fontSize: 16,
-    fontWeight: 'bold',
+    fontFamily: SwitzerFonts.bold,
     letterSpacing: 0.2,
   },
   skipSection: {
@@ -412,7 +409,7 @@ const styles = StyleSheet.create({
   skipButtonText: {
     fontSize: 13,
     color: SurfaceColors.textSecondary,
-    fontWeight: '500',
+    fontFamily: SwitzerFonts.medium,
   },
   modalOverlay: {
     flex: 1,
@@ -438,7 +435,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 16,
-    fontWeight: 'bold',
+    fontFamily: SwitzerFonts.bold,
     color: SurfaceColors.textPrimary,
   },
   categoryOption: {
@@ -455,11 +452,11 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
   },
   categoryOptionText: {
-    fontSize: 14.5,
+    fontSize: 15,
     color: SurfaceColors.textPrimary,
   },
   selectedCategoryOptionText: {
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: BrandColors.primary,
   },
 });

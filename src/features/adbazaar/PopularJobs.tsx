@@ -8,6 +8,7 @@ import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { SwitzerFonts } from '@/constants/typography';
 
 export interface JobListing {
   id: string;
@@ -99,7 +100,13 @@ export const POPULAR_JOBS: JobListing[] = [
   },
 ];
 
-const BLUE = '#3B82F6';
+/** "PKR 80000" -> "PKR 80,000" (display only). */
+const formatBudget = (b: string) =>
+  b.replace(/(\d+)/, (n) => n.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+/** "2 Month(s)" -> "2 months" (display only). */
+const formatDuration = (d: string) =>
+  d.replace(/(\d+)\s*(\w+)\(s\)/, (_m, n, unit) => `${n} ${String(unit).toLowerCase()}${Number(n) === 1 ? '' : 's'}`);
+
 const RED = BrandColors.primary;
 
 interface PopularJobsProps {
@@ -113,7 +120,7 @@ export const PopularJobs: React.FC<PopularJobsProps> = ({ jobs = POPULAR_JOBS, o
   return (
   <View style={styles.section}>
     <Text style={styles.heading} accessibilityRole="header">
-      Popular Ads
+      Latest Ads
     </Text>
     {jobs.map((job, i) => (
       <Animated.View key={job.id} entering={FadeInDown.duration(380).delay(Math.min(i, 5) * 70)}>
@@ -151,23 +158,19 @@ const JobCard: React.FC<{ job: JobListing; onPress: () => void }> = ({ job, onPr
         <Text style={styles.title} numberOfLines={2}>
           {job.title}
         </Text>
-        <View style={styles.metaRow}>
-          <Ionicons name="apps-outline" size={14} color={theme.textMuted} />
-          <Text style={styles.metaText} numberOfLines={1}>
+        <View style={styles.categoryPill}>
+          <Text style={styles.categoryText} numberOfLines={1}>
             {job.category}
           </Text>
         </View>
-        <View style={styles.metaRow}>
-          <Ionicons name="calendar-outline" size={14} color={theme.textMuted} />
-          <Text style={styles.metaText} numberOfLines={1}>
-            {job.duration}
-          </Text>
-        </View>
         <View style={styles.budgetRow}>
-          <Text style={styles.budgetLabel}>Budget :</Text>
-          <View style={styles.budgetPill}>
-            <Text style={styles.budgetText}>{job.budget}</Text>
-          </View>
+          <Text style={styles.budgetText}>{formatBudget(job.budget)}</Text>
+        </View>
+        <View style={styles.metaRow}>
+          <Ionicons name="time-outline" size={14} color={theme.textMuted} />
+          <Text style={styles.metaText} numberOfLines={1}>
+            {formatDuration(job.duration)}
+          </Text>
         </View>
       </View>
 
@@ -181,20 +184,10 @@ const JobCard: React.FC<{ job: JobListing; onPress: () => void }> = ({ job, onPr
     <View style={styles.footer}>
       <View style={styles.footerItem}>
         <Ionicons name="calendar-clear-outline" size={15} color={theme.textMuted} />
-        <View>
-          <Text style={styles.footerLabel}>Valid till</Text>
-          <Text style={styles.footerValue}>{job.validTill}</Text>
-        </View>
-      </View>
-      <View style={styles.footerItem}>
-        <Ionicons name="time-outline" size={15} color={theme.textMuted} />
-        <View>
-          <Text style={styles.footerLabel}>Duration</Text>
-          <Text style={styles.footerValue}>{job.duration}</Text>
-        </View>
+        <Text style={styles.footerValue}>Apply by {job.validTill}</Text>
       </View>
       <View style={styles.detailsButton}>
-        <Text style={styles.detailsText}>Details</Text>
+        <Text style={styles.detailsText}>View details</Text>
       </View>
     </View>
   </HapticPressable>
@@ -207,9 +200,9 @@ const createStyles = (t: AppTheme) =>
     paddingHorizontal: 20,
   },
   heading: {
-    fontSize: 18.0,
+    fontSize: 18,
     lineHeight: 27,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     color: t.text,
     marginBottom: 14,
   },
@@ -244,9 +237,9 @@ const createStyles = (t: AppTheme) =>
     paddingTop: 22,
   },
   title: {
-    fontSize: 15.5,
+    fontSize: 16,
     lineHeight: 22,
-    fontWeight: '700',
+    fontFamily: SwitzerFonts.bold,
     color: t.text,
     marginBottom: 8,
   },
@@ -258,29 +251,33 @@ const createStyles = (t: AppTheme) =>
   },
   metaText: {
     flex: 1,
-    fontSize: 13.5,
+    fontSize: 14,
     color: t.textSecondary,
   },
   budgetRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 'auto',
+    marginBottom: 6,
   },
   budgetLabel: {
-    fontSize: 13.5,
+    fontSize: 14,
     color: t.text,
   },
-  budgetPill: {
-    backgroundColor: BLUE,
+  categoryPill: {
+    alignSelf: 'flex-start',
+    backgroundColor: t.surfaceAlt,
     borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    marginBottom: 8,
+    maxWidth: '100%',
+  },
+  categoryText: {
+    fontSize: 12,
+    color: t.textSecondary,
   },
   budgetText: {
-    color: '#FFFFFF',
-    fontSize: 14.0,
-    fontWeight: '700',
+    color: t.primary,
+    fontSize: 18,
+    fontFamily: SwitzerFonts.bold,
   },
   featured: {
     position: 'absolute',
@@ -293,8 +290,8 @@ const createStyles = (t: AppTheme) =>
   },
   featuredText: {
     color: '#FFFFFF',
-    fontSize: 12.0,
-    fontWeight: '600',
+    fontSize: 12,
+    fontFamily: SwitzerFonts.semibold,
   },
   footer: {
     flexDirection: 'row',
@@ -311,25 +308,25 @@ const createStyles = (t: AppTheme) =>
     gap: 6,
   },
   footerLabel: {
-    fontSize: 12.0,
+    fontSize: 12,
     color: t.textMuted,
   },
   footerValue: {
-    fontSize: 13.5,
-    fontWeight: '700',
+    fontSize: 13,
+    fontFamily: SwitzerFonts.semibold,
     color: t.text,
   },
   detailsButton: {
     borderRadius: 8,
     backgroundColor: t.primary,
-    paddingHorizontal: 22,
-    paddingVertical: 9,
+    paddingHorizontal: 18,
+    paddingVertical: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   detailsText: {
     color: '#FFFFFF',
-    fontSize: 14.0,
-    fontWeight: '600',
+    fontSize: 14,
+    fontFamily: SwitzerFonts.semibold,
   },
 });

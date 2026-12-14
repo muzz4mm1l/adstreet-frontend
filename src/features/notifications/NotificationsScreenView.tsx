@@ -14,7 +14,6 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
@@ -31,6 +30,7 @@ import {
 } from '@/store/notifications';
 import { AppTheme, withAlpha } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface NotificationsScreenViewProps {
   onOpenMenu?: () => void;
@@ -192,7 +192,6 @@ export const NotificationsScreenView: React.FC<NotificationsScreenViewProps> = (
       <View style={[styles.headerWrap, { paddingTop: Math.max(insets.top, 16) }]}>
         <HomeTopBar
           tone="onLight"
-          ink={theme.text}
           onOpenMenu={onOpenMenu}
           onOpenSearch={onOpenSearch}
           onOpenWallet={onOpenWallet}
@@ -327,7 +326,7 @@ const createStyles = (t: AppTheme) =>
       gap: 12,
     },
     pageTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 26,
       lineHeight: 32,
       letterSpacing: -0.6,
@@ -351,7 +350,7 @@ const createStyles = (t: AppTheme) =>
     },
     markReadText: {
       fontSize: 13,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     markReadTextDisabled: {
@@ -380,16 +379,16 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     chipLabel: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 18,
     },
     chipLabelActive: {
       color: '#FFFFFF',
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     chipLabelIdle: {
       color: t.text,
-      fontWeight: '400',
+      fontFamily: SwitzerFonts.regular,
     },
     listContent: {
       paddingHorizontal: 16,
@@ -430,12 +429,12 @@ const createStyles = (t: AppTheme) =>
       paddingTop: 2,
     },
     cardText: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 19,
       color: t.text,
     },
     cardTextBold: {
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     cardFooter: {
@@ -449,8 +448,8 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 14,
     },
     tagText: {
-      fontSize: 10.5,
-      fontWeight: '600',
+      fontSize: 11,
+      fontFamily: SwitzerFonts.semibold,
     },
     metaRight: {
       flexDirection: 'row',
@@ -484,7 +483,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 4,
     },
     emptyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 19,
       color: t.text,
     },

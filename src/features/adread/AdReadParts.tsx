@@ -5,12 +5,12 @@ import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { CenterModal } from '@/components/ui/CenterModal';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { ADREAD_PALETTE, AdReadEpisode, submitCompanyPitch } from './adReadData';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export const HOST_AVATAR = require('@/assets/images/adread/host-avatar.png');
 export const VERIFIED_BADGE = require('@/assets/images/adread/verified-badge.png');
@@ -191,11 +191,11 @@ const createStyles = (t: AppTheme) =>
     hostRole: {
       fontSize: 10,
       color: '#E5E7EB',
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     hostName: {
-      fontSize: 12.5,
-      fontFamily: DisplayFont.semibold,
+      fontSize: 13,
+      fontFamily: SuisseFonts.worksMedium,
       color: '#FFFFFF',
     },
     agePill: {
@@ -207,8 +207,8 @@ const createStyles = (t: AppTheme) =>
       borderColor: ADREAD_PALETTE.amberBorder,
     },
     ageText: {
-      fontSize: 11.5,
-      fontWeight: '600',
+      fontSize: 12,
+      fontFamily: SwitzerFonts.semibold,
       color: ADREAD_PALETTE.amberText,
     },
     topicPill: {
@@ -219,15 +219,15 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: ADREAD_PALETTE.skyBg,
     },
     topicText: {
-      fontSize: 11.5,
-      fontWeight: '600',
+      fontSize: 12,
+      fontFamily: SwitzerFonts.semibold,
       color: ADREAD_PALETTE.skyText,
     },
     modalCard: {
       width: '100%',
     },
     modalTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       color: t.text,
       marginBottom: 6,
@@ -240,7 +240,7 @@ const createStyles = (t: AppTheme) =>
     },
     inputLabel: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
       marginBottom: 6,
     },
@@ -276,7 +276,7 @@ const createStyles = (t: AppTheme) =>
     },
     cancelText: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.textSecondary,
     },
     submitBtn: {
@@ -289,7 +289,7 @@ const createStyles = (t: AppTheme) =>
     },
     submitText: {
       fontSize: 14,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

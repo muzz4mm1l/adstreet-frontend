@@ -16,12 +16,12 @@ import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOv
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { openGlobalSearch } from '@/store/navActions';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, iosShadow, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { CHAT_PALETTE, ChatConversation, useChatStore } from './chatData';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const CHAT_AVATAR = require('@/assets/images/chat/chat-avatar.png');
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
@@ -154,7 +154,6 @@ export const ChatInboxView: React.FC<ChatInboxViewProps> = ({
             <View style={styles.topBar}>
               <HomeTopBar
                 tone="onLight"
-                ink={theme.text}
                 onOpenMenu={onOpenMenu}
                 onOpenSearch={openGlobalSearch}
                 onOpenNotifications={onOpenNotifications}
@@ -305,7 +304,7 @@ const createStyles = (t: AppTheme) =>
     },
     brandText: {
       fontSize: 12,
-      fontWeight: '800',
+      fontFamily: SwitzerFonts.black,
       letterSpacing: 1.4,
     },
     brandTextAd: {
@@ -321,7 +320,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 14,
     },
     pageTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 25,
       color: t.text,
     },
@@ -340,7 +339,7 @@ const createStyles = (t: AppTheme) =>
     },
     newChatText: {
       fontSize: 13,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     searchBox: {
@@ -395,7 +394,7 @@ const createStyles = (t: AppTheme) =>
     },
     senderName: {
       flex: 1,
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
       color: t.text,
     },
@@ -405,7 +404,7 @@ const createStyles = (t: AppTheme) =>
       gap: 6,
     },
     timeText: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: t.textMuted,
     },
     unreadDot: {
@@ -415,7 +414,7 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: CHAT_PALETTE.accentRed,
     },
     previewText: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: t.textSecondary,
     },
     emptyCard: {
@@ -430,8 +429,8 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     emptyTitle: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 15.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 16,
       color: t.text,
     },
   });

@@ -32,6 +32,7 @@ import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { appToast } from '@/lib/toast';
 import { AccountProfileHeader } from './AccountProfileHeader';
+import { SwitzerFonts } from '@/constants/typography';
 
 const DEFAULT_AVATAR = require('@/assets/images/account/profile-avatar.png');
 const PORTFOLIO_BUNDLED = {
@@ -561,7 +562,7 @@ const createStyles = (t: AppTheme) =>
       borderColor: t.border,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.75)',
       paddingHorizontal: 18,
-      fontSize: 15.5,
+      fontSize: 16,
       color: t.text,
     },
     pillInputError: {
@@ -570,7 +571,7 @@ const createStyles = (t: AppTheme) =>
     errorText: {
       marginTop: 5,
       marginStart: 14,
-      fontSize: 12.5,
+      fontSize: 13,
       color: BrandColors.primary,
     },
     bioInput: {
@@ -607,7 +608,7 @@ const createStyles = (t: AppTheme) =>
       fontSize: 16,
     },
     selectorValue: {
-      fontSize: 15.5,
+      fontSize: 16,
       color: t.text,
       flexShrink: 1,
     },
@@ -633,7 +634,7 @@ const createStyles = (t: AppTheme) =>
       gap: 6,
     },
     skillPillText: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: t.text,
     },
     addSkillTrigger: {
@@ -691,8 +692,8 @@ const createStyles = (t: AppTheme) =>
       justifyContent: 'center',
     },
     uploadBtnText: {
-      fontSize: 13.5,
-      fontWeight: '600',
+      fontSize: 14,
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     saveBtn: {
@@ -705,12 +706,12 @@ const createStyles = (t: AppTheme) =>
     },
     saveBtnText: {
       fontSize: 16,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     sheetTitle: {
       fontSize: 18,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
       marginBottom: 12,
     },
@@ -739,7 +740,7 @@ const createStyles = (t: AppTheme) =>
     },
     sheetRowTextActive: {
       color: BrandColors.primary,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     customSkillRow: {
       flexDirection: 'row',
@@ -754,7 +755,7 @@ const createStyles = (t: AppTheme) =>
       borderColor: t.border,
       backgroundColor: t.surfaceAlt,
       paddingHorizontal: 14,
-      fontSize: 14.5,
+      fontSize: 15,
       color: t.text,
     },
     customSkillAddBtn: {
@@ -767,7 +768,7 @@ const createStyles = (t: AppTheme) =>
     },
     customSkillAddText: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: '#FFFFFF',
     },
     suggestedGrid: {
@@ -785,11 +786,11 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: BrandColors.primary,
     },
     suggestedText: {
-      fontSize: 13.5,
+      fontSize: 14,
       color: t.text,
     },
     suggestedTextActive: {
       color: '#FFFFFF',
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
   });

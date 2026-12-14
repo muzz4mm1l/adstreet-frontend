@@ -322,9 +322,14 @@ const ActiveSwipeBackContainer: React.FC<SwipeBackContainerProps> = ({
   };
 
   const goBack = (source: BackSource) => {
-    const { onBack: callback, renderPrevious: previous, reduceMotion: reduced } = latest.current;
+    const {
+      onBack: callback,
+      renderPrevious: previous,
+      previousMounted: mounted,
+      reduceMotion: reduced,
+    } = latest.current;
     if (!callback || locked.value) return;
-    if (previous && !reduced) {
+    if ((previous || mounted) && !reduced) {
       slideOut(source);
     } else {
       commit(source, false);
@@ -347,7 +352,11 @@ const ActiveSwipeBackContainer: React.FC<SwipeBackContainerProps> = ({
   // Interactive edge swipe: iOS + web. On Android the system owns the edge gesture and
   // delivers it through BackHandler above, so our own pan stays off to avoid double handling.
   const panEnabled =
-    gestureEnabled && enabled && !!onBack && !!renderPrevious && Platform.OS !== 'android';
+    gestureEnabled &&
+    enabled &&
+    !!onBack &&
+    (!!renderPrevious || previousMounted) &&
+    Platform.OS !== 'android';
 
   const finishGesture = () => commit('gesture', true);
 

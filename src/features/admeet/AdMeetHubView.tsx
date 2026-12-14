@@ -14,7 +14,6 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow,
   BrandColors,
   Radii,
@@ -40,6 +39,7 @@ import {
   EventLocationMeta,
   EventPricePill,
 } from './AdMeetParts';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface EventCardProps {
   event: AdMeetEvent;
@@ -197,7 +197,7 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
         ListHeaderComponent={
           <View>
             <ModuleBannerHeader
-              art={require('@/assets/images/admeet/admeet-card.jpg')}
+              art={require('@/assets/images/categories/admeet.png')}
               bg="#C3E9FA"
               artTop="100%"
               accessibilityLabel="AdMeet"
@@ -382,7 +382,7 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: t.scheme === 'dark' ? t.canvas : ADMEET_PALETTE.lightCanvas,
     },
     heroTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 23,
       lineHeight: 30,
       letterSpacing: -0.6,
@@ -465,8 +465,8 @@ const createStyles = (t: AppTheme) =>
       height: 22,
     },
     chipText: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 13.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 14,
       color: t.text,
     },
     chipTextActive: {
@@ -482,7 +482,7 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       color: t.text,
     },
@@ -503,8 +503,8 @@ const createStyles = (t: AppTheme) =>
       borderColor: t.border,
     },
     hostActionText: {
-      fontSize: 11.5,
-      fontWeight: '600',
+      fontSize: 12,
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     gridRow: {
@@ -560,7 +560,7 @@ const createStyles = (t: AppTheme) =>
       gap: 6,
     },
     cardTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 16,
       lineHeight: 21,
       color: t.text,
@@ -580,7 +580,7 @@ const createStyles = (t: AppTheme) =>
     },
     registerText: {
       fontSize: 13,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     emptyCard: {
@@ -594,7 +594,7 @@ const createStyles = (t: AppTheme) =>
       gap: 10,
     },
     emptyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 16,
       color: t.text,
     },
@@ -606,7 +606,7 @@ const createStyles = (t: AppTheme) =>
     },
     resetText: {
       fontSize: 13,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

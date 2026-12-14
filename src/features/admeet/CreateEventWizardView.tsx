@@ -22,7 +22,6 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -44,6 +43,7 @@ import {
   HOST_AVATAR,
   SpeakerMiniTile,
 } from './AdMeetParts';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const STEP_ITEMS = [
   { num: '01', label: 'Details' },
@@ -614,20 +614,20 @@ const createStyles = (t: AppTheme) =>
       borderColor: ADMEET_PALETTE.accentRed,
     },
     stepNumText: {
-      fontSize: 11.5,
-      fontWeight: '600',
+      fontSize: 12,
+      fontFamily: SwitzerFonts.semibold,
       color: t.textMuted,
     },
     stepNumTextActive: {
       color: '#FFFFFF',
     },
     stepLabel: {
-      fontSize: 10.5,
+      fontSize: 11,
       color: t.textMuted,
     },
     stepLabelActive: {
       color: t.text,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
     },
     formPad: {
       paddingHorizontal: 16,
@@ -707,7 +707,7 @@ const createStyles = (t: AppTheme) =>
       textAlignVertical: 'top',
     },
     stepHintTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 17,
       color: t.text,
     },
@@ -744,7 +744,7 @@ const createStyles = (t: AppTheme) =>
     },
     stepperInputLabel: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     stepperBtns: {
@@ -786,7 +786,7 @@ const createStyles = (t: AppTheme) =>
       gap: 6,
     },
     reviewTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 16,
       lineHeight: 22,
       color: t.text,
@@ -816,7 +816,7 @@ const createStyles = (t: AppTheme) =>
     },
     backBtnText: {
       fontSize: 15,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     backBtnTextDisabled: {
@@ -837,7 +837,7 @@ const createStyles = (t: AppTheme) =>
     },
     nextBtnText: {
       fontSize: 15,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     publishBtn: {
@@ -854,7 +854,7 @@ const createStyles = (t: AppTheme) =>
     },
     publishText: {
       fontSize: 16,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
   });

@@ -12,10 +12,10 @@ import { Text, TextInput } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import { PagerDot, usePagerScroll } from '@/components/ui/PagerDots';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
@@ -35,6 +35,7 @@ import {
   TopicTagPill,
 } from './AdReadParts';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface InProgressCardProps {
   episode: AdReadEpisode;
@@ -133,7 +134,7 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
 
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<AdReadCategory | null>(null);
-  const [activeSlide, setActiveSlide] = useState(0);
+  const carouselPager = usePagerScroll();
   const carouselRef = useRef<FlatList<AdReadEpisode>>(null);
 
   const filteredEpisodes = useMemo(() => {
@@ -159,14 +160,6 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
     return nonFeatured.length > 0 ? nonFeatured : episodes;
   }, [episodes, featuredEpisode]);
 
-  const handleCarouselScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const x = e.nativeEvent.contentOffset.x;
-    const idx = Math.round(x / (CARD_WIDTH + CARD_GAP));
-    if (idx !== activeSlide && idx >= 0 && idx < inProgressEpisodes.length) {
-      setActiveSlide(idx);
-    }
-  };
-
   return (
     <View style={styles.root}>
       <StickyTopBar logo="adread" sticky={sticky} title="adread" minimal onBack={onBack} onOpenNotifications={onOpenNotifications} />
@@ -178,7 +171,7 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
           { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
         ]}>
         <ModuleBannerHeader
-          art={require('@/assets/images/adread/adread-banner.jpg')}
+          art={require('@/assets/images/categories/adread.png')}
           bg="#801318"
           artTop="100%"
           accessibilityLabel="AdRead"
@@ -332,7 +325,7 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
           </Text>
         </View>
 
-        <FlatList
+        <Animated.FlatList
           ref={carouselRef}
           horizontal
           data={inProgressEpisodes}
@@ -340,8 +333,7 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
           showsHorizontalScrollIndicator={false}
           snapToInterval={CARD_WIDTH + CARD_GAP}
           decelerationRate="fast"
-          onScroll={handleCarouselScroll}
-          scrollEventThrottle={16}
+          {...carouselPager.scrollProps}
           contentContainerStyle={styles.carouselContent}
           renderItem={({ item, index }) => (
             <InProgressEpisodeCard
@@ -355,15 +347,16 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
 
         {/* Pagination Dots */}
         <View style={styles.dotsTrack}>
-          {inProgressEpisodes.map((ep, idx) => {
-            const isActive = idx === activeSlide;
-            return (
-              <View
-                key={ep.id}
-                style={[styles.dot, isActive && styles.dotActive]}
-              />
-            );
-          })}
+          {inProgressEpisodes.map((ep, idx) => (
+            <PagerDot
+              key={ep.id}
+              index={idx}
+              count={inProgressEpisodes.length}
+              pager={carouselPager}
+              baseStyle={styles.dot}
+              activeStyle={styles.dotActive}
+            />
+          ))}
         </View>
       </Animated.ScrollView>
     </View>
@@ -380,7 +373,7 @@ const createStyles = (t: AppTheme) =>
       flexGrow: 1,
     },
     heroTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 23,
       lineHeight: 30,
       letterSpacing: -0.6,
@@ -435,7 +428,7 @@ const createStyles = (t: AppTheme) =>
       height: 24,
     },
     chipLabel: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
       letterSpacing: -0.4,
       color: t.text,
@@ -485,8 +478,8 @@ const createStyles = (t: AppTheme) =>
       borderColor: 'rgba(255,255,255,0.3)',
     },
     threadCornerText: {
-      fontSize: 11.5,
-      fontWeight: '700',
+      fontSize: 12,
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     featuredHeaderRow: {
@@ -497,14 +490,14 @@ const createStyles = (t: AppTheme) =>
     },
     featuredTitle: {
       flex: 1,
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 18,
       lineHeight: 24,
       letterSpacing: -0.4,
       color: t.text,
     },
     featuredSummary: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 20,
       color: t.textSecondary,
     },
@@ -518,7 +511,7 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     emptyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 17,
       color: t.text,
     },
@@ -537,7 +530,7 @@ const createStyles = (t: AppTheme) =>
     },
     resetBtnText: {
       fontSize: 13,
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#FFFFFF',
     },
     carouselHeaderRow: {
@@ -546,7 +539,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 12,
     },
     sectionHeading: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       letterSpacing: -0.6,
@@ -581,13 +574,13 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     progressTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
       color: t.text,
     },
     progressPctText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.text,
     },
     progressTrack: {
@@ -615,8 +608,8 @@ const createStyles = (t: AppTheme) =>
       shadowRadius: 8,
     },
     continueBtnText: {
-      fontSize: 12.5,
-      fontWeight: '700',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.bold,
       color: t.text,
     },
     dotsTrack: {

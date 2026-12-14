@@ -23,12 +23,12 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { PagerDot, usePagerScroll } from '@/components/ui/PagerDots';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Shadows, iosShadow } from '@/constants/theme';
 import { JobListing } from '@/features/adbazaar/PopularJobs';
 import { AppTheme } from '@/theme/colors';
@@ -50,6 +50,7 @@ import {
   SearchOpportunity,
   toJobListing,
 } from './searchData';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const FIGMA_RED = '#EC2029';
 const FREELANCER_CARD_W = 168;
@@ -266,7 +267,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
   const [selectedCategoryTag, setSelectedCategoryTag] = useState<string | null>(null);
   const [featuredOnly, setFeaturedOnly] = useState(false);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
-  const [freelancerPage, setFreelancerPage] = useState(0);
+  const freelancerPager = usePagerScroll();
 
   const searchFocus = useSharedValue(0);
   const searchBorderStyle = useAnimatedStyle(() => ({
@@ -371,13 +372,6 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
     scrollRef.current?.scrollTo({ y: 240, animated: true });
   };
 
-  const handleFreelancerScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const step = FREELANCER_CARD_W + FREELANCER_GAP;
-    const page = Math.round(e.nativeEvent.contentOffset.x / step);
-    const maxPage = Math.max(0, filteredFreelancers.length - 1);
-    setFreelancerPage(Math.min(Math.max(page, 0), maxPage));
-  };
-
   const handleModuleResultPress = (item: ModuleSearchResult) => {
     if (item.module === 'AdLeaks' && onOpenAdLeaks) {
       onOpenAdLeaks();
@@ -434,7 +428,6 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
             <View style={styles.topBar}>
               <HomeTopBar
                 tone="onLight"
-                ink={isDark ? theme.text : '#3A3A3A'}
                 onOpenMenu={onOpenMenu}
                 onOpenSearch={() => searchInputRef.current?.focus()}
                 onOpenNotifications={onOpenNotifications}
@@ -718,12 +711,12 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
                       )
                     }
                   />
-                  <ScrollView
+                  <Animated.ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     decelerationRate="fast"
                     snapToInterval={FREELANCER_CARD_W + FREELANCER_GAP}
-                    onMomentumScrollEnd={handleFreelancerScrollEnd}
+                    {...freelancerPager.scrollProps}
                     contentContainerStyle={styles.freelancerStrip}>
                     {filteredFreelancers.map((freelancer, idx) => (
                       <FreelancerCardItem
@@ -738,18 +731,19 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
                         }
                       />
                     ))}
-                  </ScrollView>
+                  </Animated.ScrollView>
 
                   {/* Freelancer Carousel Dots Pill */}
                   <View style={styles.dotsWrap}>
                     <View style={styles.dotsPill}>
                       {filteredFreelancers.map((f, idx) => (
-                        <View
+                        <PagerDot
                           key={f.id}
-                          style={[
-                            styles.dot,
-                            idx === freelancerPage && styles.dotActive,
-                          ]}
+                          index={idx}
+                          count={filteredFreelancers.length}
+                          pager={freelancerPager}
+                          baseStyle={styles.dot}
+                          activeStyle={styles.dotActive}
                         />
                       ))}
                     </View>
@@ -954,15 +948,15 @@ const createStyles = (t: AppTheme) => {
       height: 30,
     },
     brandText: {
-      fontSize: 11.5,
+      fontSize: 12,
       letterSpacing: 2.0,
     },
     brandTextAd: {
-      fontWeight: '700',
+      fontFamily: SwitzerFonts.bold,
       color: '#111827',
     },
     brandTextStreet: {
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: '#4B5563',
     },
     notificationDot: {
@@ -993,11 +987,11 @@ const createStyles = (t: AppTheme) => {
     },
     coinCount: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: isDark ? t.text : '#3A3A3A',
     },
     heroTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
       lineHeight: 30,
       letterSpacing: -0.6,
@@ -1074,16 +1068,16 @@ const createStyles = (t: AppTheme) => {
       ...Shadows.card,
     },
     chipText: {
-      fontSize: 13.5,
+      fontSize: 14,
       letterSpacing: -0.2,
     },
     chipTextActive: {
       color: '#FFFFFF',
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     chipTextIdle: {
       color: isDark ? t.text : '#3A3A3A',
-      fontWeight: '400',
+      fontFamily: SwitzerFonts.regular,
     },
     activeFilterRow: {
       flexDirection: 'row',
@@ -1098,8 +1092,8 @@ const createStyles = (t: AppTheme) => {
       flex: 1,
     },
     clearFilterText: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: FIGMA_RED,
       textDecorationLine: 'underline',
     },
@@ -1117,7 +1111,7 @@ const createStyles = (t: AppTheme) => {
       justifyContent: 'center',
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       letterSpacing: -0.5,
@@ -1130,8 +1124,8 @@ const createStyles = (t: AppTheme) => {
       textAlign: 'center',
     },
     viewAllLink: {
-      fontSize: 12.5,
-      fontWeight: '600',
+      fontSize: 13,
+      fontFamily: SwitzerFonts.semibold,
       color: FIGMA_RED,
       textDecorationLine: 'underline',
       paddingBottom: 2,
@@ -1159,7 +1153,7 @@ const createStyles = (t: AppTheme) => {
       gap: 10,
     },
     jobTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       color: isDark ? t.text : '#3A3A3A',
       letterSpacing: -0.4,
     },
@@ -1168,11 +1162,11 @@ const createStyles = (t: AppTheme) => {
       lineHeight: 24,
     },
     jobTitleListing: {
-      fontSize: 19.5,
+      fontSize: 20,
       lineHeight: 25,
     },
     jobCompany: {
-      fontSize: 12.5,
+      fontSize: 13,
       color: isDark ? t.textSecondary : '#4B5563',
       marginTop: -4,
     },
@@ -1186,7 +1180,7 @@ const createStyles = (t: AppTheme) => {
       color: isDark ? t.textMuted : '#777777',
     },
     jobDescription: {
-      fontSize: 13.5,
+      fontSize: 14,
       lineHeight: 19,
       color: isDark ? t.textSecondary : '#777777',
     },
@@ -1203,10 +1197,10 @@ const createStyles = (t: AppTheme) => {
     },
     tagPillText: {
       fontSize: 12,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     postedText: {
-      fontSize: 10.5,
+      fontSize: 11,
       color: isDark ? t.textMuted : '#777777',
     },
     applyBtn: {
@@ -1221,7 +1215,7 @@ const createStyles = (t: AppTheme) => {
     applyBtnText: {
       color: '#FFFFFF',
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     exploreBox: {
       flexDirection: 'row',
@@ -1252,13 +1246,13 @@ const createStyles = (t: AppTheme) => {
       borderWidth: 1.5,
     },
     explorePillTitle: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 13.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 14,
       lineHeight: 18,
       letterSpacing: -0.3,
     },
     explorePillCount: {
-      fontSize: 11.5,
+      fontSize: 12,
       color: isDark ? t.textMuted : '#777777',
     },
     freelancerStrip: {
@@ -1290,15 +1284,15 @@ const createStyles = (t: AppTheme) => {
     freelancerAvatarText: {
       color: '#FFFFFF',
       fontSize: 16,
-      fontWeight: '800',
+      fontFamily: SwitzerFonts.black,
       letterSpacing: 0.4,
     },
     freelancerNameBlock: {
       gap: 4,
     },
     freelancerName: {
-      fontFamily: DisplayFont.semibold,
-      fontSize: 14.5,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 15,
       lineHeight: 20,
       color: isDark ? t.text : '#3A3A3A',
     },
@@ -1320,9 +1314,9 @@ const createStyles = (t: AppTheme) => {
       flexShrink: 1,
     },
     ratePillText: {
-      fontSize: 10.5,
+      fontSize: 11,
       color: '#C92F35',
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
     },
     ratingRow: {
       flexDirection: 'row',
@@ -1331,7 +1325,7 @@ const createStyles = (t: AppTheme) => {
     },
     ratingText: {
       fontSize: 11,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: isDark ? t.text : '#3A3A3A',
     },
     viewProfileBtn: {
@@ -1345,7 +1339,7 @@ const createStyles = (t: AppTheme) => {
     viewProfileBtnText: {
       color: '#FFFFFF',
       fontSize: 12,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     dotsWrap: {
       alignItems: 'center',
@@ -1388,7 +1382,7 @@ const createStyles = (t: AppTheme) => {
       ...Shadows.card,
     },
     ctaTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       letterSpacing: -0.5,
@@ -1396,7 +1390,7 @@ const createStyles = (t: AppTheme) => {
       textAlign: 'center',
     },
     ctaSubtitle: {
-      fontSize: 12.5,
+      fontSize: 13,
       lineHeight: 17,
       color: isDark ? t.textSecondary : '#777777',
       textAlign: 'center',
@@ -1416,7 +1410,7 @@ const createStyles = (t: AppTheme) => {
     },
     postJobBtnText: {
       fontSize: 14,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: '#3A3A3A',
     },
     emptyCard: {
@@ -1432,7 +1426,7 @@ const createStyles = (t: AppTheme) => {
       ...Shadows.card,
     },
     emptyTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 18,
       color: isDark ? t.text : '#3A3A3A',
       textAlign: 'center',
@@ -1471,13 +1465,13 @@ const createStyles = (t: AppTheme) => {
       justifyContent: 'space-between',
     },
     sheetTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 20,
       color: t.text,
     },
     sheetSectionLabel: {
       fontSize: 13,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
       color: t.textSecondary,
     },
     sheetChipWrap: {
@@ -1508,7 +1502,7 @@ const createStyles = (t: AppTheme) => {
     },
     toggleLabel: {
       fontSize: 14,
-      fontWeight: '500',
+      fontFamily: SwitzerFonts.medium,
       color: t.text,
     },
     sheetApplyBtn: {
@@ -1523,7 +1517,7 @@ const createStyles = (t: AppTheme) => {
     sheetApplyBtnText: {
       color: '#FFFFFF',
       fontSize: 15,
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
   });
 };

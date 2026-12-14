@@ -7,7 +7,6 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { DisplayFont } from '@/constants/fonts';
 import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
 import {
   ProfileVisibility,
@@ -19,6 +18,7 @@ import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { AccountProfileHeader } from './AccountProfileHeader';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface PrivacySettingsViewProps {
   onBack: () => void;
@@ -166,7 +166,7 @@ const createStyles = (t: AppTheme) =>
       paddingTop: 18,
     },
     sectionTitle: {
-      fontFamily: DisplayFont.semibold,
+      fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,
       lineHeight: 28,
       letterSpacing: -0.5,
@@ -191,7 +191,7 @@ const createStyles = (t: AppTheme) =>
       gap: 10,
     },
     cardHeading: {
-      fontSize: 15.5,
+      fontSize: 16,
       color: t.text,
     },
     segmentWrap: {
@@ -216,11 +216,11 @@ const createStyles = (t: AppTheme) =>
     segmentText: {
       fontSize: 14,
       color: t.text,
-      fontWeight: '400',
+      fontFamily: SwitzerFonts.regular,
     },
     segmentTextActive: {
       color: '#FFFFFF',
-      fontWeight: '600',
+      fontFamily: SwitzerFonts.semibold,
     },
     nestedList: {
       gap: 8,

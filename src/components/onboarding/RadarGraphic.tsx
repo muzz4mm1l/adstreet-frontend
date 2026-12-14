@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, StyleSheet, Dimensions } from 'react-native';
+import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, {
   useSharedValue,
@@ -12,12 +12,13 @@ import Animated, {
   interpolate,
 } from 'react-native-reanimated';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 interface RadarGraphicProps {
   size?: number;
   active?: boolean;
   isSpinning?: boolean;
+  /** Ring/wave colour; white on the red slides, brand red on the white slide. */
+  ringColor?: string;
 }
 
 /**
@@ -32,10 +33,13 @@ const RADAR_PERIOD = 3400;
 const RADAR_EPOCH = Date.now();
 
 export const RadarGraphic: React.FC<RadarGraphicProps> = ({
-  size = Math.min(SCREEN_WIDTH * 0.74, 300),
+  size: sizeProp,
   active = true,
   isSpinning = false,
+  ringColor,
 }) => {
+  const { width: windowWidth } = useWindowDimensions();
+  const size = sizeProp ?? Math.min(windowWidth * 0.74, 300);
   const isReducedMotion = useReducedMotion();
 
   // Single master clock for all ripple waves (0 to 1 over 3400ms)
@@ -111,7 +115,7 @@ export const RadarGraphic: React.FC<RadarGraphicProps> = ({
   const wave0Style = useAnimatedStyle(() => {
     const p = clock.value;
     const scale = interpolate(p, [0, 1], [0.30, 1.0]);
-    const opacity = interpolate(p, [0, 0.15, 0.65, 0.90, 1], [0, 0.40, 0.20, 0.04, 0]);
+    const opacity = interpolate(p, [0, 0.15, 0.65, 0.90, 1], [0, 0.78, 0.45, 0.12, 0]);
     return {
       transform: [{ scale }],
       opacity: active ? opacity : 0,
@@ -122,7 +126,7 @@ export const RadarGraphic: React.FC<RadarGraphicProps> = ({
   const wave1Style = useAnimatedStyle(() => {
     const p = (clock.value + 0.333) % 1;
     const scale = interpolate(p, [0, 1], [0.30, 1.0]);
-    const opacity = interpolate(p, [0, 0.15, 0.65, 0.90, 1], [0, 0.40, 0.20, 0.04, 0]);
+    const opacity = interpolate(p, [0, 0.15, 0.65, 0.90, 1], [0, 0.78, 0.45, 0.12, 0]);
     return {
       transform: [{ scale }],
       opacity: active ? opacity : 0,
@@ -133,7 +137,7 @@ export const RadarGraphic: React.FC<RadarGraphicProps> = ({
   const wave2Style = useAnimatedStyle(() => {
     const p = (clock.value + 0.666) % 1;
     const scale = interpolate(p, [0, 1], [0.30, 1.0]);
-    const opacity = interpolate(p, [0, 0.15, 0.65, 0.90, 1], [0, 0.40, 0.20, 0.04, 0]);
+    const opacity = interpolate(p, [0, 0.15, 0.65, 0.90, 1], [0, 0.78, 0.45, 0.12, 0]);
     return {
       transform: [{ scale }],
       opacity: active ? opacity : 0,
@@ -179,6 +183,7 @@ export const RadarGraphic: React.FC<RadarGraphicProps> = ({
               height: outerBoundarySize,
               borderRadius: outerBoundarySize / 2,
             },
+            ringColor ? { borderColor: ringColor, opacity: 0.35 } : null,
           ]}
         />
       )}
@@ -192,18 +197,21 @@ export const RadarGraphic: React.FC<RadarGraphicProps> = ({
             style={[
               styles.fallbackRing,
               { width: size * 0.44, height: size * 0.44, borderRadius: (size * 0.44) / 2 },
+              ringColor ? { borderColor: ringColor, opacity: 0.55 } : null,
             ]}
           />
           <View
             style={[
               styles.fallbackRing,
               { width: size * 0.68, height: size * 0.68, borderRadius: (size * 0.68) / 2 },
+              ringColor ? { borderColor: ringColor, opacity: 0.55 } : null,
             ]}
           />
           <View
             style={[
               styles.fallbackRing,
               { width: size * 0.92, height: size * 0.92, borderRadius: (size * 0.92) / 2 },
+              ringColor ? { borderColor: ringColor, opacity: 0.55 } : null,
             ]}
           />
         </View>
@@ -218,6 +226,7 @@ export const RadarGraphic: React.FC<RadarGraphicProps> = ({
             style={[
               styles.rippleCircle,
               { width: size, height: size, borderRadius: size / 2 },
+              ringColor ? { borderColor: ringColor } : null,
               wave0Style,
             ]}
           />
@@ -225,6 +234,7 @@ export const RadarGraphic: React.FC<RadarGraphicProps> = ({
             style={[
               styles.rippleCircle,
               { width: size, height: size, borderRadius: size / 2 },
+              ringColor ? { borderColor: ringColor } : null,
               wave1Style,
             ]}
           />
@@ -232,6 +242,7 @@ export const RadarGraphic: React.FC<RadarGraphicProps> = ({
             style={[
               styles.rippleCircle,
               { width: size, height: size, borderRadius: size / 2 },
+              ringColor ? { borderColor: ringColor } : null,
               wave2Style,
             ]}
           />
@@ -279,19 +290,19 @@ const styles = StyleSheet.create({
   outerBoundary: {
     position: 'absolute',
     borderWidth: 0.8,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: 'rgba(255, 255, 255, 0.35)',
     backgroundColor: 'transparent',
   },
   fallbackRing: {
     position: 'absolute',
     borderWidth: 1.0,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: 'rgba(255, 255, 255, 0.55)',
     backgroundColor: 'transparent',
   },
   rippleCircle: {
     position: 'absolute',
     borderWidth: 1.0,
-    borderColor: 'rgba(255, 255, 255, 0.45)',
+    borderColor: 'rgba(255, 255, 255, 0.85)',
     backgroundColor: 'transparent',
   },
   ambientGlow: {

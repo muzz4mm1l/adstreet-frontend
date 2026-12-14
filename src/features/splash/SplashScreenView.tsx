@@ -19,9 +19,11 @@ import Animated, {
   Easing,
   interpolate,
 } from 'react-native-reanimated';
+import { ProgressBar } from '@/components/onboarding/ProgressBar';
 import { GradientBackground } from '@/components/common/GradientBackground';
 import { AnimationPresets } from '@/constants/theme';
 import { playSound, preloadSounds } from '@/store/sound';
+import { SwitzerFonts } from '@/constants/typography';
 
 const TRACK_WIDTH = 200;
 const LOADING_DURATION_MS = 1500; // 1.5s loading (0-100%)
@@ -231,7 +233,14 @@ export const SplashScreenView: React.FC<SplashScreenViewProps> = ({
           onPress={() => startSequenceTransition()}>
           <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
             {/* 1. Header spacer matching Onboarding's ProgressBar height exactly */}
-            <View style={styles.headerSpacer} />
+            {/* Invisible copy of Onboarding's real ProgressBar so the header height is identical to the pixel. */}
+            <View
+              style={styles.headerSpacer}
+              pointerEvents="none"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants">
+              <ProgressBar totalSteps={3} currentStep={0} showSkip />
+            </View>
 
             {/* 2. Middle Content Area matching Onboarding's Slide layout */}
             <View style={styles.contentArea}>
@@ -304,7 +313,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headerSpacer: {
-    height: 48, // Matches Onboarding ProgressBar height + padding exactly
+    opacity: 0, // Hidden ProgressBar: only its layout height matters
   },
   contentArea: {
     flex: 1,
@@ -333,7 +342,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
-    marginBottom: 8,
+    marginBottom: 24, // Same as Onboarding textContainer so the flex split (and logo centre) matches
   },
   loaderWrapper: {
     alignItems: 'center',
@@ -361,7 +370,7 @@ const styles = StyleSheet.create({
   percentText: {
     color: 'rgba(255, 255, 255, 0.92)',
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: SwitzerFonts.semibold,
     letterSpacing: 0.6,
     fontVariant: ['tabular-nums'],
   },

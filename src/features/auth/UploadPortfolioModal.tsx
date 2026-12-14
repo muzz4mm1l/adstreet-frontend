@@ -19,6 +19,7 @@ import Animated, {
 import * as Haptics from 'expo-haptics';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, Radii, Shadows, SurfaceColors } from '@/constants/theme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export interface PortfolioAttachment {
   id: string;
@@ -226,14 +227,10 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: 'bold',
     color: SurfaceColors.textPrimary,
     textAlign: 'center',
-    fontFamily: Platform.select({
-      ios: 'Georgia',
-      android: 'serif',
-      default: 'serif',
-    }),
+    fontFamily: SuisseFonts.worksBold,
+    includeFontPadding: false,
   },
   closeButton: {
     width: 28,
@@ -316,7 +313,7 @@ const styles = StyleSheet.create({
   uploadButtonText: {
     color: SurfaceColors.textInverted,
     fontSize: 15,
-    fontWeight: 'bold',
+    fontFamily: SwitzerFonts.bold,
     letterSpacing: 0.2,
   },
 });

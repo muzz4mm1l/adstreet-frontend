@@ -6,6 +6,7 @@ import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
 import { LanguageCard } from './LanguageCard';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, Radii, Shadows, SurfaceColors } from '@/constants/theme';
+import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export type AppLanguage = 'en' | 'ur' | 'ar';
 
@@ -115,18 +116,14 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 24,
     lineHeight: 32,
-    fontWeight: 'bold',
     color: SurfaceColors.textPrimary,
     textAlign: 'center',
-    fontFamily: Platform.select({
-      ios: 'Georgia',
-      android: 'serif',
-      default: 'serif',
-    }),
+    fontFamily: SuisseFonts.worksBold,
     letterSpacing: -0.2,
+    includeFontPadding: false,
   },
   subtitle: {
-    fontSize: 12.5,
+    fontSize: 13,
     lineHeight: 18,
     color: SurfaceColors.textSecondary,
     textAlign: 'center',
@@ -148,7 +145,7 @@ const styles = StyleSheet.create({
   confirmButtonText: {
     color: SurfaceColors.textInverted,
     fontSize: 16,
-    fontWeight: 'bold',
+    fontFamily: SwitzerFonts.bold,
     letterSpacing: 0.2,
   },
   footnoteContainer: {
@@ -185,6 +182,6 @@ const styles = StyleSheet.create({
   skipButtonText: {
     fontSize: 14,
     color: SurfaceColors.textSecondary,
-    fontWeight: '500',
+    fontFamily: SwitzerFonts.medium,
   },
 });
