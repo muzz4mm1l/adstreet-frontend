@@ -29,11 +29,11 @@ import { TALENT_PROFILE, TalentPortfolioItem } from './jobPostData';
 import { JOBPOST_PALETTE, PostJobHeader } from './PostJobHeader';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
-type ProfileTab = 'services' | 'about' | 'portfolio' | 'reviews';
+type ProfileTab = 'portfolio' | 'services' | 'about' | 'reviews';
 const PROFILE_TABS: { id: ProfileTab; label: string }[] = [
+  { id: 'portfolio', label: 'Portfolio' },
   { id: 'services', label: 'Services' },
   { id: 'about', label: 'About' },
-  { id: 'portfolio', label: 'Portfolio' },
   { id: 'reviews', label: 'Reviews' },
 ];
 
@@ -74,7 +74,7 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
   const isDark = theme.scheme === 'dark';
   const sticky = useStickyBar(220);
 
-  const [activeTab, setActiveTab] = useState<ProfileTab>('services');
+  const [activeTab, setActiveTab] = useState<ProfileTab>('portfolio');
   const [tabWidth, setTabWidth] = useState(86);
   const pillX = useSharedValue(0);
 
@@ -131,7 +131,7 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
             </View>
             <View style={styles.profileInfo}>
               <View style={styles.nameBadgeRow}>
-                <Text style={styles.profileName} numberOfLines={1}>
+                <Text style={styles.profileName} numberOfLines={2}>
                   {displayName}
                 </Text>
                 {providerRating != null ? (

@@ -174,10 +174,10 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
                     </Text>
                   </LinearGradient>
                   <View style={styles.titleBlock}>
-                    <Text style={styles.jobTitle} numberOfLines={1}>
+                    <Text style={styles.jobTitle} numberOfLines={2}>
                       {item.title}
                     </Text>
-                    <Text style={styles.companyName} numberOfLines={1}>
+                    <Text style={styles.companyName} numberOfLines={2}>
                       {item.company}
                     </Text>
                   </View>

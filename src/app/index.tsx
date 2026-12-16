@@ -5,6 +5,7 @@ import { Text } from '@/components/ui/AppText';
 import { useLocalSearchParams } from 'expo-router';
 import { SplashScreenView } from '@/features/splash/SplashScreenView';
 import { OnboardingScreenView } from '@/features/onboarding/OnboardingScreenView';
+import { FreelancerFlow } from '@/features/freelancer/FreelancerFlow';
 import { SignUpFlow } from '@/features/auth/SignUpFlow';
 import { HomeScreenView, HomeMenuHandlers } from '@/features/home/HomeScreenView';
 import { setOpenNotificationsHandler, setOpenSearchHandler, setOpenWalletHandler } from '@/store/navActions';
@@ -16,6 +17,7 @@ import { AdLeaksFlowView, AdLeaksStep } from '@/features/adleaks/AdLeaksFlowView
 import { AdGuruFlowView, AdGuruStep } from '@/features/adguru/AdGuruFlowView';
 import type { AdGuruTab } from '@/features/adguru/adGuruData';
 import { AdReadFlowView, AdReadStep } from '@/features/adread/AdReadFlowView';
+import { AdProFlowView } from '@/features/adpro/AdProFlowView';
 import { AdBooksFlowView, AdBooksStep } from '@/features/adbooks/AdBooksFlowView';
 import type { AdBooksHubTab } from '@/features/adbooks/adBooksData';
 import { AdMeetFlowView, AdMeetStep } from '@/features/admeet/AdMeetFlowView';
@@ -29,10 +31,8 @@ import {
   AdBazaarQuickCategory,
 } from '@/features/adbazaar/adBazaarData';
 import { addProposal } from '@/store/freelancer';
-import { useUserRole } from '@/store/userRole';
 import { setHomeMenuOpen } from '@/store/homeMenu';
 import { PostJobFlow } from '@/features/jobpost/PostJobFlow';
-import { FreelancerFlow } from '@/features/freelancer/FreelancerFlow';
 import { ApplyJobScreenView } from '@/features/adbazaar/ApplyJobScreenView';
 import { JobDetailsScreenView } from '@/features/adbazaar/JobDetailsScreenView';
 import { JobListing } from '@/features/adbazaar/PopularJobs';
@@ -167,9 +167,9 @@ export default function AppEntry() {
 
   const [currentScreen, setCurrentScreen] = useState<AppScreen>(initialScreen);
   // Category page shown on top of Home (Home stays mounted underneath, so back is a pure slide-off).
-  // Dev deep link: /?screen=home&open=adbazaar|adleaks|adguru|adread|adbooks|admeet|wallet
+  // Dev deep link: /?screen=home&open=adbazaar|adleaks|adguru|adread|adbooks|admeet|adpro|wallet
   const [openCategory, setOpenCategory] = useState<
-    'adbazaar' | 'adleaks' | 'adguru' | 'adread' | 'adbooks' | 'admeet' | 'wallet' | null
+    'adbazaar' | 'adleaks' | 'adguru' | 'adread' | 'adbooks' | 'admeet' | 'adpro' | 'wallet' | null
   >(
     __DEV__ && (params.open === 'adbazaar' || params.open === 'creators')
       ? 'adbazaar'
@@ -183,9 +183,11 @@ export default function AppEntry() {
               ? 'adbooks'
               : __DEV__ && params.open === 'admeet'
                 ? 'admeet'
-                : __DEV__ && params.open === 'wallet'
-                  ? 'wallet'
-                  : null,
+                : __DEV__ && params.open === 'adpro'
+                  ? 'adpro'
+                  : __DEV__ && params.open === 'wallet'
+                    ? 'wallet'
+                    : null,
   );
   const [adGuruStep, setAdGuruStep] = useState<AdGuruStep>(devGuruStep ?? 'hub');
   const [adReadStep, setAdReadStep] = useState<AdReadStep>(devReadStep ?? 'hub');
@@ -220,11 +222,12 @@ export default function AppEntry() {
   // + tapped on the AdBazaar page: the Add flow opens as an overlay ON TOP of AdBazaar (like AdLeaks keeps
   // its page), so back just slides it off and reveals AdBazaar underneath.
   const [bazaarAddOpen, setBazaarAddOpen] = useState(false);
-  const role = useUserRole();
+  const [proposalsOpen, setProposalsOpen] = useState(false);
   useEffect(() => {
     if (openCategory !== 'adbazaar') setBazaarAddOpen(false);
   }, [openCategory]);
   const goToHomeTab = (tab: HomeTab) => {
+    setProposalsOpen(false);
     if (tab === 'add' && openCategory === 'adleaks') {
       setLeakSubmitKey((k) => k + 1);
       return;
@@ -401,6 +404,8 @@ export default function AppEntry() {
               setSelectedBazaarCategory(null);
               setSelectedJob(null);
               setApplyJob(null);
+              setOpenAccountStep(null);
+              setProposalsOpen(item === 'proposals');
               if (item === 'settings') setOpenAccountStep('settings');
               else if (item === 'profile') setOpenAccountStep('profile');
               else if (item === 'help') setOpenAccountStep('help');
@@ -421,6 +426,8 @@ export default function AppEntry() {
               } else if (cat.type === 'admeet') {
                 setAdMeetStep(devMeetStep ?? 'hub');
                 setOpenCategory('admeet');
+              } else if (cat.type === 'adpro') {
+                setOpenCategory('adpro');
               } else console.log('Selected category:', cat.name);
             }}
             onPressJob={(job) => setSelectedJob(job)}
@@ -473,6 +480,18 @@ export default function AppEntry() {
             initialTab={devBooksTab}
             onBack={() => setOpenCategory(null)}
             onOpenSearch={() => goToHomeTab('search')}
+            renderPreviousScreen={() => <HomeScreenView />}
+          />
+        </View>
+      )}
+
+      {/* 5. AdPro Services directory & application flow (over Home) */}
+      {currentScreen === 'home' && openCategory === 'adpro' && (
+        <View style={StyleSheet.absoluteFill}>
+          <AdProFlowView
+            onOpenNotifications={() => goToHomeTab('notifications')}
+            onOpenSearch={() => goToHomeTab('search')}
+            onBack={() => setOpenCategory(null)}
             renderPreviousScreen={() => <HomeScreenView />}
           />
         </View>
@@ -548,23 +567,13 @@ export default function AppEntry() {
       {/* 5a. + from AdBazaar: Add flow over the AdBazaar page */}
       {currentScreen === 'home' && openCategory === 'adbazaar' && bazaarAddOpen && (
         <View style={[StyleSheet.absoluteFill, { zIndex: 25 }]}>
-          {role === 'provider' ? (
-            <FreelancerFlow
-              onClose={() => setBazaarAddOpen(false)}
-              onOpenMenu={() => setHomeMenuOpen(true)}
-              onOpenSearch={() => goToHomeTab('search')}
-              onOpenNotifications={() => goToHomeTab('notifications')}
-              onBrowseJobs={() => setBazaarAddOpen(false)}
-            />
-          ) : (
-            <PostJobFlow
-              resetToken={addTapKey}
-              onClose={() => setBazaarAddOpen(false)}
-              onOpenMenu={() => setHomeMenuOpen(true)}
-              onOpenSearch={() => goToHomeTab('search')}
-              onOpenNotifications={() => goToHomeTab('notifications')}
-            />
-          )}
+                    <PostJobFlow
+            resetToken={addTapKey}
+            onClose={() => setBazaarAddOpen(false)}
+            onOpenMenu={() => setHomeMenuOpen(true)}
+            onOpenSearch={() => goToHomeTab('search')}
+            onOpenNotifications={() => goToHomeTab('notifications')}
+          />
         </View>
       )}
 
@@ -642,6 +651,22 @@ export default function AppEntry() {
               setCurrentScreen('signup');
             }}
             renderPreviousScreen={() => <HomeScreenView />}
+          />
+        </View>
+      )}
+
+      {/* 9. My Proposals (side menu) over Home */}
+      {currentScreen === 'home' && proposalsOpen && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 26 }]}>
+          <FreelancerFlow
+            onClose={() => setProposalsOpen(false)}
+            onOpenMenu={() => setHomeMenuOpen(true)}
+            onOpenSearch={() => goToHomeTab('search')}
+            onOpenNotifications={() => goToHomeTab('notifications')}
+            onBrowseJobs={() => {
+              setProposalsOpen(false);
+              setOpenCategory('adbazaar');
+            }}
           />
         </View>
       )}

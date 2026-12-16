@@ -12,7 +12,7 @@ export interface AdBazaarQuickCategory {
   iconName?: string;
 }
 
-export const ADBAZAAR_QUICK_CATEGORIES: AdBazaarQuickCategory[] = [
+export const ADBAZAAR_QUICK_CATEGORIES: AdBazaarQuickCategory[] = ([
   {
     id: 'creators',
     label: 'Content Creators',
@@ -74,7 +74,12 @@ export const ADBAZAAR_QUICK_CATEGORIES: AdBazaarQuickCategory[] = [
   { id: 'education-arts', label: 'Education in Arts', filterKey: 'Education in Arts', iconName: 'school-outline' },
   { id: 'dance-movement', label: 'Dance & Movement Arts', filterKey: 'Dance & Movement Arts', iconName: 'body-outline' },
   { id: 'others', label: 'Others', filterKey: 'Others', iconName: 'ellipsis-horizontal-circle-outline' },
-];
+] as AdBazaarQuickCategory[]).sort((a, b) => {
+  // "Others" always stays last; everything else is A–Z.
+  if (a.id === 'others') return 1;
+  if (b.id === 'others') return -1;
+  return a.label.localeCompare(b.label);
+});
 
 export interface AdBazaarOpportunity {
   id: string;
@@ -96,6 +101,8 @@ export interface AdBazaarOpportunity {
   validTill: string;
   validTillFull: string;
   featured?: boolean;
+  /** Paid promotion: the poster paid to boost this ad. */
+  promoted?: boolean;
   image: number;
 }
 
@@ -104,11 +111,11 @@ export const ADBAZAAR_FEATURED_OPPORTUNITIES: AdBazaarOpportunity[] = [
     id: 'ab-feat-1',
     initials: 'HR',
     avatarColors: ['#D34E53', '#E4898C'],
-    title: 'Head of Brand Marketing',
+    title: 'Brand Campaign Strategy for National Launch',
     company: 'Telenor Pakistan',
     location: 'Karachi',
     description:
-      'Leading brand campaigns across digital and traditional channels for a national audience.',
+      'Need an experienced brand strategist to plan and run a multi-channel campaign for a national audience. Looking for a proven portfolio and clear weekly deliverables.',
     tag: 'Strategy',
     tagColor: '#10B981',
     tagBg: 'rgba(16, 185, 129, 0.12)',
@@ -117,7 +124,7 @@ export const ADBAZAAR_FEATURED_OPPORTUNITIES: AdBazaarOpportunity[] = [
     budgetShort: '70k-80k',
     budgetMinK: 75,
     budgetFull: 'PKR 80,000',
-    duration: 'Full Time',
+    duration: '1 Month(s)',
     validTill: '28 February',
     validTillFull: '28-February-2027',
     featured: true,
@@ -127,11 +134,11 @@ export const ADBAZAAR_FEATURED_OPPORTUNITIES: AdBazaarOpportunity[] = [
     id: 'ab-feat-2',
     initials: 'FP',
     avatarColors: ['#D34E53', '#E4898C'],
-    title: 'Performance Marketing Lead',
+    title: 'Meta, Google & TikTok Ads Expert Needed',
     company: 'Foodpanda Pakistan',
     location: 'Remote',
     description:
-      'Own paid media across Meta, Google, and TikTok with full growth and P&L accountability.',
+      'Looking for a freelancer to set up, run and optimise paid media campaigns across Meta, Google and TikTok with monthly performance reports.',
     tag: 'Digital Marketing',
     tagColor: '#0EA5E9',
     tagBg: 'rgba(14, 165, 233, 0.12)',
@@ -140,7 +147,7 @@ export const ADBAZAAR_FEATURED_OPPORTUNITIES: AdBazaarOpportunity[] = [
     budgetShort: '90k-120k',
     budgetMinK: 105,
     budgetFull: 'PKR 120,000',
-    duration: 'Full Time',
+    duration: '1 Month(s)',
     validTill: '15 March',
     validTillFull: '15-March-2027',
     featured: true,
@@ -153,11 +160,11 @@ export const ADBAZAAR_LATEST_LISTINGS: AdBazaarOpportunity[] = [
     id: 'ab-lat-1',
     initials: 'GA',
     avatarColors: ['#C92F35', '#EB5B60'],
-    title: 'Copywriter',
+    title: 'Copywriter for Ads, Website & Email Campaigns',
     company: 'Grey Advertising',
     location: 'Karachi',
     description:
-      'Professional copywriting services for ads, websites, emails, and social media campaigns.',
+      'Need a skilled copywriter to write ad copy, website pages, emails and social posts. Please share relevant samples with your proposal.',
     tag: 'Creative',
     tagColor: '#C92F35',
     tagBg: 'rgba(201, 47, 53, 0.10)',
@@ -176,11 +183,11 @@ export const ADBAZAAR_LATEST_LISTINGS: AdBazaarOpportunity[] = [
     id: 'ab-lat-2',
     initials: 'IB',
     avatarColors: ['#F59E0B', '#FBBF24'],
-    title: 'Social Media Manager',
+    title: 'Social Media Content & Community Management',
     company: 'Inbox Business Technologies',
     location: 'Karachi',
     description:
-      'Lead daily social storytelling, creator collaborations, and audience growth sprints.',
+      'Looking for a freelancer to plan daily content, coordinate creator collaborations and grow our audience over the next few months.',
     tag: 'Social Media',
     tagColor: '#F59E0B',
     tagBg: 'rgba(245, 158, 11, 0.12)',
@@ -198,11 +205,11 @@ export const ADBAZAAR_LATEST_LISTINGS: AdBazaarOpportunity[] = [
     id: 'ab-lat-3',
     initials: 'IP',
     avatarColors: ['#C92F35', '#EB5B60'],
-    title: 'Media Planner',
+    title: 'TV, OOH & Digital Media Plan for Campaign',
     company: 'IPG Mediabrands',
     location: 'Lahore',
     description:
-      'Build integrated TV, OOH, and digital media plans backed by reach efficiency metrics.',
+      'Need a media planner to build an integrated TV, outdoor and digital plan with reach and cost-efficiency estimates.',
     tag: 'Media Buying',
     tagColor: '#C92F35',
     tagBg: 'rgba(201, 47, 53, 0.10)',
@@ -211,20 +218,21 @@ export const ADBAZAAR_LATEST_LISTINGS: AdBazaarOpportunity[] = [
     budgetShort: '70k-80k',
     budgetMinK: 85,
     budgetFull: 'PKR 85,000',
-    duration: 'Full Time',
+    duration: '1 Month(s)',
     validTill: '24 February',
     validTillFull: '24-February-2027',
+    promoted: true,
     image: require('@/assets/images/jobs/job-3.jpg'),
   },
   {
     id: 'ab-lat-4',
     initials: 'OM',
     avatarColors: ['#C83391', '#E862B5'],
-    title: 'Content Strategist',
+    title: 'Content Calendar & Video Scripts Across Channels',
     company: 'Orient MCL',
     location: 'Remote',
     description:
-      'Architect editorial calendars, video scripts, and multi-channel brand narratives.',
+      'Looking for a strategist to create an editorial calendar, write video scripts and shape brand stories for multiple channels.',
     tag: 'Content',
     tagColor: '#C83391',
     tagBg: 'rgba(200, 51, 145, 0.12)',
@@ -242,11 +250,11 @@ export const ADBAZAAR_LATEST_LISTINGS: AdBazaarOpportunity[] = [
     id: 'ab-lat-5',
     initials: 'ML',
     avatarColors: ['#C92F35', '#EB5B60'],
-    title: 'Brand Designer',
+    title: 'Brand Identity & Packaging Design',
     company: 'MullenLowe Rauf',
     location: 'Karachi',
     description:
-      'Shape visual identities, campaign key visuals, and modern packaging systems.',
+      'Need a designer to create a logo, campaign key visuals and modern packaging. Experience with FMCG brands preferred.',
     tag: 'Creative',
     tagColor: '#C92F35',
     tagBg: 'rgba(201, 47, 53, 0.10)',
@@ -258,17 +266,18 @@ export const ADBAZAAR_LATEST_LISTINGS: AdBazaarOpportunity[] = [
     duration: '2 Month(s)',
     validTill: '28 February',
     validTillFull: '28-February-2027',
+    promoted: true,
     image: require('@/assets/images/jobs/job-3.jpg'),
   },
   {
     id: 'ab-lat-6',
     initials: 'NP',
     avatarColors: ['#0EA5E9', '#38BDF8'],
-    title: 'Digital Marketing Executive',
+    title: 'Conversion Funnel Optimisation for Online Store',
     company: 'Nestlé Pakistan',
     location: 'Lahore',
     description:
-      'Execute always-on performance campaigns and optimize conversion funnels for flagship SKUs.',
+      'Looking for a freelancer to run always-on performance campaigns and improve conversion rates for our flagship products.',
     tag: 'Digital Marketing',
     tagColor: '#0EA5E9',
     tagBg: 'rgba(14, 165, 233, 0.12)',
@@ -277,7 +286,7 @@ export const ADBAZAAR_LATEST_LISTINGS: AdBazaarOpportunity[] = [
     budgetShort: '70k-80k',
     budgetMinK: 90,
     budgetFull: 'PKR 90,000',
-    duration: 'Full Time',
+    duration: '1 Month(s)',
     validTill: '05 March',
     validTillFull: '05-March-2027',
     image: require('@/assets/images/jobs/job-4.jpg'),
@@ -286,11 +295,11 @@ export const ADBAZAAR_LATEST_LISTINGS: AdBazaarOpportunity[] = [
     id: 'ab-lat-7',
     initials: 'EP',
     avatarColors: ['#17B233', '#3DD45A'],
-    title: 'PR Manager',
+    title: 'PR & Press Outreach for Brand Launch',
     company: 'Edelman Pakistan',
     location: 'Karachi',
     description:
-      'Manage press relations, executive communications, and brand launch activations.',
+      'Need help with press relations, executive communications and launch activations. Prior media contacts are a plus.',
     tag: 'PR & Comms',
     tagColor: '#17B233',
     tagBg: 'rgba(23, 178, 51, 0.12)',
@@ -299,18 +308,26 @@ export const ADBAZAAR_LATEST_LISTINGS: AdBazaarOpportunity[] = [
     budgetShort: '70k-80k',
     budgetMinK: 95,
     budgetFull: 'PKR 95,000',
-    duration: 'Full Time',
+    duration: '1 Month(s)',
     validTill: '10 March',
     validTillFull: '10-March-2027',
     image: require('@/assets/images/jobs/job-4.jpg'),
   },
 ];
 
-export type AdBazaarSortOption = 'default' | 'newest' | 'budget-high' | 'budget-low';
+export type AdBazaarSortOption =
+  | 'default'
+  | 'newest'
+  | 'alpha-asc'
+  | 'alpha-desc'
+  | 'budget-high'
+  | 'budget-low';
 
 export const ADBAZAAR_SORT_OPTIONS: { id: AdBazaarSortOption; label: string }[] = [
   { id: 'default', label: 'Sorting' },
   { id: 'newest', label: 'Newest First' },
+  { id: 'alpha-asc', label: 'Alphabetical (A–Z)' },
+  { id: 'alpha-desc', label: 'Alphabetical (Z–A)' },
   { id: 'budget-high', label: 'Budget: High to Low' },
   { id: 'budget-low', label: 'Budget: Low to High' },
 ];

@@ -131,7 +131,7 @@ export const ProfileTypeCard = React.memo(function ProfileTypeCard({
           </Animated.View>
 
           <View style={styles.textCol}>
-            <Text style={styles.title} numberOfLines={1}>
+            <Text style={styles.title} numberOfLines={2}>
               {title}
             </Text>
             <Text style={styles.subtitle} numberOfLines={1}>

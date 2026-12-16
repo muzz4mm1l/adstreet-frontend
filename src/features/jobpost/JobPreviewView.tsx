@@ -99,7 +99,7 @@ export const JobPreviewView: React.FC<JobPreviewViewProps> = ({
                 <Text style={styles.jobTitle} numberOfLines={2}>
                   {draft.title || 'Copywriter'}
                 </Text>
-                <Text style={styles.companyName} numberOfLines={1}>
+                <Text style={styles.companyName} numberOfLines={2}>
                   {draft.company || 'Grey Advertising'}
                 </Text>
               </View>

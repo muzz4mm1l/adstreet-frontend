@@ -42,7 +42,7 @@ export const HostOverlayCard: React.FC<{ role: string; name: string }> = ({
         <Text maxFontSizeMultiplier={1.2} style={styles.hostRole} numberOfLines={1}>
           {role}
         </Text>
-        <Text maxFontSizeMultiplier={1.2} style={styles.hostName} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={1.2} style={styles.hostName} numberOfLines={2}>
           {name}
         </Text>
       </View>

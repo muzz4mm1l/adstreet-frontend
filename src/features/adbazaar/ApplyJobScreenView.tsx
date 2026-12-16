@@ -201,10 +201,10 @@ export const ApplyJobScreenView: React.FC<Props> = ({
                     <Text style={styles.summaryAvatarText}>{initialsOf(company)}</Text>
                   </LinearGradient>
                   <View style={styles.flex}>
-                    <Text style={styles.summaryTitle} numberOfLines={1}>
+                    <Text style={styles.summaryTitle} numberOfLines={2}>
                       {job.title}
                     </Text>
-                    <Text style={styles.summaryCompany} numberOfLines={1}>
+                    <Text style={styles.summaryCompany} numberOfLines={2}>
                       {company}
                     </Text>
                   </View>

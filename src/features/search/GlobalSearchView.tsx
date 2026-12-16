@@ -33,7 +33,6 @@ import { BrandColors, Shadows, iosShadow } from '@/constants/theme';
 import { JobListing } from '@/features/adbazaar/PopularJobs';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
-import { useUserRole } from '@/store/userRole';
 import {
   CROSS_MODULE_RESULTS,
   EXPLORE_CATEGORY_BUBBLES,
@@ -139,7 +138,7 @@ const SearchJobCard: React.FC<{
             numberOfLines={2}>
             {item.title}
           </Text>
-          <Text style={styles.jobCompany} numberOfLines={1}>
+          <Text style={styles.jobCompany} numberOfLines={2}>
             {item.company}
           </Text>
           <View style={styles.locationRow}>
@@ -209,7 +208,7 @@ const FreelancerCardItem: React.FC<{
       </LinearGradient>
 
       <View style={styles.freelancerNameBlock}>
-        <Text style={styles.freelancerName} numberOfLines={1}>
+        <Text style={styles.freelancerName} numberOfLines={2}>
           {item.name}
         </Text>
         <Text style={styles.freelancerRole} numberOfLines={1}>
@@ -253,8 +252,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
-  const role = useUserRole();
-  const showApply = role !== 'seeker';
+  const showApply = true;
   const insets = useSafeAreaInsets();
   const sticky = useStickyBar(220);
 

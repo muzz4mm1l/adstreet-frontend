@@ -99,7 +99,7 @@ export const SpeakerMiniTile: React.FC<{ speaker: AdMeetSpeaker }> = ({ speaker 
         </LinearGradient>
       )}
       <View style={styles.speakerCol}>
-        <Text maxFontSizeMultiplier={1.15} style={styles.speakerName} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={1.15} style={styles.speakerName} numberOfLines={2}>
           {speaker.name}
         </Text>
         <Text maxFontSizeMultiplier={1.15} style={styles.speakerRole} numberOfLines={1}>

@@ -8,7 +8,6 @@ import { StyleSheet } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { loadThemePreference } from '@/theme/themePreference';
-import { loadUserRole } from '@/store/userRole';
 import { loadFontScale } from '@/store/fontScale';
 import { loadProviderProfile } from '@/store/freelancer';
 import { Toaster } from '@/components/ui/sileo';
@@ -38,7 +37,7 @@ export default function RootLayout() {
   });
   const [themeReady, setThemeReady] = React.useState(false);
   useEffect(() => {
-    Promise.all([loadThemePreference(), loadUserRole(), loadProviderProfile(), loadFontScale()]).finally(() => setThemeReady(true));
+    Promise.all([loadThemePreference(), loadProviderProfile(), loadFontScale()]).finally(() => setThemeReady(true));
   }, []);
   const ready = (fontsLoaded || !!fontError) && themeReady;
 

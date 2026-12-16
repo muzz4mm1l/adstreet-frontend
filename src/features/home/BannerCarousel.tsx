@@ -249,7 +249,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
                 const styles = StyleSheet.create({
                   // bleed to the screen edges so the pager snaps edge to edge
                   root: {
-                  marginTop: 18,
+                  marginTop: 4,
                 marginHorizontal: -20,
   },
                 card: {

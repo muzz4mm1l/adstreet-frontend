@@ -381,10 +381,10 @@ export const OpportunitiesSection: React.FC<{
             />
           ) : null}
           <View style={styles.opportunityText}>
-            <Text style={styles.opportunityTitle} numberOfLines={1}>
+            <Text style={styles.opportunityTitle} numberOfLines={2}>
               {o.title}
             </Text>
-            <Text style={styles.opportunityCompany} numberOfLines={1}>
+            <Text style={styles.opportunityCompany} numberOfLines={2}>
               {o.company}
             </Text>
             <View style={styles.opportunityMeta}>
@@ -457,7 +457,7 @@ export const GurusSection: React.FC<{
             <Text style={styles.avatarText}>{g.initials}</Text>
           </View>
           <View style={styles.guruNames}>
-            <Text style={styles.guruName} numberOfLines={1}>
+            <Text style={styles.guruName} numberOfLines={2}>
               {g.name}
             </Text>
             <Text style={styles.guruRole} numberOfLines={1}>
@@ -612,7 +612,7 @@ export const ComingUpSection: React.FC<{ onSeeAll?: () => void; onRegister?: (e:
             <Chip label={e.kind} color={e.kindColor} bg={e.kindBg} />
           </View>
           <View style={styles.eventInfo}>
-            <Text style={styles.eventTitle} numberOfLines={1}>
+            <Text style={styles.eventTitle} numberOfLines={2}>
               {e.title}
             </Text>
             <View style={styles.eventPlace}>
@@ -672,7 +672,7 @@ export const SessionsSection: React.FC<{ onBrowseAll?: () => void; onPlay?: (s: 
           <Text style={[styles.sessionKicker, { color: s.kickerColor }]} numberOfLines={1}>
             {s.kicker}
           </Text>
-          <Text style={styles.sessionTitle} numberOfLines={1}>
+          <Text style={styles.sessionTitle} numberOfLines={2}>
             {s.title}
           </Text>
           <Text style={styles.sessionLength}>{s.length}</Text>

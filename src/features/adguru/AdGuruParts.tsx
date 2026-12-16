@@ -39,7 +39,7 @@ export const GuruMiniCard: React.FC<{ name: string; compact?: boolean }> = ({
         <Text maxFontSizeMultiplier={1.2} style={styles.guruLabel} numberOfLines={1}>
           Guru
         </Text>
-        <Text maxFontSizeMultiplier={1.25} style={styles.guruName} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={1.25} style={styles.guruName} numberOfLines={2}>
           {name}
         </Text>
       </View>

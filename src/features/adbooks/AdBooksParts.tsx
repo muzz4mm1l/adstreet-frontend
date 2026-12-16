@@ -141,7 +141,7 @@ export const BookingSummaryHeroCard: React.FC<{
       <GuruAvatarTile guru={guru} size={82} />
       <View style={styles.summaryRightCol}>
         <View style={styles.nameVerifiedRow}>
-          <Text maxFontSizeMultiplier={1.2} style={styles.summaryName} numberOfLines={1}>
+          <Text maxFontSizeMultiplier={1.2} style={styles.summaryName} numberOfLines={2}>
             {guru.name}
           </Text>
           {guru.isVerified && (

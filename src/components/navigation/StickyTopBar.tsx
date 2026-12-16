@@ -70,7 +70,7 @@ export const useStickyBar = (threshold = 120): StickyBarState => {
   return { scrollY, onScroll, compactOn, topButtonOn, threshold, scrollRef };
 };
 
-export type StickyLogo = 'adstreet' | 'adleaks' | 'adbazaar' | 'admeet' | 'adbooks' | 'adguru' | 'adread';
+export type StickyLogo = 'adstreet' | 'adleaks' | 'adbazaar' | 'admeet' | 'adbooks' | 'adguru' | 'adread' | 'adpro';
 
 /** Per-module bar colours, taken from each page's banner artwork (module pages only). */
 const TINTS: Partial<Record<StickyLogo, readonly [string, string]>> = {
@@ -80,6 +80,7 @@ const TINTS: Partial<Record<StickyLogo, readonly [string, string]>> = {
   admeet: ['#BCE4F8', '#8CCBEE'],
   adguru: ['#4D4F52', '#38393C'],
   adread: ['#85161C', '#620E13'],
+  adpro: ['#2D2827', '#1C1817'],
 };
 const MINIMAL_CHIP = 'rgba(255, 255, 255, 0.5)';
 
@@ -89,6 +90,7 @@ const LOGOS = {
   adbooks: { source: require('@/assets/images/adbooks/adbooks-badge.png'), width: 88, height: 21, label: 'AdBooks' },
   adguru: { source: require('@/assets/images/adguru/adguru-badge.png'), width: 88, height: 23, label: 'AdGuru' },
   adread: { source: require('@/assets/images/adread/adread-badge.png'), width: 84, height: 27, label: 'AdRead' },
+  adpro: { source: require('@/assets/images/categories/adpro-badge.png'), width: 132, height: 22, label: 'AdPro Services' },
   admeet: { source: require('@/assets/images/admeet/admeet-badge.png'), width: 88, height: 24, label: 'AdMeet' },
 } as const;
 
@@ -164,7 +166,7 @@ export const StickyTopBar: React.FC<StickyTopBarProps> = ({
     <>
     <Animated.View
       pointerEvents={compactOn ? 'auto' : 'none'}
-      style={[styles.bar, { paddingTop: Math.max(insets.top, 12) }, animatedStyle]}>
+      style={[styles.bar, { paddingTop: insets.top + 8 }, animatedStyle]}>
       <LinearGradient
         colors={minimal && TINTS[logo] ? [...TINTS[logo]] : ['#EC2029', '#6C2326']}
         locations={[0, 1]}

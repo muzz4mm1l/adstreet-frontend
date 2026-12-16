@@ -86,7 +86,7 @@ export const AdDetailsView: React.FC<AdDetailsViewProps> = ({
               <Text style={styles.title} numberOfLines={2} accessibilityRole="header">
                 {job.title}
               </Text>
-              <Text style={styles.company} numberOfLines={1}>
+              <Text style={styles.company} numberOfLines={2}>
                 {job.company} · {job.postedLabel}
               </Text>
             </View>
@@ -194,7 +194,7 @@ const ProposalCard: React.FC<{ proposal: AdProposal; onPress: () => void }> = ({
           <Text style={styles.pAvatarText}>{proposal.initials}</Text>
         </LinearGradient>
         <View style={styles.identityText}>
-          <Text style={styles.pName} numberOfLines={1}>
+          <Text style={styles.pName} numberOfLines={2}>
             {proposal.name}
           </Text>
           <View style={styles.pMeta}>

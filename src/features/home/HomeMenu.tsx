@@ -20,14 +20,12 @@ import { HapticPressable } from '@/components/ui/HapticPressable';
 import { AnimationPresets, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
-import { useUserRole } from '@/store/userRole';
-import { RoleBadge } from '@/components/ui/RoleBadge';
 import { RegionSelector } from './RegionSelector';
 import { LiquidThemeSwitch } from '@/components/ui/LiquidThemeSwitch';
 import { setThemePreference } from '@/theme/themePreference';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
-export type HomeMenuItem = 'settings' | 'profile' | 'help';
+export type HomeMenuItem = 'settings' | 'profile' | 'help' | 'proposals';
 
 /** Ids match `CategoryCardData.type` on the Home screen. */
 const CATEGORY_LINKS = [
@@ -67,7 +65,6 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
   const reduceMotion = useReducedMotion();
   const [expanded, setExpanded] = useState(true);
   const chevron = useSharedValue(1);
-  const role = useUserRole();
   const [bazaarOpen, setBazaarOpen] = useState(false);
   // The region picker + theme switch sit below the fold of the opening slide; mount them just after
   // it so the first frames of the slide aren't spent building them.
@@ -109,8 +106,6 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
             contentFit="contain"
           />
           <Text style={styles.brandText}>ADSTREET</Text>
-          <View style={styles.brandSpacer} />
-          <RoleBadge />
         </Animated.View>
 
         {/* Categories (expandable) */}
@@ -146,7 +141,7 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
               exiting={FadeOut.duration(120)}
               style={styles.categoryList}>
               {CATEGORY_LINKS.map((category) => {
-                const hasDropdown = category.id === 'adbazaar' && role === 'seeker';
+                const hasDropdown = category.id === 'adbazaar';
                 return (
                   <View key={category.id}>
                     <View style={styles.categoryLine}>
@@ -206,6 +201,8 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
 
         {/* Main items */}
         <Animated.View entering={enter(2)} layout={LinearTransition.duration(220)}>
+          <View style={styles.divider} />
+          <MenuRow icon="paper-plane-outline" label="My Proposals" onPress={() => onSelectItem('proposals')} />
           <View style={styles.divider} />
           <MenuRow icon="settings-outline" label="Settings" onPress={() => onSelectItem('settings')} />
           <View style={styles.divider} />

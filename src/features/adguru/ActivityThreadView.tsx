@@ -140,7 +140,7 @@ export const ActivityThreadView: React.FC<ActivityThreadViewProps> = ({
                   style={styles.commentAvatar}
                   contentFit="cover"
                 />
-                <Text style={styles.authorName} numberOfLines={1}>
+                <Text style={styles.authorName} numberOfLines={2}>
                   {comment.author}
                 </Text>
                 {comment.verified && (

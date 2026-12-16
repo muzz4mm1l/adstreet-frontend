@@ -215,7 +215,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
                         <Ionicons name={brand.icon} size={22} color={brand.color} />
                       </View>
                       <View style={styles.socialTextCol}>
-                        <Text style={styles.socialTitle} numberOfLines={1}>
+                        <Text style={styles.socialTitle} numberOfLines={2}>
                           {soc.label}
                         </Text>
                         <Text style={styles.socialUrl} numberOfLines={1}>
@@ -258,7 +258,7 @@ export const MyProfileView: React.FC<MyProfileViewProps> = ({
                         style={styles.portfolioImg}
                         contentFit="cover"
                       />
-                      <Text style={styles.portfolioTitle} numberOfLines={1}>
+                      <Text style={styles.portfolioTitle} numberOfLines={2}>
                         {item.title}
                       </Text>
                     </View>

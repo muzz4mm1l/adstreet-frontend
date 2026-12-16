@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { BlurView } from 'expo-blur';
+import { Image, type ImageSource } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -26,15 +27,18 @@ interface TabDef {
   label: string;
   icon?: React.ComponentProps<typeof Ionicons>['name'];
   iconOutline?: React.ComponentProps<typeof Ionicons>['name'];
+  svgSource?: ImageSource;
 }
+
+const PLUS_SVG = require('../../../assets/icons/navbar/plus.svg');
 
 /** Slot order. `add` is the raised action button; the glass lens only rests on the other four. */
 const TABS: TabDef[] = [
-  { id: 'home', label: 'Home', icon: 'home', iconOutline: 'home-outline' },
-  { id: 'chat', label: 'Chat', icon: 'chatbubble-ellipses', iconOutline: 'chatbubble-ellipses-outline' },
+  { id: 'home', label: 'Home', icon: 'home', iconOutline: 'home-outline', svgSource: require('../../../assets/icons/navbar/home.svg') },
+  { id: 'chat', label: 'Chat', icon: 'chatbubble-ellipses', iconOutline: 'chatbubble-ellipses-outline', svgSource: require('../../../assets/icons/navbar/msg.svg') },
   { id: 'add', label: 'Create' },
-  { id: 'notifications', label: 'Notifications', icon: 'notifications', iconOutline: 'notifications-outline' },
-  { id: 'search', label: 'Search', icon: 'search', iconOutline: 'search-outline' },
+  { id: 'notifications', label: 'Notifications', icon: 'notifications', iconOutline: 'notifications-outline', svgSource: require('../../../assets/icons/navbar/bell.svg') },
+  { id: 'search', label: 'Search', icon: 'search', iconOutline: 'search-outline', svgSource: require('../../../assets/icons/navbar/search.svg') },
 ];
 const ADD_INDEX = 2;
 const BAR_HEIGHT = 60;
@@ -369,10 +373,20 @@ const TabIcon: React.FC<{
   return (
     <View style={styles.iconBox}>
       <Animated.View style={[StyleSheet.absoluteFill, styles.iconCenter, outlineStyle]}>
-        <Ionicons name={tab.iconOutline!} size={20} color="rgba(255, 255, 255, 0.78)" />
+        <Image
+          source={tab.svgSource}
+          style={styles.svgIcon}
+          contentFit="contain"
+          tintColor="rgba(255, 255, 255, 0.78)"
+        />
       </Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, styles.iconCenter, filledStyle]}>
-        <Ionicons name={tab.icon!} size={20} color={BrandColors.primary} />
+        <Image
+          source={tab.svgSource}
+          style={styles.svgIcon}
+          contentFit="contain"
+          tintColor={BrandColors.primary}
+        />
       </Animated.View>
     </View>
   );
@@ -426,6 +440,14 @@ const styles = StyleSheet.create({
   iconBox: {
     width: 28,
     height: 28,
+  },
+  svgIcon: {
+    width: 20,
+    height: 20,
+  },
+  plusSvg: {
+    width: 24,
+    height: 24,
   },
   iconCenter: {
     alignItems: 'center',

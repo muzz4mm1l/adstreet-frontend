@@ -186,9 +186,6 @@ const JobCard: React.FC<{ job: JobListing; onPress: () => void }> = ({ job, onPr
         <Ionicons name="calendar-clear-outline" size={15} color={theme.textMuted} />
         <Text style={styles.footerValue}>Apply by {job.validTill}</Text>
       </View>
-      <View style={styles.detailsButton}>
-        <Text style={styles.detailsText}>View details</Text>
-      </View>
     </View>
   </HapticPressable>
   );

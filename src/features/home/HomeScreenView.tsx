@@ -46,9 +46,6 @@ import { GlobalSearchView } from '@/features/search/GlobalSearchView';
 import { NotificationsScreenView } from '@/features/notifications/NotificationsScreenView';
 import { ChatFlowView, ChatStep } from '@/features/chat/ChatFlowView';
 import { JobPostScreenKey, PostJobFlow } from '@/features/jobpost/PostJobFlow';
-import { RoleBadge } from '@/components/ui/RoleBadge';
-import { FreelancerFlow } from '@/features/freelancer/FreelancerFlow';
-import { useUserRole } from '@/store/userRole';
 import { JobListing } from '@/features/adbazaar/PopularJobs';
 // import { LockedOverlay } from './LockedOverlay'; // lock overlay disabled for now
 import {
@@ -301,7 +298,6 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   const feed = useHomeFeed();
-  const role = useUserRole();
 
   // Scroll-linked chrome: a slim sticky bar fades in once the big header has scrolled away, and a
   // back-to-top button appears further down. Scroll position lives in a shared value (UI thread);
@@ -577,7 +573,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
               locations={[0, 1]}
               start={{ x: 0, y: 0.88 }}
               end={{ x: 1, y: 0.12 }}
-              style={[styles.headerContainer, { paddingTop: Math.max(insets.top, 16) }]}>
+              style={[styles.headerContainer, { paddingTop: insets.top + 0 }]}>
 
               {/* Top Bar: Menu, Brand Badge, Actions (shared with Global Search) */}
               <HomeTopBar
@@ -599,7 +595,6 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
             <View style={styles.bodySection}>
               <View style={styles.headingRow}>
                 <Text style={[styles.sectionHeading, styles.headingText]}>Categories</Text>
-                <RoleBadge />
               </View>
 
               {/* 2-Column Grid */}
@@ -742,7 +737,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
           {/* Slim sticky bar (collapsed header) */}
           <Animated.View
             pointerEvents={compactOn ? 'auto' : 'none'}
-            style={[styles.compactBar, { paddingTop: Math.max(insets.top, 12) }, compactStyle]}>
+            style={[styles.compactBar, { paddingTop: insets.top + 8 }, compactStyle]}>
             <LinearGradient
               colors={['#EC2029', '#6C2326']}
               locations={[0, 1]}
@@ -855,19 +850,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
           {/* Add a Job Post Flow (renders above Home feed when '+' tab is selected) */}
           {activeTab === 'add' && (
             <View style={[StyleSheet.absoluteFill, styles.searchOverlay]}>
-              {role === 'provider' ? (
-                <FreelancerFlow
-                  onClose={() => setActiveTab('home')}
-                  onOpenMenu={openMenu}
-                  onOpenSearch={() => setActiveTab('search')}
-                  onOpenNotifications={() => {
-                    setActiveTab('notifications');
-                    onOpenNotifications?.();
-                  }}
-                  onBrowseJobs={onOpenAdBazaar}
-                />
-              ) : (
-                <PostJobFlow
+                            <PostJobFlow
                 initialScreen={listingsRequested ? 'listings' : initialJobStep}
                 resetToken={addTapKey}
                 onClose={() => setActiveTab('home')}
@@ -878,7 +861,6 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                   onOpenNotifications?.();
                 }}
               />
-              )}
             </View>
           )}
         </View>

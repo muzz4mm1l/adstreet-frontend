@@ -11,7 +11,6 @@ import { ScreenStatusBar } from '@/components/navigation/ScreenStatusBar';
 import { SwipeBackContainer, SwipeBackHandle } from '@/components/navigation/SwipeBackContainer';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
-import { useUserRole } from '@/store/userRole';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
@@ -78,7 +77,6 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
   renderPreviousScreen,
   onApply,
 }) => {
-  const isProvider = useUserRole() === 'provider';
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -152,24 +150,10 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
                 <Text style={styles.roleTitle} numberOfLines={2} accessibilityRole="header">
                   {job.title}
                 </Text>
-                <Text style={styles.roleMeta} numberOfLines={1}>
+                <Text style={styles.roleMeta} numberOfLines={2}>
                   {company}
                 </Text>
               </View>
-              {isProvider ? (
-<HapticPressable
-                haptic={applied ? 'none' : 'medium'}
-                scaleTo={0.94}
-                borderRadius={10}
-                disabled={applied}
-                onPress={handleApply}
-                hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-                accessibilityRole="button"
-                accessibilityLabel={applied ? 'Application sent' : `Apply for ${job.title}`}
-                style={[styles.applyBtn, applied && styles.applyBtnApplied]}>
-                <Text style={styles.applyBtnText}>{applied ? 'Applied' : 'Apply'}</Text>
-              </HapticPressable>
-) : null}
             </View>
 
             <View style={styles.tagsRow}>
@@ -178,6 +162,14 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
                   <Text style={styles.tagText}>{tag}</Text>
                 </View>
               ))}
+                <View style={[styles.costPill, { marginLeft: 'auto' }]}>
+                  <Image
+                    source={require('@/assets/images/adstreet-coin.png')}
+                    style={styles.costCoin}
+                    contentFit="contain"
+                  />
+                  <Text style={styles.costValue}>18</Text>
+                </View>
             </View>
           </LinearGradient>
 
@@ -202,6 +194,17 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
             <Text style={[styles.sectionTitle, styles.sectionGap]}>Requirements</Text>
             <BulletList items={DEFAULT_REQUIREMENTS} />
 
+            <HapticPressable
+              haptic="medium"
+              scaleTo={0.97}
+              borderRadius={18}
+              onPress={handleApply}
+              accessibilityRole="button"
+              accessibilityLabel={applied ? 'Application sent' : `Apply now for ${job.title}`}
+              style={[styles.applyNowBtn, applied && styles.applyBtnApplied]}>
+              <Text style={styles.applyNowBtnText}>{applied ? 'Applied' : 'Apply Now'}</Text>
+            </HapticPressable>
+
             {/* Poster */}
             <View style={styles.posterCard}>
               <Text style={styles.postedByLabel}>Posted by:</Text>
@@ -214,21 +217,12 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
                   <Text style={styles.posterAvatarText}>{initialsOf(job.postedBy?.name ?? 'AA')}</Text>
                 </LinearGradient>
                 <View style={styles.posterInfo}>
-                  <Text style={styles.posterName} numberOfLines={1}>
+                  <Text style={styles.posterName} numberOfLines={2}>
                     {job.postedBy?.name ?? 'Abdullah Amir'}
                   </Text>
-                  <Text style={styles.posterRole} numberOfLines={1}>
+                  <Text style={styles.posterRole} numberOfLines={2}>
                     {job.postedBy?.role ?? company}
                   </Text>
-                </View>
-                <View style={styles.costPill}>
-                  <Text style={styles.costLabel}>AdDemo Cost</Text>
-                  <Image
-                    source={require('@/assets/images/adstreet-coin.png')}
-                    style={styles.costCoin}
-                    contentFit="contain"
-                  />
-                  <Text style={styles.costValue}>18</Text>
                 </View>
               </View>
             </View>
@@ -278,6 +272,20 @@ const createStyles = (t: AppTheme) => {
     },
     applyBtnApplied: { backgroundColor: APPLIED_GREEN },
     applyBtnText: { color: '#FFFFFF', fontSize: 13, fontFamily: SwitzerFonts.semibold },
+    applyNowBtn: {
+      marginTop: 20,
+      height: 50,
+      borderRadius: 18,
+      backgroundColor: ACCENT,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    applyNowBtnText: {
+      color: '#FFFFFF',
+      fontSize: 15.5,
+      fontFamily: SwitzerFonts.semibold,
+      includeFontPadding: false,
+    },
     tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
     tag: {
       paddingHorizontal: 12,
@@ -326,7 +334,7 @@ const createStyles = (t: AppTheme) => {
       backgroundColor: ACCENT,
     },
     posterCard: {
-      marginTop: 26,
+      marginTop: 10,
       borderRadius: 18,
       padding: 14,
       gap: 10,
@@ -344,7 +352,7 @@ const createStyles = (t: AppTheme) => {
       justifyContent: 'center',
     },
     posterAvatarText: { color: '#FFFFFF', fontSize: 16, fontFamily: SwitzerFonts.black },
-    posterInfo: { flex: 1, gap: 2 },
+    posterInfo: { flex: 1, flexShrink: 1, minWidth: 0, gap: 2 },
     posterName: {
       fontFamily: SuisseFonts.worksMedium,
       fontSize: 17,
@@ -353,6 +361,7 @@ const createStyles = (t: AppTheme) => {
       color: ink,
     },
     posterRole: { fontSize: 12, color: muted },
+    costRow: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 4 },
     costPill: {
       flexDirection: 'row',
       alignItems: 'center',

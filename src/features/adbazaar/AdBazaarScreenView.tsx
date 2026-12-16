@@ -47,8 +47,8 @@ import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { ExploreCloud } from './ExploreCloud';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
-import { useUserRole } from '@/store/userRole';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
+import { ListingBadges } from './ListingBadges';
 import { JobListing } from './PopularJobs';
 import { AllFreelancersView } from './AllFreelancersView';
 import { TalentProfileView } from '@/features/jobpost/TalentProfileView';
@@ -142,167 +142,159 @@ const SectionHeading: React.FC<{
 
 const FeaturedOpportunityCard: React.FC<{
   item: AdBazaarOpportunity;
-        showPastelWash?: boolean;
+  showPastelWash?: boolean;
   onOpenDetails: () => void;
-}> = React.memo(({item, showPastelWash, onOpenDetails}) => {
+}> = React.memo(({ item, showPastelWash, onOpenDetails }) => {
   const styles = useThemedStyles(createStyles);
-        const theme = useAppTheme();
+  const theme = useAppTheme();
 
   return (
+    <HapticPressable
+      haptic="light"
+      scaleTo={0.985}
+      borderRadius={20}
+      onPress={onOpenDetails}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.title} by ${item.company}, Est. budget ${item.budgetShort}`}
+      style={styles.jobCard}>
+      {showPastelWash ? (
+        <LinearGradient
+          colors={[theme.washPink, theme.surface, theme.washBlue]}
+          locations={[0, 0.48, 1]}
+          start={{ x: 0, y: 0.1 }}
+          end={{ x: 1, y: 0.9 }}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
 
-        <HapticPressable
-          haptic="light"
-          scaleTo={0.985}
-          borderRadius={20}
-          onPress={onOpenDetails}
-          accessibilityRole="button"
-          accessibilityLabel={`${item.title} at ${item.company}, Budget ${item.budgetShort}`}
-          style={styles.jobCard}>
-          {showPastelWash ? (
-            <LinearGradient
-              colors={[theme.washPink, theme.surface, theme.washBlue]}
-              locations={[0, 0.48, 1]}
-              start={{ x: 0, y: 0.1 }}
-              end={{ x: 1, y: 0.9 }}
-              style={StyleSheet.absoluteFill}
-            />
-          ) : null}
+      <ListingBadges featured promoted={item.promoted} />
 
-          {/* Top Row: Square Avatar + Title/Company */}
-          <View style={styles.featuredTopRow}>
-            <View style={styles.featuredTitleGroup}>
-              <LinearGradient
-                colors={item.avatarColors}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.featuredSquareAvatar}>
-                <Text maxFontSizeMultiplier={1.25} style={styles.featuredAvatarText}>
-                  {item.initials}
-                </Text>
-              </LinearGradient>
-              <View style={styles.featuredTitleTextCol}>
-                <Text style={styles.jobTitleFeatured} numberOfLines={2}>
-                  {item.title}
-                </Text>
-                <Text style={styles.jobCompany} numberOfLines={1}>
-                  {item.company}
-                </Text>
-              </View>
-            </View>
-          </View>
-
-
-          {item.description ? (
-            <Text style={styles.jobDescription} numberOfLines={2}>
-              {item.description}
+      {/* Top Row: Square Avatar + Title/Company */}
+      <View style={styles.featuredTopRow}>
+        <View style={styles.featuredTitleGroup}>
+          <LinearGradient
+            colors={item.avatarColors}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.featuredSquareAvatar}>
+            <Text maxFontSizeMultiplier={1.25} style={styles.featuredAvatarText}>
+              {item.initials}
             </Text>
-          ) : null}
-
-          {/* Tag + posted time */}
-          <View style={styles.jobFooterMeta}>
-            <View style={[styles.tagPill, { backgroundColor: item.tagBg }]}>
-              <Text maxFontSizeMultiplier={1.3} style={[styles.tagPillText, { color: item.tagColor }]}>
-                {item.tag}
-              </Text>
-            </View>
-            <Text maxFontSizeMultiplier={1.3} style={styles.postedText}>
-              Posted {item.posted.toLowerCase()}
+          </LinearGradient>
+          <View style={styles.featuredTitleTextCol}>
+            <Text style={styles.jobTitleFeatured} numberOfLines={2}>
+              {item.title}
+            </Text>
+            <Text style={styles.jobCompany} numberOfLines={2}>
+              {item.company}
             </Text>
           </View>
+        </View>
+      </View>
 
-          {/* Budget on the left, clear call to action on the right */}
-          <View style={[styles.jobFooterSplitRow, { marginTop: 12 }]}>
-            <View style={styles.budgetGlassPill}>
-              <Text maxFontSizeMultiplier={1.25} style={styles.budgetValueText}>
-                PKR {item.budgetShort.replace('-', '–')}
-              </Text>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-              <Text
-                maxFontSizeMultiplier={1.25}
-                style={{ fontSize: 13, fontWeight: '600', color: BAZAAR_PALETTE.accent }}>
-                View details
-              </Text>
-              <Ionicons name="chevron-forward" size={15} color={BAZAAR_PALETTE.accent} />
-            </View>
+      {item.description ? (
+        <Text style={styles.jobDescription} numberOfLines={2}>
+          {item.description}
+        </Text>
+      ) : null}
+
+      {/* Tag + posted time + budget, one row */}
+      <View style={styles.jobFooterSplitRow}>
+        <View style={styles.jobFooterMeta}>
+          <View style={[styles.tagPill, { backgroundColor: item.tagBg }]}>
+            <Text maxFontSizeMultiplier={1.3} style={[styles.tagPillText, { color: item.tagColor }]}>
+              {item.tag}
+            </Text>
           </View>
-        </HapticPressable>
+          <Text maxFontSizeMultiplier={1.3} style={styles.postedText}>
+            {item.posted}
+          </Text>
+        </View>
+        <View style={styles.budgetGlassPill}>
+          <Text maxFontSizeMultiplier={1.25} style={styles.budgetValueText}>
+            PKR {item.budgetShort.replace('-', '–')}
+          </Text>
+        </View>
+      </View>
+    </HapticPressable>
   );
 });
 
-        const LatestListingCard: React.FC<{
+const LatestListingCard: React.FC<{
   item: AdBazaarOpportunity;
-        showPastelWash?: boolean;
-        applied?: boolean;
+  showPastelWash?: boolean;
+  applied?: boolean;
   onPressCard: () => void;
   onApply: () => void;
-}> = React.memo(({item, showPastelWash, applied, onPressCard, onApply}) => {
-  const isProvider = useUserRole() === 'provider';
+}> = React.memo(({ item, showPastelWash, applied, onPressCard, onApply }) => {
+  const isProvider = true; // anyone can apply (seeker/provider split removed for now)
   const styles = useThemedStyles(createStyles);
-        const theme = useAppTheme();
+  const theme = useAppTheme();
 
-        return (
-        <View style={styles.jobCard}>
-          {showPastelWash ? (
-            <LinearGradient
-              colors={[theme.washPink, theme.surface, theme.washBlue]}
-              locations={[0, 0.48, 1]}
-              start={{ x: 0, y: 0.1 }}
-              end={{ x: 1, y: 0.9 }}
-              style={StyleSheet.absoluteFill}
-            />
-          ) : null}
+  return (
+    <View style={styles.jobCard}>
+      {showPastelWash ? (
+        <LinearGradient
+          colors={[theme.washPink, theme.surface, theme.washBlue]}
+          locations={[0, 0.48, 1]}
+          start={{ x: 0, y: 0.1 }}
+          end={{ x: 1, y: 0.9 }}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
 
-          <View style={styles.listingTopRow}>
-            <HapticPressable haptic="light" scaleTo={0.985} borderRadius={0} onPress={onPressCard} accessibilityRole="button" accessibilityLabel={`${item.title} at ${item.company}, Budget ${item.budgetShort}`} style={styles.listingMainText}>
-              <Text style={styles.jobTitleListing} numberOfLines={2}>
-                {item.title}
-              </Text>
-              <Text style={styles.jobCompany} numberOfLines={1}>
-                {item.company}
-              </Text>
-            </HapticPressable>
+      <ListingBadges featured={item.featured} promoted={item.promoted} />
 
-            {isProvider ? (
-<HapticPressable
-              haptic={applied ? 'none' : 'medium'}
-              scaleTo={0.94}
-              borderRadius={10}
-              onPress={onApply}
-              hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-              accessibilityRole="button"
-              accessibilityLabel={applied ? `Applied to ${item.title}` : `Apply for ${item.title}`}
-              style={[styles.primarySmallBtn, applied && styles.appliedSmallBtn]}>
-              <Text maxFontSizeMultiplier={1.3} style={styles.primarySmallBtnText}>
-                {applied ? 'Applied' : 'Apply'}
-              </Text>
-            </HapticPressable>
-) : null}
+      <View style={styles.listingTopRow}>
+        <HapticPressable haptic="light" scaleTo={0.985} borderRadius={0} onPress={onPressCard} accessibilityRole="button" accessibilityLabel={`${item.title} by ${item.company}, Est. budget ${item.budgetShort}`} style={styles.listingMainText}>
+          <Text style={styles.jobTitleListing} numberOfLines={2}>
+            {item.title}
+          </Text>
+          <Text style={styles.jobCompany} numberOfLines={2}>
+            {item.company}
+          </Text>
+        </HapticPressable>
+
+        {isProvider ? (
+          <HapticPressable
+            haptic={applied ? 'none' : 'medium'}
+            scaleTo={0.94}
+            borderRadius={10}
+            onPress={onApply}
+            hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+            accessibilityRole="button"
+            accessibilityLabel={applied ? `Proposal sent for ${item.title}` : `Send proposal for ${item.title}`}
+            style={[styles.primarySmallBtn, applied && styles.appliedSmallBtn]}>
+            <Text maxFontSizeMultiplier={1.3} style={styles.primarySmallBtnText}>
+              {applied ? 'Sent' : 'Send proposal'}
+            </Text>
+          </HapticPressable>
+        ) : null}
+      </View>
+
+      <View style={styles.jobFooterSplitRow}>
+        <View style={styles.jobFooterMeta}>
+          <View style={[styles.tagPill, { backgroundColor: item.tagBg }]}>
+            <Text maxFontSizeMultiplier={1.3} style={[styles.tagPillText, { color: item.tagColor }]}>
+              {item.tag}
+            </Text>
           </View>
-
-          <View style={styles.jobFooterSplitRow}>
-            <View style={styles.jobFooterMeta}>
-              <View style={[styles.tagPill, { backgroundColor: item.tagBg }]}>
-                <Text maxFontSizeMultiplier={1.3} style={[styles.tagPillText, { color: item.tagColor }]}>
-                  {item.tag}
-                </Text>
-              </View>
-              <Text maxFontSizeMultiplier={1.3} style={styles.postedText}>
-                {item.posted}
-              </Text>
-            </View>
-
-            <View style={styles.budgetTintPill}>
-              <Text maxFontSizeMultiplier={1.25} style={styles.budgetLabelText}>
-                Budget:{' '}
-              </Text>
-              <Text maxFontSizeMultiplier={1.25} style={styles.budgetValueText}>
-                {item.budgetShort}
-              </Text>
-            </View>
-          </View>
+          <Text maxFontSizeMultiplier={1.3} style={styles.postedText}>
+            {item.posted}
+          </Text>
         </View>
-        );
+
+        <View style={styles.budgetTintPill}>
+          <Text maxFontSizeMultiplier={1.25} style={styles.budgetLabelText}>
+            Est. budget:{' '}
+          </Text>
+          <Text maxFontSizeMultiplier={1.25} style={styles.budgetValueText}>
+            {item.budgetShort}
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
 });
 
         const FreelancerCard: React.FC<{
@@ -788,7 +780,19 @@ const FeaturedOpportunityCard: React.FC<{
 
             {filteredFeatured.length > 0 ? (
               <View style={styles.sectionBlock}>
-                <SectionHeading prefix="Featured " accent="Opportunities" />
+                <SectionHeading
+                  prefix="Featured "
+                  accent="Projects"
+                  action="Browse All"
+                  onAction={() =>
+                    onSelectCategory?.({
+                      id: 'all-listings',
+                      label: 'All Listings',
+                      filterKey: 'All',
+                      iconName: 'sparkles-outline',
+                    })
+                  }
+                />
                 <View style={styles.cardStack}>
                   {filteredFeatured.map((item, idx) => (
                     <Animated.View
@@ -812,8 +816,18 @@ const FeaturedOpportunityCard: React.FC<{
                 <SectionHeading
                   prefix="Latest "
                   accent="Listings"
-                  action={effectiveCategoryFilter || query ? 'Reset' : undefined}
-                  onAction={clearAllFilters}
+                  action={effectiveCategoryFilter || query ? 'Reset' : 'Browse All'}
+                  onAction={
+                    effectiveCategoryFilter || query
+                      ? clearAllFilters
+                      : () =>
+                          onSelectCategory?.({
+                            id: 'all-listings',
+                            label: 'All Listings',
+                            filterKey: 'All',
+                            iconName: 'briefcase-outline',
+                          })
+                  }
                 />
                 <View style={styles.cardStack}>
                   {filteredListings.map((item, idx) => (
@@ -1365,8 +1379,8 @@ const createStyles = (t: AppTheme) => {
                       backgroundColor: glassCardFill,
                       borderWidth: 1,
                       borderColor: glassBorder,
-                      padding: 16,
-                      gap: 12,
+                      padding: 14,
+                      gap: 9,
                       overflow: 'hidden',
                       ...iosShadow(Shadows.card),
     },

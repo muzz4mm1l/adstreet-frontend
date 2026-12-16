@@ -240,7 +240,7 @@ export const AllFreelancersView: React.FC<AllFreelancersViewProps> = ({
 
                     <View style={styles.identityCol}>
                       <View style={styles.nameRow}>
-                        <Text style={styles.name} numberOfLines={1}>
+                        <Text style={styles.name} numberOfLines={2}>
                           {item.name}
                         </Text>
                         <Ionicons name="checkmark-circle" size={16} color="#1D9BF0" />
@@ -285,11 +285,6 @@ export const AllFreelancersView: React.FC<AllFreelancersViewProps> = ({
                   <Text style={styles.bioText} numberOfLines={3}>
                     {item.bio}
                   </Text>
-
-                  {/* Full-width View Profile Pill */}
-                  <View style={styles.viewProfileBtn}>
-                    <Text style={styles.viewProfileText}>View profile</Text>
-                  </View>
                 </HapticPressable>
               );
             }}

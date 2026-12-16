@@ -198,7 +198,7 @@ export const ProposalDetailsView: React.FC<Props> = ({
               <Text style={styles.avatarText}>{proposal.initials}</Text>
             </LinearGradient>
             <View style={styles.senderText}>
-              <Text style={styles.senderName} numberOfLines={1} accessibilityRole="header">
+              <Text style={styles.senderName} numberOfLines={2} accessibilityRole="header">
                 {proposal.name}
               </Text>
               <View style={styles.senderMeta}>

@@ -14,6 +14,8 @@ interface ModuleBannerHeaderProps {
   bg: string;
   /** Which part of the artwork stays visible when it is cropped to the banner. */
   artTop?: `${number}%`;
+  /** How the artwork fits inside the banner ('cover' default, or 'contain' to show full art). */
+  artFit?: 'cover' | 'contain';
   accessibilityLabel: string;
   onBack?: () => void;
   onOpenNotifications?: () => void;
@@ -35,6 +37,7 @@ export const ModuleBannerHeader: React.FC<ModuleBannerHeaderProps> = ({
   art,
   bg,
   artTop = '50%',
+  artFit = 'cover',
   accessibilityLabel,
   onBack,
   onOpenNotifications,
@@ -52,7 +55,7 @@ export const ModuleBannerHeader: React.FC<ModuleBannerHeaderProps> = ({
         <Image
           source={art}
           style={StyleSheet.absoluteFill}
-          contentFit="cover"
+          contentFit={artFit}
           contentPosition={{ top: artTop }}
           accessibilityLabel={accessibilityLabel}
         />

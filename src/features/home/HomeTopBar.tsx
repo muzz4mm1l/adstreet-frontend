@@ -9,7 +9,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Text, AnimatedText } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -150,6 +150,17 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
   const coinIconStyle = useAnimatedStyle(() => ({
     transform: [{ perspective: 300 }, { rotateY: `${coinPop.value * 360}deg` }, { scale: 1 + coinPop.value * 0.35 }],
   }));
+  const { width } = useWindowDimensions();
+  const scale = Math.min(Math.max(width / 411, 0.88), 1.05);
+  const chipSize = Math.round(36 * scale);
+  const iconSize = Math.round(18 * scale);
+  const bellIconSize = Math.round(19 * scale);
+  const emblemSize = Math.round(29 * scale);
+  const coinSize = Math.round(18 * scale);
+  const leftGap = Math.round(8 * scale);
+  const rightGap = Math.round(6 * scale);
+  const chipStyle = { width: chipSize, height: chipSize, borderRadius: chipSize / 2 };
+
   const onBrand = tone === 'onBrand';
   const theme = useAppTheme();
   const iconColor = onBrand ? '#FFFFFF' : ink ?? theme.text;
@@ -165,11 +176,11 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
       activeOpacity={0.75}
       accessibilityRole="button"
       accessibilityLabel="Notifications"
-      style={[styles.iconButton, { backgroundColor: bellChipBg }]}>
+      style={[styles.iconButton, chipStyle, { backgroundColor: bellChipBg }]}>
       <Animated.View style={bellJiggle}>
       <Ionicons
         name={notificationsActive ? 'notifications' : 'notifications-outline'}
-        size={19}
+        size={bellIconSize}
         color={bellIconColor}
       />
       </Animated.View>
@@ -190,11 +201,11 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Go back"
             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-            style={[styles.iconButton, { backgroundColor: chipBg }]}>
-            <Ionicons name="arrow-back" size={19} color={iconColor} />
+            style={[styles.iconButton, chipStyle, { backgroundColor: chipBg }]}>
+            <Ionicons name="arrow-back" size={bellIconSize} color={iconColor} />
           </TouchableOpacity>
         ) : (
-          <View style={styles.iconButton} />
+          <View style={[styles.iconButton, chipStyle]} />
         )}
         {bellButton}
       </View>
@@ -203,7 +214,7 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
 
   return (
     <View style={styles.topBar}>
-      <View style={styles.leftGroup}>
+      <View style={[styles.leftGroup, { gap: leftGap }]}>
       {onBack ? (
         <TouchableOpacity
           onPress={onBack}
@@ -211,8 +222,8 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Go back"
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-          style={[styles.iconButton, { backgroundColor: chipBg }]}>
-          <Ionicons name="arrow-back" size={19} color={iconColor} />
+          style={[styles.iconButton, chipStyle, { backgroundColor: chipBg }]}>
+          <Ionicons name="arrow-back" size={bellIconSize} color={iconColor} />
         </TouchableOpacity>
       ) : (
         <TouchableOpacity
@@ -221,41 +232,60 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Open menu"
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-          style={[styles.iconButton, { backgroundColor: chipBg }]}>
+          style={[styles.iconButton, chipStyle, { backgroundColor: chipBg }]}>
           <View style={styles.hamburgerIcon}>
-            <View style={[styles.hamburgerBar, { width: 15, backgroundColor: iconColor }]} />
-            <View style={[styles.hamburgerBar, { width: 12.5, backgroundColor: iconColor }]} />
-            <View style={[styles.hamburgerBar, { width: 8.5, backgroundColor: iconColor }]} />
+            <View style={[styles.hamburgerBar, { width: Math.round(15 * scale), backgroundColor: iconColor }]} />
+            <View style={[styles.hamburgerBar, { width: Math.round(12.5 * scale), backgroundColor: iconColor }]} />
+            <View style={[styles.hamburgerBar, { width: Math.round(8.5 * scale), backgroundColor: iconColor }]} />
           </View>
         </TouchableOpacity>
       )}
 
       {hideBrandAndSearch ? null : (
-      <View style={styles.brandBadge}>
-        <View style={styles.brandPill}>
-          <Text style={styles.brandText}>
+      <View style={[styles.brandBadge, { height: emblemSize }]}>
+        <View
+          style={[
+            styles.brandPill,
+            {
+              height: Math.round(22 * scale),
+              marginStart: Math.round(12 * scale),
+              paddingStart: Math.round(20 * scale),
+              paddingEnd: Math.round(8 * scale),
+            },
+          ]}>
+          <Text
+            numberOfLines={1}
+            style={[
+              styles.brandText,
+              {
+                fontSize: Number((12.5 * scale).toFixed(1)),
+                letterSpacing: Number((2.2 * scale).toFixed(2)),
+              },
+            ]}>
             <Text style={styles.brandTextAd}>AD</Text>
             <Text style={styles.brandTextStreet}>STREET</Text>
           </Text>
         </View>
         <Image
           source={require('@/assets/images/splash-logo-clean.png')}
-          style={styles.brandEmblem}
+          style={[styles.brandEmblem, { width: emblemSize, height: emblemSize }]}
           contentFit="contain"
         />
       </View>
       )}
       </View>
 
-      <View style={styles.rightActionsGroup}>
+      <View style={styles.centerSpacer} />
+
+      <View style={[styles.rightActionsGroup, { gap: rightGap }]}>
         {hideBrandAndSearch ? null : (
         <TouchableOpacity
           onPress={onOpenSearch}
           activeOpacity={0.75}
           accessibilityRole="button"
           accessibilityLabel="Search"
-          style={[styles.iconButton, { backgroundColor: chipBg }]}>
-          <Ionicons name="search-outline" size={18} color={iconColor} />
+          style={[styles.iconButton, chipStyle, { backgroundColor: chipBg }]}>
+          <Ionicons name="search-outline" size={iconSize} color={iconColor} />
         </TouchableOpacity>
         )}
 
@@ -266,15 +296,32 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
           activeOpacity={0.75}
           accessibilityRole="button"
           accessibilityLabel={`AdCoins wallet, ${adCoins} coins`}
-          style={[styles.coinPill, { backgroundColor: chipBg }]}>
+          style={[
+            styles.coinPill,
+            {
+              height: chipSize,
+              borderRadius: Math.round(14 * scale),
+              paddingStart: Math.round(8 * scale),
+              paddingEnd: Math.round(9 * scale),
+              gap: Math.round(5 * scale),
+              backgroundColor: chipBg,
+            },
+          ]}>
           <Animated.View style={coinIconStyle}>
             <Image
               source={require('@/assets/images/adstreet-coin.png')}
-              style={styles.coinImage}
+              style={{ width: coinSize, height: coinSize }}
               contentFit="contain"
             />
           </Animated.View>
-          <Text style={[styles.coinCount, { color: iconColor }]}>{adCoins}</Text>
+          <Text
+            numberOfLines={1}
+            style={[
+              styles.coinCount,
+              { fontSize: Number((14 * scale).toFixed(1)), color: iconColor },
+            ]}>
+            {adCoins}
+          </Text>
           <CoinGainFx id={gain.id} delta={gain.delta} spin={coinPop} />
         </TouchableOpacity>
       </View>
@@ -292,7 +339,11 @@ const styles = StyleSheet.create({
   leftGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10, // badge sits right next to the menu chip, not centred in the row
+    flexShrink: 1,
+  },
+  centerSpacer: {
+    flex: 1,
+    minWidth: 8,
   },
   iconButton: {
     width: 36,
@@ -334,8 +385,9 @@ const styles = StyleSheet.create({
     height: 30,
   },
   brandText: {
-    fontSize: 13,
-    letterSpacing: 3,
+    fontSize: 12.5,
+    letterSpacing: 2.2,
+    includeFontPadding: false,
   },
   brandTextAd: {
     fontFamily: SwitzerFonts.bold,
@@ -348,7 +400,7 @@ const styles = StyleSheet.create({
   rightActionsGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    flexShrink: 0,
   },
   notificationDot: {
     position: 'absolute',
@@ -363,16 +415,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 36,
     borderRadius: 14,
-    paddingStart: 11,
-    paddingEnd: 11,
-    gap: 7,
+    paddingStart: 8,
+    paddingEnd: 9,
+    gap: 5,
   },
   coinImage: {
-    width: 19,
-    height: 19,
+    width: 18,
+    height: 18,
   },
   coinCount: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: SwitzerFonts.semibold,
+    fontVariant: ['tabular-nums'],
+    includeFontPadding: false,
   },
 });
