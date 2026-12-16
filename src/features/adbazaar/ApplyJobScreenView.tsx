@@ -182,13 +182,7 @@ export const ApplyJobScreenView: React.FC<Props> = ({
               start={{ x: 0.5, y: 0 }}
               end={{ x: 0.5, y: 1 }}
               style={[styles.header, { paddingTop: Math.max(insets.top, 16) }]}>
-              <HomeTopBar tone="onLight" onBack={handleHeaderBack} />
-              <Image
-                source={require('@/assets/images/adbazaar/adbazaar-logo.png')}
-                style={styles.logo}
-                contentFit="contain"
-                accessibilityLabel="AdBazaar"
-              />
+              <HomeTopBar tone="onLight" onBack={handleHeaderBack} hideBrandAndSearch hideBell />
 
               {/* Role summary card */}
               <View style={styles.summaryCard}>
@@ -236,7 +230,7 @@ export const ApplyJobScreenView: React.FC<Props> = ({
               entering={reduceMotion ? undefined : FadeInDown.duration(320).delay(60)}
               style={styles.form}>
               <Text style={styles.sectionTitle} accessibilityRole="header">
-                Apply to this role
+                Apply to this Project
               </Text>
               <View style={styles.field} accessibilityLabel={`Ad name: ${job.title}`}>
                 <Text style={styles.fieldText} numberOfLines={1}>
@@ -296,7 +290,6 @@ export const ApplyJobScreenView: React.FC<Props> = ({
 
               <Text style={[styles.sectionTitle, styles.sectionGap]}>AdCoin Cost</Text>
               <View style={styles.costPill}>
-                <Text style={styles.factLabel}>AdCoins Cost:</Text>
                 <Image
                   source={require('@/assets/images/adstreet-coin.png')}
                   style={styles.coin}

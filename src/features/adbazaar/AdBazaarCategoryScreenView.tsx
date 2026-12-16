@@ -77,8 +77,8 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
         combined.push(item);
       }
     }
-    // Featured first, then paid promotions, then everything else (stable).
-    const rank = (i: AdBazaarOpportunity) => (i.featured ? 0 : i.promoted ? 1 : 2);
+    // Paid promotions first, then featured, then everything else (stable).
+    const rank = (i: AdBazaarOpportunity) => (i.promoted ? 0 : i.featured ? 1 : 2);
     return combined.sort((a, b) => rank(a) - rank(b));
   }, []);
 

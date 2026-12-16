@@ -128,14 +128,7 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
             end={{ x: 0.5, y: 1 }}
             style={[styles.header, { paddingTop: Math.max(insets.top, 16) }]}>
             {/* Same header row as Home */}
-            <HomeTopBar tone="onLight" hideBrandAndSearch onBack={handleHeaderBack} />
-
-            <Image
-              source={require('@/assets/images/adbazaar/adbazaar-logo.png')}
-              style={styles.logo}
-              contentFit="contain"
-              accessibilityLabel="AdBazaar"
-            />
+            <HomeTopBar tone="onLight" hideBrandAndSearch hideBell onBack={handleHeaderBack} />
 
             {/* Role summary */}
             <View style={styles.roleRow}>
@@ -177,7 +170,7 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
             entering={reduceMotion ? undefined : FadeInDown.duration(320).delay(60)}
             style={styles.body}>
             <View style={styles.aboutHeader}>
-              <Text style={styles.sectionTitle}>About this role</Text>
+              <Text style={styles.sectionTitle}>About this project</Text>
               <View style={styles.budgetPill}>
                 <Text style={styles.budgetLabel}>Budget: </Text>
                 <Text style={styles.budgetValue}>{job.budget}</Text>
@@ -228,7 +221,7 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
             </View>
           </Animated.View>
         </Animated.ScrollView>
-        <StickyTopBar logo="adbazaar" sticky={sticky} title="Job Details" onBack={handleHeaderBack} />
+        <StickyTopBar logo="adbazaar" sticky={sticky} title="Project Details" onBack={handleHeaderBack} />
 
       </Animated.View>
     </SwipeBackContainer>

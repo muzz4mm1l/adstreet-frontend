@@ -502,7 +502,11 @@ const LatestListingCard: React.FC<{
                       );
 
                       const filteredListings = useMemo(
-    () => ADBAZAAR_LATEST_LISTINGS.filter(matchesItem),
+    () => {
+      // Paid promotions first, then featured, then the rest (stable).
+      const rank = (i: AdBazaarOpportunity) => (i.promoted ? 0 : i.featured ? 1 : 2);
+      return ADBAZAAR_LATEST_LISTINGS.filter(matchesItem).sort((a, b) => rank(a) - rank(b));
+    },
                       [normalizedQuery, effectiveCategoryFilter],
                       );
 

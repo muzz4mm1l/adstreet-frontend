@@ -83,17 +83,7 @@ const CategoryCard = React.memo<{
           </Text>
         </View>
 
-        <HapticPressable
-          haptic="light"
-          scaleTo={0.95}
-          borderRadius={999}
-          onPress={() => onPressApply(item)}
-          hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-          accessibilityRole="button"
-          accessibilityLabel={`Apply now for ${item.title}`}
-          style={styles.cardApplyBtn}>
-          <Text style={styles.cardApplyText}>Apply Now</Text>
-        </HapticPressable>
+        <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
       </View>
 
       <Text style={styles.cardDescription} numberOfLines={2}>
@@ -180,7 +170,7 @@ export const AdProServicesScreen: React.FC<AdProServicesScreenProps> = ({
             <TextInput
               value={rawQuery}
               onChangeText={setRawQuery}
-              placeholder="Search 30 service categories..."
+              placeholder="Search"
               placeholderTextColor={theme.textMuted}
               style={styles.searchInput}
               autoCorrect={false}
@@ -198,12 +188,9 @@ export const AdProServicesScreen: React.FC<AdProServicesScreenProps> = ({
           </View>
         </ModuleBannerHeader>
 
-        {/* Directory Count Row */}
+        {/* Directory Section Header */}
         <View style={styles.countRow}>
           <Text style={styles.sectionTitle}>Service Categories</Text>
-          <Text style={styles.countBadge}>
-            {filteredCategories.length} of {ADPRO_CATEGORIES.length}
-          </Text>
         </View>
       </View>
     ),
