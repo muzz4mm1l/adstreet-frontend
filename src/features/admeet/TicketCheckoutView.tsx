@@ -7,6 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { iosShadow, BrandColors, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -37,6 +38,7 @@ interface TicketCheckoutViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 234:4712 — Ticket Details summary + Payment Method + Confirm & Pay. */
@@ -49,6 +51,7 @@ export const TicketCheckoutView: React.FC<TicketCheckoutViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const sticky = useStickyBar(120);
@@ -84,6 +87,7 @@ export const TicketCheckoutView: React.FC<TicketCheckoutViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
           // Disabled AdMeet feature (My Tickets):
           // onPressRightPill={onOpenTickets}
           // rightPillLabel="My Tickets"
@@ -166,6 +170,7 @@ export const TicketCheckoutView: React.FC<TicketCheckoutViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
     </View>
   );
@@ -194,7 +199,7 @@ const createStyles = (t: AppTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      height: 44,
+      minHeight: 44,
       paddingHorizontal: 12,
       borderRadius: 12,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.78)',
@@ -225,7 +230,7 @@ const createStyles = (t: AppTheme) =>
       color: t.textSecondary,
     },
     confirmBtn: {
-      height: 52,
+      minHeight: 52,
       borderRadius: 16,
       backgroundColor: ADMEET_PALETTE.accentRed,
       alignItems: 'center',

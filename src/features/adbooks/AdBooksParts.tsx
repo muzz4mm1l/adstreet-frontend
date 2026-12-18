@@ -17,7 +17,7 @@ import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 export const SIDAT_LOGO = require('@/assets/images/adbooks/sidat-logo.png');
 export const GURU_IMRAN_PHOTO = require('@/assets/images/adbooks/guru-imran.png');
 export const VERIFIED_BADGE = require('@/assets/images/adbooks/verified-badge.png');
-export const ADCOIN_ICON = require('@/assets/images/adbooks/adcoin-icon.png');
+export const ADCOIN_ICON = require('@/assets/images/adstreet-coin.png');
 export const CARD_ICON = require('@/assets/images/adbooks/card-icon.png');
 export const BANK_ICON = require('@/assets/images/adbooks/bank-icon.png');
 export const CALENDAR_3D = require('@/assets/images/adbooks/calendar-3d.png');
@@ -113,18 +113,20 @@ export const RateStripCard: React.FC<{
   const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.rateStrip}>
+      <View style={styles.rateTextCol}>
+        <Text maxFontSizeMultiplier={1.15} style={styles.rateTitle}>
+          Per Session/Hour Rate
+        </Text>
+        <Text maxFontSizeMultiplier={1.15} style={styles.rateValue}>
+          {rateLabel}
+        </Text>
+      </View>
       <View style={styles.openPill}>
         <View style={styles.openDot} />
         <Text maxFontSizeMultiplier={1.15} style={styles.openText}>
           {bookingsOpen ? 'Bookings Open' : 'Waitlist Only'}
         </Text>
       </View>
-      <Text maxFontSizeMultiplier={1.15} style={styles.rateTitle} numberOfLines={1}>
-        Per Session/Hour Rate
-      </Text>
-      <Text maxFontSizeMultiplier={1.15} style={styles.rateValue} numberOfLines={1}>
-        {rateLabel}
-      </Text>
     </View>
   );
 };
@@ -154,7 +156,7 @@ export const BookingSummaryHeroCard: React.FC<{
             </View>
           )}
         </View>
-        <Text maxFontSizeMultiplier={1.2} style={styles.summaryRole} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={1.2} style={styles.summaryRole} numberOfLines={2}>
           {guru.fullRole}
         </Text>
         <View style={styles.chipRow}>
@@ -201,14 +203,20 @@ const createStyles = (t: AppTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
+      flexWrap: 'wrap',
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
       borderRadius: 14,
-      paddingHorizontal: 10,
-      paddingVertical: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
       borderWidth: 1,
       borderColor: t.border,
-      gap: 8,
+      columnGap: 10,
+      rowGap: 8,
       ...iosShadow(Shadows.card),
+    },
+    rateTextCol: {
+      flexShrink: 1,
+      gap: 2,
     },
     openPill: {
       flexDirection: 'row',
@@ -231,13 +239,12 @@ const createStyles = (t: AppTheme) =>
       color: ADBOOKS_PALETTE.emeraldText,
     },
     rateTitle: {
-      flex: 1,
-      fontFamily: SuisseFonts.worksMedium,
-      fontSize: 14,
-      color: t.text,
+      fontFamily: SwitzerFonts.medium,
+      fontSize: 12,
+      color: t.textMuted,
     },
     rateValue: {
-      fontSize: 14,
+      fontSize: 18,
       fontFamily: SwitzerFonts.bold,
       color: t.text,
     },

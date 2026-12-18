@@ -3,7 +3,6 @@ import {
   FlatList,
   Platform,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -13,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { openGlobalSearch } from '@/store/navActions';
@@ -63,7 +63,7 @@ const ChatRowCard = memo<{
             <Text
               maxFontSizeMultiplier={1.2}
               style={styles.senderName}
-              numberOfLines={1}>
+              numberOfLines={2}>
               {conversation.title}
             </Text>
             <View style={styles.timeUnreadGroup}>
@@ -143,6 +143,7 @@ export const ChatInboxView: React.FC<ChatInboxViewProps> = ({
         contentContainerStyle={{
           paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
         }}
+        ListFooterComponent={<PoweredBy />}
         ListHeaderComponent={
           <LinearGradient
             colors={headerWashColors}
@@ -193,13 +194,13 @@ export const ChatInboxView: React.FC<ChatInboxViewProps> = ({
                 style={styles.searchInput}
               />
               {query.length > 0 && (
-                <TouchableOpacity
+                <HapticPressable
                   onPress={() => setQuery('')}
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel="Clear search">
                   <Ionicons name="close-circle" size={18} color={theme.textMuted} />
-                </TouchableOpacity>
+                </HapticPressable>
               )}
             </View>
           </LinearGradient>
@@ -297,7 +298,7 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 4,
       paddingStart: 10,
       paddingEnd: 8,
-      height: 22,
+      minHeight: 22,
       justifyContent: 'center',
       borderWidth: 1,
       borderColor: 'rgba(227, 30, 36, 0.25)',
@@ -325,7 +326,7 @@ const createStyles = (t: AppTheme) =>
       color: t.text,
     },
     newChatBtn: {
-      height: 34,
+      minHeight: 34,
       paddingHorizontal: 14,
       borderRadius: 14,
       backgroundColor: CHAT_PALETTE.accentRed,
@@ -345,7 +346,7 @@ const createStyles = (t: AppTheme) =>
     searchBox: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 45,
+      minHeight: 45,
       borderRadius: Radii.lg,
       paddingHorizontal: 14,
       gap: 10,

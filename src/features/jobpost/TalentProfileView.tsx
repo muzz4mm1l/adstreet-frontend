@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   I18nManager,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -367,13 +366,13 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
         <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
           <View style={styles.sheetHeaderRow}>
             <Text style={styles.sheetTitle}>Hire {displayName}</Text>
-            <TouchableOpacity
+            <HapticPressable
               onPress={() => setHireSheetOpen(false)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               accessibilityRole="button"
               accessibilityLabel="Close">
               <Ionicons name="close" size={22} color={theme.textSecondary} />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
           <Text style={styles.sheetSub}>
             Send an invitation to collaborate on your active AdBazaar brief. They typically respond within a few hours.
@@ -401,13 +400,13 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
         <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
           <View style={styles.sheetHeaderRow}>
             <Text style={styles.sheetTitle}>Message {displayName}</Text>
-            <TouchableOpacity
+            <HapticPressable
               onPress={() => setChatSheetOpen(false)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               accessibilityRole="button"
               accessibilityLabel="Close">
               <Ionicons name="close" size={22} color={theme.textSecondary} />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
           <TextInput
             value={messageText}
@@ -444,13 +443,13 @@ export const TalentProfileView: React.FC<TalentProfileViewProps> = ({
           <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
             <View style={styles.sheetHeaderRow}>
               <Text style={styles.sheetTitle}>{previewPortfolio.title}</Text>
-              <TouchableOpacity
+              <HapticPressable
                 onPress={() => setPreviewPortfolio(null)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 accessibilityRole="button"
                 accessibilityLabel="Close preview">
                 <Ionicons name="close" size={22} color={theme.textSecondary} />
-              </TouchableOpacity>
+              </HapticPressable>
             </View>
             <View style={styles.sheetPortfolioPreview}>
               <Image
@@ -534,7 +533,7 @@ const createStyles = (t: AppTheme) => {
       includeFontPadding: false,
     },
     ratingBadgeBox: {
-      height: 28,
+      minHeight: 28,
       paddingHorizontal: 8,
       borderRadius: 8,
       backgroundColor: isDark ? t.surfaceAlt : 'rgba(255, 255, 255, 0.72)',
@@ -558,7 +557,7 @@ const createStyles = (t: AppTheme) => {
     },
     hireBtn: {
       flex: 1,
-      height: 37,
+      minHeight: 37,
       borderRadius: 10,
       backgroundColor: JOBPOST_PALETTE.accent,
       alignItems: 'center',
@@ -769,7 +768,7 @@ const createStyles = (t: AppTheme) => {
       textAlignVertical: 'top',
     },
     sheetPrimaryBtn: {
-      height: 46,
+      minHeight: 46,
       borderRadius: 14,
       backgroundColor: JOBPOST_PALETTE.accent,
       alignItems: 'center',

@@ -203,6 +203,7 @@ export const AdLeaksFlowView: React.FC<AdLeaksFlowViewProps> = ({
             onOpenSubmitArticle={() => navigateForward('submit')}
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
+            onOpenNotifications={onOpenNotifications}
           />
         );
       case 'submit':
@@ -212,6 +213,7 @@ export const AdLeaksFlowView: React.FC<AdLeaksFlowViewProps> = ({
             onSubmitArticle={handleArticleSubmitted}
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
+            onOpenNotifications={onOpenNotifications}
           />
         );
     }

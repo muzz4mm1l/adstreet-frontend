@@ -6,6 +6,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow, BrandColors, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
@@ -31,6 +32,7 @@ interface GuruBookingStatusViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 321:504 — Booking Status card with 3D calendar, Requested pill, Cancel & Contact Guru CTAs. */
@@ -43,6 +45,7 @@ export const GuruBookingStatusView: React.FC<GuruBookingStatusViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const sticky = useStickyBar(120);
@@ -85,6 +88,7 @@ export const GuruBookingStatusView: React.FC<GuruBookingStatusViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
           onPressAddCompany={onOpenAddCompany}>
           <BookingSummaryHeroCard
             guru={guru}
@@ -150,6 +154,7 @@ export const GuruBookingStatusView: React.FC<GuruBookingStatusViewProps> = ({
             </HapticPressable>
           </View>
         </Animated.View>
+        <PoweredBy />
       </Animated.ScrollView>
     </View>
   );
@@ -209,7 +214,7 @@ const createStyles = (t: AppTheme) =>
     },
     cancelBtn: {
       flex: 1,
-      height: 50,
+      minHeight: 50,
       borderRadius: 16,
       backgroundColor: t.surface,
       borderWidth: 1,
@@ -225,7 +230,7 @@ const createStyles = (t: AppTheme) =>
     },
     contactBtn: {
       flex: 1,
-      height: 50,
+      minHeight: 50,
       borderRadius: 16,
       backgroundColor: ADBOOKS_PALETTE.accentRed,
       alignItems: 'center',

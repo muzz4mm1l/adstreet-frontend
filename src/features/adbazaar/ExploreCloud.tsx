@@ -101,7 +101,7 @@ const CloudPill: React.FC<{
         accessibilityRole="button"
         accessibilityLabel={`${item.label}, ${item.jobsCount}`}
         style={[styles.pill, selected && styles.pillSelected]}>
-        <Text maxFontSizeMultiplier={1.25} style={[styles.title, { color: item.color }]} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={1.25} style={[styles.title, { color: item.color }]} numberOfLines={2}>
           {item.label}
         </Text>
         <Text maxFontSizeMultiplier={1.25} style={styles.count}>

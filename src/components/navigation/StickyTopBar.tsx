@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import Animated, {
   Extrapolation,
@@ -70,7 +70,7 @@ export const useStickyBar = (threshold = 120): StickyBarState => {
   return { scrollY, onScroll, compactOn, topButtonOn, threshold, scrollRef };
 };
 
-export type StickyLogo = 'adstreet' | 'adleaks' | 'adbazaar' | 'admeet' | 'adbooks' | 'adguru' | 'adread' | 'adpro';
+export type StickyLogo = 'adstreet' | 'adleaks' | 'adbazaar' | 'admeet' | 'adbooks' | 'adguru' | 'adread' | 'adpro' | 'adtalent';
 
 /** Per-module bar colours, taken from each page's banner artwork (module pages only). */
 const TINTS: Partial<Record<StickyLogo, readonly [string, string]>> = {
@@ -81,6 +81,7 @@ const TINTS: Partial<Record<StickyLogo, readonly [string, string]>> = {
   adguru: ['#4D4F52', '#38393C'],
   adread: ['#85161C', '#620E13'],
   adpro: ['#2D2827', '#1C1817'],
+  adtalent: ['#2557D6', '#173A9E'],
 };
 const MINIMAL_CHIP = 'rgba(255, 255, 255, 0.5)';
 
@@ -176,27 +177,38 @@ export const StickyTopBar: React.FC<StickyTopBarProps> = ({
       />
       <View style={styles.row}>
         {left ? (
-          <TouchableOpacity
+          <HapticPressable
             onPress={press(left.onPress)}
-            activeOpacity={0.75}
             accessibilityRole="button"
             accessibilityLabel={left.label}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             style={[styles.icon, minimal && styles.iconChip]}>
             <Ionicons name={left.icon} size={left.icon === 'menu' ? 22 : 24} color={minimal ? '#111111' : '#FFFFFF'} />
-          </TouchableOpacity>
+          </HapticPressable>
         ) : (
           <View style={styles.icon} />
         )}
         {logo === 'adstreet' ? (
+          // Same badge as the Home header: white pill with the ADSTREET wordmark and the emblem overlapping it.
           <View style={styles.brand} accessibilityRole="header" accessibilityLabel={title}>
-            <Image
-              source={require('@/assets/images/splash-logo-clean.png')}
-              style={styles.emblem}
-              contentFit="contain"
-            />
-            <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.title}>
-              ADSTREET
+            <View style={styles.brandBadge}>
+              <View style={styles.brandPill}>
+                <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.brandText}>
+                  <Text style={styles.brandTextAd}>AD</Text>
+                  <Text style={styles.brandTextStreet}>STREET</Text>
+                </Text>
+              </View>
+              <Image
+                source={require('@/assets/images/splash-logo-clean.png')}
+                style={styles.brandEmblem}
+                contentFit="contain"
+              />
+            </View>
+          </View>
+        ) : logo === 'adtalent' ? (
+          <View style={styles.brand} accessibilityRole="header" accessibilityLabel="AdTalent">
+            <Text maxFontSizeMultiplier={1.2} style={styles.title}>
+              ADTALENT
             </Text>
           </View>
         ) : (
@@ -209,26 +221,24 @@ export const StickyTopBar: React.FC<StickyTopBarProps> = ({
           </View>
         )}
         {minimal ? (
-          <TouchableOpacity
+          <HapticPressable
             onPress={press(onOpenNotifications ?? openNotifications)}
-            activeOpacity={0.75}
             accessibilityRole="button"
             accessibilityLabel="Notifications"
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             style={[styles.icon, styles.iconChip]}>
             <Ionicons name="notifications-outline" size={20} color="#111111" />
             {unread > 0 ? <View style={styles.dot} /> : null}
-          </TouchableOpacity>
+          </HapticPressable>
         ) : (
-          <TouchableOpacity
+          <HapticPressable
             onPress={press(onOpenSearch ?? openGlobalSearch)}
-            activeOpacity={0.75}
             accessibilityRole="button"
             accessibilityLabel="Search"
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             style={styles.icon}>
             <Ionicons name="search" size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+          </HapticPressable>
         )}
       </View>
     </Animated.View>
@@ -320,6 +330,42 @@ const styles = StyleSheet.create({
   emblem: {
     width: 22,
     height: 22,
+  },
+  brandBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 29,
+    justifyContent: 'center',
+  },
+  brandPill: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: '#E31E24',
+    minHeight: 24,
+    marginStart: 12,
+    paddingStart: 20,
+    paddingEnd: 8,
+    justifyContent: 'center',
+  },
+  brandEmblem: {
+    position: 'absolute',
+    start: 0,
+    width: 29,
+    height: 29,
+  },
+  brandText: {
+    fontSize: 12.5,
+    letterSpacing: 2.2,
+    includeFontPadding: false,
+  },
+  brandTextAd: {
+    fontFamily: SwitzerFonts.bold,
+    color: '#111827',
+  },
+  brandTextStreet: {
+    fontFamily: SwitzerFonts.medium,
+    color: '#4B5563',
   },
   title: {
     color: '#FFFFFF',

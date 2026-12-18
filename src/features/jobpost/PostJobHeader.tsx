@@ -39,6 +39,8 @@ interface PostJobHeaderProps {
   onOpenSearch?: () => void;
   onOpenNotifications?: () => void;
   showAdBazaarBadge?: boolean;
+  /** Puts the AdBazaar badge in the top row, beside the menu/back button, instead of on its own row below. */
+  badgeInTopRow?: boolean;
   showBackChevronOnBadge?: boolean;
   onBackChevron?: () => void;
   children?: React.ReactNode;
@@ -51,6 +53,7 @@ export const PostJobHeader: React.FC<PostJobHeaderProps> = ({
   onOpenSearch,
   onOpenNotifications,
   showAdBazaarBadge = true,
+  badgeInTopRow = false,
   showBackChevronOnBadge = false,
   onBackChevron,
   children,
@@ -79,6 +82,16 @@ export const PostJobHeader: React.FC<PostJobHeaderProps> = ({
         tone="onLight"
         hideBrandAndSearch
         hideBell
+        leftAccessory={
+          showAdBazaarBadge && badgeInTopRow ? (
+            <Image
+              source={require('@/assets/images/adbazaar/adbazaar-logo.png')}
+              style={styles.adBazaarBadgeImg}
+              contentFit="contain"
+              accessibilityLabel="AdBazaar"
+            />
+          ) : undefined
+        }
         onOpenMenu={showBackInTopNav ? undefined : onMenuOrBack}
         onBack={showBackInTopNav ? onMenuOrBack : undefined}
         onOpenSearch={onOpenSearch}
@@ -86,7 +99,7 @@ export const PostJobHeader: React.FC<PostJobHeaderProps> = ({
       />
 
       {/* Optional ADBAZAAR Pill Badge Row */}
-      {showAdBazaarBadge ? (
+      {showAdBazaarBadge && !badgeInTopRow ? (
         <View style={styles.badgeRow}>
           {showBackChevronOnBadge ? (
             <HapticPressable
@@ -168,7 +181,7 @@ const createStyles = (t: AppTheme) => {
     brandBadge: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 30,
+      minHeight: 30,
       justifyContent: 'center',
     },
     brandPill: {
@@ -178,7 +191,7 @@ const createStyles = (t: AppTheme) => {
       borderColor: BrandColors.primary,
       paddingStart: 22,
       paddingEnd: 9,
-      height: 22,
+      minHeight: 22,
       marginStart: 13,
       justifyContent: 'center',
       ...Shadows.card,
@@ -213,7 +226,7 @@ const createStyles = (t: AppTheme) => {
     coinPill: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 34,
+      minHeight: 34,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(255, 255, 255, 0.55)',
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.86)',
@@ -231,6 +244,12 @@ const createStyles = (t: AppTheme) => {
       fontSize: 14,
       fontFamily: SwitzerFonts.semibold,
       color: ink,
+    },
+    topRowBadge: {
+      position: 'absolute',
+      left: 20 + 36 + 12,
+      height: 36,
+      justifyContent: 'center',
     },
     badgeRow: {
       flexDirection: 'row',

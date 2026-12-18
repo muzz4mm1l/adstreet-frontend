@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   FlatList,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -23,6 +22,7 @@ import {
   SwipeBackHandle,
 } from '@/components/navigation/SwipeBackContainer';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { ADPRO_CATEGORIES, AdProCategory } from '@/constants/adproCategories';
 import { BrandColors, Radii, Shadows } from '@/constants/theme';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
@@ -38,11 +38,70 @@ export interface AdProServicesScreenProps {
   backEnabled?: boolean;
 }
 
+interface AdProGroup {
+  id: string;
+  title: string;
+  /** Group identity colour: card gradient tint, header dot. */
+  color: string;
+  /** Light-mode gradient (start → end). */
+  gradient: readonly [string, string];
+  ids: string[];
+}
+
+const ADPRO_GROUPS: AdProGroup[] = [
+  {
+    id: 'brand',
+    title: 'Brand & Strategy',
+    color: '#E31E24',
+    gradient: ['#FFE4E6', '#FFF7F7'],
+    ids: ['brand-development', 'logo-stationery-development', 'campaign-development', 'advertising-and-marketing', 'media-agency-services', 'pitch-agency-selection'],
+  },
+  {
+    id: 'digital',
+    title: 'Digital & Technology',
+    color: '#2563EB',
+    gradient: ['#DBEAFE', '#F5F9FF'],
+    ids: ['social-media-management', 'digital-agency-services', 'app-and-website-development', 'technology-interactive-media', 'ecommerce-assistance'],
+  },
+  {
+    id: 'content',
+    title: 'Writing & Content',
+    color: '#7C3AED',
+    gradient: ['#EDE9FE', '#FAF8FF'],
+    ids: ['copywriting-and-content', 'copy-content-other-languages', 'writing-story-telling', 'content-creator'],
+  },
+  {
+    id: 'production',
+    title: 'Production & Media',
+    color: '#0D9488',
+    gradient: ['#CCFBF1', '#F4FFFD'],
+    ids: ['content-productions', 'line-production', 'documentaries', 'music-sound-production', 'photography'],
+  },
+  {
+    id: 'creative',
+    title: 'Creative & Arts',
+    color: '#EA580C',
+    gradient: ['#FFEDD5', '#FFFAF4'],
+    ids: ['digital-artist', 'visual-arts', 'craftsmanship', 'fashion-textile-production', 'education-in-arts'],
+  },
+  {
+    id: 'events',
+    title: 'Events, Talent & Outdoor',
+    color: '#D97706',
+    gradient: ['#FEF3C7', '#FFFCF2'],
+    ids: ['event-and-activation', 'entertainment-performance', 'talent', 'talent-management', 'outdoor-advertising'],
+  },
+];
+
+type AdProRow =
+  | { type: 'header'; key: string; group: AdProGroup; count: number }
+  | { type: 'card'; key: string; group: AdProGroup; item: AdProCategory };
+
 const CategoryCard = React.memo<{
   item: AdProCategory;
-  index: number;
+  group: AdProGroup;
   onPressApply: (category: AdProCategory) => void;
-}>(({ item, onPressApply }) => {
+}>(({ item, group, onPressApply }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
 
@@ -55,15 +114,16 @@ const CategoryCard = React.memo<{
       accessibilityRole="button"
       accessibilityLabel={`${item.title}. ${item.description}. Apply Now`}
       style={styles.card}>
-      {item.featured ? (
-        <LinearGradient
-          colors={[theme.washPink, theme.surface, theme.washBlue]}
-          locations={[0, 0.5, 1]}
-          start={{ x: 0, y: 0.1 }}
-          end={{ x: 1, y: 0.9 }}
-          style={StyleSheet.absoluteFill}
-        />
-      ) : null}
+      <LinearGradient
+        colors={
+          theme.scheme === 'dark'
+            ? [withAlpha(group.color, 0.22), theme.surface]
+            : [group.gradient[0], group.gradient[1]]
+        }
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
 
       <View style={styles.cardTopRow}>
         <View
@@ -107,7 +167,7 @@ export const AdProServicesScreen: React.FC<AdProServicesScreenProps> = ({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const swipeBackRef = useRef<SwipeBackHandle>(null);
-  const listRef = useRef<FlatList<AdProCategory>>(null);
+  const listRef = useRef<FlatList<AdProRow>>(null);
   const sticky = useStickyBar(200);
   const stickyScrollY = sticky.scrollY;
   const onScroll = useAnimatedScrollHandler({
@@ -136,6 +196,19 @@ export const AdProServicesScreen: React.FC<AdProServicesScreenProps> = ({
     );
   }, [debouncedQuery]);
 
+  const rows = useMemo<AdProRow[]>(() => {
+    const out: AdProRow[] = [];
+    for (const group of ADPRO_GROUPS) {
+      const items = group.ids
+        .map((id) => filteredCategories.find((c) => c.id === id))
+        .filter((c): c is AdProCategory => !!c);
+      if (items.length === 0) continue;
+      out.push({ type: 'header', key: `h-${group.id}`, group, count: items.length });
+      for (const item of items) out.push({ type: 'card', key: item.id, group, item });
+    }
+    return out;
+  }, [filteredCategories]);
+
   const handleApplyCategory = useCallback(
     (category: AdProCategory) => {
       onApply(category);
@@ -144,15 +217,22 @@ export const AdProServicesScreen: React.FC<AdProServicesScreenProps> = ({
   );
 
   const renderItem = useCallback(
-    ({ item, index }: { item: AdProCategory; index: number }) => (
-      <View style={styles.cardPad}>
-        <CategoryCard item={item} index={index} onPressApply={handleApplyCategory} />
-      </View>
-    ),
-    [handleApplyCategory, styles.cardPad],
+    ({ item }: { item: AdProRow }) =>
+      item.type === 'header' ? (
+        <View style={styles.groupHeader}>
+          <View style={[styles.groupDot, { backgroundColor: item.group.color }]} />
+          <Text style={styles.groupTitle}>{item.group.title}</Text>
+          <Text style={styles.groupCount}>{item.count}</Text>
+        </View>
+      ) : (
+        <View style={styles.cardPad}>
+          <CategoryCard item={item.item} group={item.group} onPressApply={handleApplyCategory} />
+        </View>
+      ),
+    [handleApplyCategory, styles.cardPad, styles.groupHeader, styles.groupDot, styles.groupTitle, styles.groupCount],
   );
 
-  const keyExtractor = useCallback((item: AdProCategory) => item.id, []);
+  const keyExtractor = useCallback((item: AdProRow) => item.key, []);
 
   const listHeader = useMemo(
     () => (
@@ -177,13 +257,13 @@ export const AdProServicesScreen: React.FC<AdProServicesScreenProps> = ({
               returnKeyType="search"
             />
             {rawQuery.length > 0 ? (
-              <TouchableOpacity
+              <HapticPressable
                 onPress={() => setRawQuery('')}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 accessibilityRole="button"
                 accessibilityLabel="Clear search">
                 <Ionicons name="close-circle" size={18} color={theme.textMuted} />
-              </TouchableOpacity>
+              </HapticPressable>
             ) : null}
           </View>
         </ModuleBannerHeader>
@@ -212,8 +292,8 @@ export const AdProServicesScreen: React.FC<AdProServicesScreenProps> = ({
 
         {/* 60fps Memoized 30-Category Directory */}
         <Animated.FlatList
-          ref={listRef as React.RefObject<Animated.FlatList<AdProCategory>>}
-          data={filteredCategories}
+          ref={listRef as React.RefObject<Animated.FlatList<AdProRow>>}
+          data={rows}
           renderItem={renderItem}
           keyExtractor={keyExtractor}
           ListHeaderComponent={listHeader}
@@ -226,6 +306,7 @@ export const AdProServicesScreen: React.FC<AdProServicesScreenProps> = ({
           initialNumToRender={8}
           maxToRenderPerBatch={8}
           windowSize={5}
+          ListFooterComponent={<PoweredBy />}
           contentContainerStyle={[
             styles.listContent,
             { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
@@ -282,6 +363,28 @@ const createStyles = (t: AppTheme) =>
     listContent: {
       gap: 12,
     },
+    groupHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      paddingHorizontal: 20,
+      marginTop: 14,
+    },
+    groupDot: { width: 8, height: 8, borderRadius: 4 },
+    groupTitle: {
+      flex: 1,
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 15,
+      letterSpacing: -0.3,
+      color: t.text,
+      includeFontPadding: false,
+    },
+    groupCount: {
+      fontFamily: SwitzerFonts.medium,
+      fontSize: 12,
+      color: t.textMuted,
+      includeFontPadding: false,
+    },
     cardPad: {
       paddingHorizontal: 16,
     },
@@ -289,7 +392,7 @@ const createStyles = (t: AppTheme) =>
       marginTop: 0,
       flexDirection: 'row',
       alignItems: 'center',
-      height: 46,
+      minHeight: 46,
       borderRadius: Radii.pill,
       backgroundColor: t.surface,
       borderWidth: 1,
@@ -371,7 +474,7 @@ const createStyles = (t: AppTheme) =>
       includeFontPadding: false,
     },
     cardApplyBtn: {
-      height: 32,
+      minHeight: 32,
       paddingHorizontal: 13,
       borderRadius: Radii.pill,
       backgroundColor: BrandColors.primary,
@@ -424,7 +527,7 @@ const createStyles = (t: AppTheme) =>
     },
     clearBtn: {
       marginTop: 8,
-      height: 38,
+      minHeight: 38,
       paddingHorizontal: 18,
       borderRadius: 999,
       backgroundColor: BrandColors.primary,

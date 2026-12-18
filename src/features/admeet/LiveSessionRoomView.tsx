@@ -79,7 +79,7 @@ export const LiveSessionRoomView: React.FC<LiveSessionRoomViewProps> = ({
             />
           </View>
 
-          <Text maxFontSizeMultiplier={1.15} style={styles.hostListText} numberOfLines={1}>
+          <Text maxFontSizeMultiplier={1.15} style={styles.hostListText} numberOfLines={2}>
             {event.hostName} & +2
           </Text>
 
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   },
   leaveBtn: {
     flex: 1,
-    height: 48,
+    minHeight: 48,
     borderRadius: 16,
     backgroundColor: ADMEET_PALETTE.accentRed,
     flexDirection: 'row',

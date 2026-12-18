@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { JobListing } from '@/features/adbazaar/PopularJobs';
+import { POPULAR_JOBS, type JobListing } from '@/features/adbazaar/PopularJobs';
 
 /** Workflow stages a proposal moves through (right-hand side of the Job Provider flow). */
-export type ProposalStatus = 'sent' | 'reviewing' | 'hired';
+export type ProposalStatus = 'sent' | 'reviewing' | 'hired' | 'completed';
 
 export interface Proposal {
   id: string;
@@ -44,7 +44,27 @@ let profile: ProviderProfile = {
   rating: 0,
   reviews: 0,
 };
-let proposals: Proposal[] = [];
+// Sample history so My Projects has current and past work to show: one job in progress, two finished.
+const seed = (idx: number, status: ProposalStatus, budget: string, sentLabel: string): Proposal[] => {
+  const job = POPULAR_JOBS[idx];
+  return job
+    ? [
+        {
+          id: `prop-${job.id}-seed`,
+          job,
+          message: 'Sample proposal',
+          budget,
+          status,
+          sentLabel,
+        },
+      ]
+    : [];
+};
+let proposals: Proposal[] = [
+  ...seed(2, 'hired', '65000', '1 week ago'),
+  ...seed(3, 'completed', '48000', '2 months ago'),
+  ...seed(4, 'completed', '30000', '4 months ago'),
+];
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const subscribe = (cb: () => void) => {

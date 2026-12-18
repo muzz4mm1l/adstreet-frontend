@@ -3,7 +3,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -14,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { SwipeBackContainer } from '@/components/navigation/SwipeBackContainer';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { JOBPOST_PALETTE, PostJobHeader } from '@/features/jobpost/PostJobHeader';
 import {
@@ -34,6 +34,8 @@ type FreelancerTab = 'proposals' | 'profile';
 
 interface Props {
   onClose: () => void;
+  /** What shows underneath while this page slides away (default: the Home screen already mounted below). */
+  renderPreviousScreen?: () => React.ReactNode;
   onOpenMenu: () => void;
   onOpenSearch?: () => void;
   onOpenNotifications?: () => void;
@@ -53,6 +55,7 @@ const STAGES: { id: ProposalStatus; label: string }[] = [
  */
 export const FreelancerFlow: React.FC<Props> = ({
   onClose,
+  renderPreviousScreen,
   onOpenMenu,
   onOpenSearch,
   onOpenNotifications,
@@ -68,8 +71,8 @@ export const FreelancerFlow: React.FC<Props> = ({
     <SwipeBackContainer
       onBack={onClose}
       backgroundColor={theme.canvas}
-      previousMounted
-      renderPrevious={() => null}>
+      previousMounted={!renderPreviousScreen}
+      renderPrevious={renderPreviousScreen ?? (() => null)}>
       <KeyboardAvoidingView
         style={styles.root}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -93,6 +96,7 @@ export const FreelancerFlow: React.FC<Props> = ({
           </PostJobHeader>
 
           <ProposalsSection onBrowseJobs={onBrowseJobs} />
+          <PoweredBy />
         </Animated.ScrollView>
         <StickyTopBar logo="adbazaar" sticky={sticky} title="My Proposals" onOpenMenu={onOpenMenu} onOpenSearch={onOpenSearch} />
       </KeyboardAvoidingView>
@@ -147,7 +151,10 @@ const ProposalsSection: React.FC<{ onBrowseJobs?: () => void }> = ({ onBrowseJob
 const ProposalCard: React.FC<{ proposal: Proposal }> = ({ proposal }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
-  const stageIndex = STAGES.findIndex((s) => s.id === proposal.status);
+  const stageIndex =
+    proposal.status === 'completed'
+      ? STAGES.length - 1
+      : STAGES.findIndex((s) => s.id === proposal.status);
   const company = proposal.job.postedBy?.name ?? proposal.job.subCategory;
 
   return (
@@ -157,7 +164,7 @@ const ProposalCard: React.FC<{ proposal: Proposal }> = ({ proposal }) => {
           <Text style={styles.cardTitle} numberOfLines={2}>
             {proposal.job.title}
           </Text>
-          <Text style={styles.cardMeta} numberOfLines={1}>
+          <Text style={styles.cardMeta} numberOfLines={2}>
             {company} · {proposal.sentLabel}
           </Text>
         </View>
@@ -179,7 +186,7 @@ const ProposalCard: React.FC<{ proposal: Proposal }> = ({ proposal }) => {
                 <View style={[styles.stepDot, done && styles.stepDotDone]}>
                   {done ? <Ionicons name="checkmark" size={11} color="#FFFFFF" /> : null}
                 </View>
-                <Text style={[styles.stepLabel, done && styles.stepLabelDone]} numberOfLines={1}>
+                <Text style={[styles.stepLabel, done && styles.stepLabelDone]} numberOfLines={2}>
                   {stage.label}
                 </Text>
               </View>
@@ -188,6 +195,13 @@ const ProposalCard: React.FC<{ proposal: Proposal }> = ({ proposal }) => {
         })}
       </View>
 
+      {proposal.status === 'completed' ? (
+        <View style={styles.hiredBanner}>
+          <Ionicons name="ribbon-outline" size={16} color="#16A34A" />
+          <Text style={styles.hiredText}>Project completed.</Text>
+        </View>
+      ) : null}
+
       {proposal.status === 'hired' ? (
         <View style={styles.hiredBanner}>
           <Ionicons name="checkmark-done-circle-outline" size={16} color="#16A34A" />
@@ -195,8 +209,8 @@ const ProposalCard: React.FC<{ proposal: Proposal }> = ({ proposal }) => {
         </View>
       ) : null}
 
-      {__DEV__ && proposal.status !== 'hired' ? (
-        <TouchableOpacity
+      {__DEV__ && proposal.status !== 'hired' && proposal.status !== 'completed' ? (
+        <HapticPressable
           onPress={() => {
             Haptics.selectionAsync().catch(() => {});
             setProposalStatus(proposal.id, proposal.status === 'sent' ? 'reviewing' : 'hired');
@@ -205,7 +219,7 @@ const ProposalCard: React.FC<{ proposal: Proposal }> = ({ proposal }) => {
           accessibilityLabel="Advance proposal (demo)"
           style={styles.demoBtn}>
           <Text style={[styles.demoText, { color: theme.textMuted }]}>Advance stage (demo)</Text>
-        </TouchableOpacity>
+        </HapticPressable>
       ) : null}
     </View>
   );
@@ -265,7 +279,7 @@ const createStyles = (t: AppTheme) => {
       paddingHorizontal: 10,
       paddingVertical: 5,
       borderRadius: 12,
-      maxWidth: 140,
+      maxWidth: 180,
       backgroundColor: isDark ? t.primaryTint : '#F9DCDD',
     },
     ratePillText: { fontSize: 11, fontFamily: SwitzerFonts.semibold, color: isDark ? t.text : '#C92F35' },
@@ -316,7 +330,7 @@ const createStyles = (t: AppTheme) => {
     emptyTitle: { fontFamily: SuisseFonts.worksMedium, fontSize: 20, color: ink },
     emptyText: { fontSize: 13, lineHeight: 19, color: muted, textAlign: 'center' },
     primaryBtn: {
-      height: 48,
+      minHeight: 48,
       borderRadius: 14,
       paddingHorizontal: 28,
       backgroundColor: ACCENT,
@@ -331,7 +345,7 @@ const createStyles = (t: AppTheme) => {
       alignItems: 'center',
       justifyContent: 'center',
       gap: 6,
-      height: 44,
+      minHeight: 44,
       borderRadius: 14,
       borderWidth: 1,
       borderColor: ACCENT,

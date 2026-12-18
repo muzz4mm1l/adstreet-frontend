@@ -14,6 +14,13 @@ export interface AccountPortfolioItem {
   bundledAsset?: 'thumb' | 'sample1' | 'sample2';
 }
 
+/** An extra service the user offers (shown under Services on the profile). */
+export interface AccountServiceItem {
+  id: string;
+  title: string;
+  description: string;
+}
+
 export interface PaymentMethodItem {
   id: string;
   brand: string;
@@ -32,6 +39,7 @@ export interface AccountState {
   category: string;
   skills: string[];
   portfolio: AccountPortfolioItem[];
+  services: AccountServiceItem[];
   socials: SocialLinkItem[];
   avatarUri: string | null;
   verified: boolean;
@@ -61,6 +69,7 @@ const DEFAULT_ACCOUNT: AccountState = {
       bundledAsset: 'thumb',
     },
   ],
+  services: [],
   socials: [
     { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/' },
     { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/' },

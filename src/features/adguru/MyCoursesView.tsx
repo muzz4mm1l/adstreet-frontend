@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInLeft, FadeInRight, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { CenterModal } from '@/components/ui/CenterModal';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
@@ -27,6 +28,7 @@ interface MyCoursesViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 259:2817 & 269:63 — My Courses (In Progress / Completed tabs + Continue & Certificate modal). */
@@ -36,6 +38,7 @@ export const MyCoursesView: React.FC<MyCoursesViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const sticky = useStickyBar(120);
@@ -68,6 +71,7 @@ export const MyCoursesView: React.FC<MyCoursesViewProps> = ({
         onOpenMenu={onOpenMenu}
         onPressBrand={onPressBrand}
         onOpenSearch={onOpenSearch}
+        onOpenNotifications={onOpenNotifications}
       />
 
       <Animated.ScrollView ref={sticky.scrollRef} onScroll={sticky.onScroll} scrollEventThrottle={16} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
@@ -181,6 +185,7 @@ export const MyCoursesView: React.FC<MyCoursesViewProps> = ({
             </View>
           )}
         </Animated.View>
+        <PoweredBy />
       </Animated.ScrollView>
 
       {/* Completion Certificate Modal */}
@@ -312,7 +317,7 @@ const createStyles = (t: AppTheme) =>
     courseTitle: {
       fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
-      lineHeight: 20,
+      lineHeight: 22,
       color: t.text,
     },
     progressText: {
@@ -333,7 +338,7 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: BrandColors.primary,
     },
     actionBtn: {
-      height: 36,
+      minHeight: 36,
       borderRadius: 10,
       borderWidth: 1,
       borderColor: BrandColors.primary,
@@ -407,7 +412,7 @@ const createStyles = (t: AppTheme) =>
     },
     certCloseBtn: {
       flex: 1,
-      height: 46,
+      minHeight: 46,
       borderRadius: 14,
       borderWidth: 1,
       borderColor: t.border,
@@ -421,7 +426,7 @@ const createStyles = (t: AppTheme) =>
     },
     certSaveBtn: {
       flex: 1,
-      height: 46,
+      minHeight: 46,
       borderRadius: 14,
       backgroundColor: BrandColors.primary,
       alignItems: 'center',

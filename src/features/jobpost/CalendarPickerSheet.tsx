@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -9,6 +9,7 @@ import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { JOBPOST_PALETTE } from './PostJobHeader';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
+import { HapticPressable } from '@/components/ui/HapticPressable';
 
 const MONTHS_SHORT = [
   'Jan',
@@ -205,13 +206,13 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
       <View style={styles.sheetBody}>
         <View style={styles.sheetHeaderRow}>
           <Text style={styles.sheetTitle}>Valid Till Date</Text>
-          <TouchableOpacity
+          <HapticPressable
             onPress={onClose}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityRole="button"
             accessibilityLabel="Close calendar">
             <Ionicons name="close" size={22} color={theme.textSecondary} />
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
 
         {/* Quick Preset Chips */}
@@ -224,9 +225,8 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
             );
             const active = selectedDate ? isSameDay(selectedDate, presetDate) : false;
             return (
-              <TouchableOpacity
+              <HapticPressable
                 key={preset.label}
-                activeOpacity={0.75}
                 onPress={() => pickDate(presetDate)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
@@ -236,7 +236,7 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
                   style={[styles.presetText, active && styles.presetTextActive]}>
                   {preset.label}
                 </Text>
-              </TouchableOpacity>
+              </HapticPressable>
             );
           })}
         </View>
@@ -245,8 +245,7 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
         <View style={styles.navBarRow}>
           {/* Month Stepper */}
           <View style={styles.stepperGroup}>
-            <TouchableOpacity
-              activeOpacity={0.7}
+            <HapticPressable
               disabled={!canGoPrevMonth}
               onPress={handlePrevMonth}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }}
@@ -258,10 +257,9 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
                 size={18}
                 color={canGoPrevMonth ? theme.text : theme.textMuted}
               />
-            </TouchableOpacity>
+            </HapticPressable>
 
-            <TouchableOpacity
-              activeOpacity={0.7}
+            <HapticPressable
               onPress={() => {
                 Haptics.selectionAsync().catch(() => {});
                 setMode((m) => (m === 'days' ? 'months' : 'days'));
@@ -277,10 +275,9 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
                 size={14}
                 color={JOBPOST_PALETTE.accent}
               />
-            </TouchableOpacity>
+            </HapticPressable>
 
-            <TouchableOpacity
-              activeOpacity={0.7}
+            <HapticPressable
               disabled={!canGoNextMonth}
               onPress={handleNextMonth}
               hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
@@ -292,13 +289,12 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
                 size={18}
                 color={canGoNextMonth ? theme.text : theme.textMuted}
               />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
 
           {/* Year Stepper */}
           <View style={styles.stepperGroup}>
-            <TouchableOpacity
-              activeOpacity={0.7}
+            <HapticPressable
               disabled={!canGoPrevYear}
               onPress={handlePrevYear}
               hitSlop={{ top: 8, bottom: 8, left: 6, right: 4 }}
@@ -310,10 +306,9 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
                 size={16}
                 color={canGoPrevYear ? theme.text : theme.textMuted}
               />
-            </TouchableOpacity>
+            </HapticPressable>
 
-            <TouchableOpacity
-              activeOpacity={0.7}
+            <HapticPressable
               onPress={() => {
                 Haptics.selectionAsync().catch(() => {});
                 setMode((m) => (m === 'days' ? 'months' : 'days'));
@@ -322,10 +317,9 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
               accessibilityLabel={`Year ${view.year}`}
               style={styles.yearBadgeBtn}>
               <Text style={styles.yearLabel}>{view.year}</Text>
-            </TouchableOpacity>
+            </HapticPressable>
 
-            <TouchableOpacity
-              activeOpacity={0.7}
+            <HapticPressable
               disabled={!canGoNextYear}
               onPress={handleNextYear}
               hitSlop={{ top: 8, bottom: 8, left: 4, right: 6 }}
@@ -337,7 +331,7 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
                 size={16}
                 color={canGoNextYear ? theme.text : theme.textMuted}
               />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
         </View>
 
@@ -352,9 +346,8 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
                     const isPastMonth = view.year === minYear && mIdx < minMonth;
                     const isCurrentView = view.month === mIdx;
                     return (
-                      <TouchableOpacity
+                      <HapticPressable
                         key={mon}
-                        activeOpacity={0.75}
                         disabled={isPastMonth}
                         onPress={() => {
                           Haptics.selectionAsync().catch(() => {});
@@ -376,7 +369,7 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
                           ]}>
                           {mon}
                         </Text>
-                      </TouchableOpacity>
+                      </HapticPressable>
                     );
                   })}
                 </View>
@@ -387,9 +380,8 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
               {[minYear, minYear + 1, minYear + 2, minYear + 3].map((yr) => {
                 const active = view.year === yr;
                 return (
-                  <TouchableOpacity
+                  <HapticPressable
                     key={yr}
-                    activeOpacity={0.75}
                     onPress={() => {
                       Haptics.selectionAsync().catch(() => {});
                       setView((prev) => ({
@@ -403,7 +395,7 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
                     <Text style={[styles.yearChipText, active && styles.yearChipTextActive]}>
                       {yr}
                     </Text>
-                  </TouchableOpacity>
+                  </HapticPressable>
                 );
               })}
             </View>
@@ -436,8 +428,7 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
                       <View
                         key={`${cellDate.getFullYear()}-${cellDate.getMonth()}-${cellDate.getDate()}`}
                         style={styles.dayCell}>
-                        <TouchableOpacity
-                          activeOpacity={0.75}
+                        <HapticPressable
                           disabled={isPast}
                           onPress={() => pickDate(cellDate)}
                           accessibilityRole="button"
@@ -459,7 +450,7 @@ export const CalendarPickerSheet: React.FC<CalendarPickerSheetProps> = ({
                             ]}>
                             {cellDate.getDate()}
                           </Text>
-                        </TouchableOpacity>
+                        </HapticPressable>
                       </View>
                     );
                   })}
@@ -671,7 +662,7 @@ const createStyles = (t: AppTheme) => {
     },
     yearChip: {
       flex: 1,
-      height: 38,
+      minHeight: 38,
       borderRadius: 10,
       backgroundColor: t.surfaceAlt,
       borderWidth: 1,

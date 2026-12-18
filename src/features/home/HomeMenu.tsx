@@ -17,12 +17,10 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SideDrawer } from '@/components/navigation/SideDrawer';
 import { HapticPressable } from '@/components/ui/HapticPressable';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { AnimationPresets, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
-import { RegionSelector } from './RegionSelector';
-import { LiquidThemeSwitch } from '@/components/ui/LiquidThemeSwitch';
-import { setThemePreference } from '@/theme/themePreference';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export type HomeMenuItem = 'settings' | 'profile' | 'help' | 'proposals';
@@ -35,6 +33,7 @@ const CATEGORY_LINKS = [
   { id: 'admeet', label: 'AdMeet', color: '#22B58B' },
   { id: 'adguru', label: 'AdGuru', color: '#7B7F87' },
   { id: 'adread', label: 'AdRead', color: '#2FA7E0' },
+  { id: 'adtalent', label: 'AdTalent', color: '#2557D6' },
 ] as const;
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -66,17 +65,6 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
   const [expanded, setExpanded] = useState(true);
   const chevron = useSharedValue(1);
   const [bazaarOpen, setBazaarOpen] = useState(false);
-  // The region picker + theme switch sit below the fold of the opening slide; mount them just after
-  // it so the first frames of the slide aren't spent building them.
-  const [lowerReady, setLowerReady] = useState(false);
-  useEffect(() => {
-    if (!visible) {
-      setLowerReady(false);
-      return;
-    }
-    const t = setTimeout(() => setLowerReady(true), 120);
-    return () => clearTimeout(t);
-  }, [visible]);
 
   const toggleCategories = () => {
     const next = !expanded;
@@ -100,12 +88,20 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 24 }]}>
         {/* Brand */}
         <Animated.View entering={enter(0)} style={styles.brandRow}>
-          <Image
-            source={require('@/assets/images/splash-logo-clean.png')}
-            style={styles.brandEmblem}
-            contentFit="contain"
-          />
-          <Text style={styles.brandText}>ADSTREET</Text>
+          {/* Same badge as the Home header: white pill, wordmark, emblem overlapping its left edge. */}
+          <View style={styles.brandBadge}>
+            <View style={styles.brandPill}>
+              <Text numberOfLines={1} style={styles.brandPillText}>
+                <Text style={styles.brandTextAd}>AD</Text>
+                <Text style={styles.brandTextStreet}>STREET</Text>
+              </Text>
+            </View>
+            <Image
+              source={require('@/assets/images/splash-logo-clean.png')}
+              style={styles.brandEmblemOverlap}
+              contentFit="contain"
+            />
+          </View>
         </Animated.View>
 
         {/* Categories (expandable) */}
@@ -202,26 +198,12 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
         {/* Main items */}
         <Animated.View entering={enter(2)} layout={LinearTransition.duration(220)}>
           <View style={styles.divider} />
-          <MenuRow icon="paper-plane-outline" label="My Proposals" onPress={() => onSelectItem('proposals')} />
-          <View style={styles.divider} />
           <MenuRow icon="settings-outline" label="Settings" onPress={() => onSelectItem('settings')} />
-          <View style={styles.divider} />
-          <MenuRow icon="person-outline" label="My Profile" onPress={() => onSelectItem('profile')} />
           <View style={styles.divider} />
           <MenuRow icon="headset-outline" label="Help & Support" onPress={() => onSelectItem('help')} />
         </Animated.View>
 
         <View style={styles.spacer} />
-
-        {/* Region */}
-        <Animated.View entering={enter(3)}>
-          {lowerReady ? <RegionSelector /> : null}
-        </Animated.View>
-
-        {/* Appearance */}
-        <Animated.View entering={enter(3)}>
-          {lowerReady ? <ThemeSwitcher /> : null}
-        </Animated.View>
 
       </ScrollView>
 
@@ -243,23 +225,10 @@ export const HomeMenu: React.FC<HomeMenuProps> = ({
             <Text style={styles.logoutText}>Log out</Text>
           </HapticPressable>
         </Animated.View>
+        <PoweredBy />
       </View>
       </View>
     </SideDrawer>
-  );
-};
-
-/** Appearance row: label + the liquid-glass Light/Dark switch. */
-const ThemeSwitcher: React.FC = () => {
-  const styles = useThemedStyles(createStyles);
-  const theme = useAppTheme();
-  return (
-    <View style={styles.switcherBlock}>
-      <LiquidThemeSwitch
-        dark={theme.scheme === 'dark'}
-        onChange={(dark) => setThemePreference(dark ? 'dark' : 'light')}
-      />
-    </View>
   );
 };
 
@@ -312,6 +281,41 @@ const createStyles = (t: AppTheme) =>
     width: 30,
     height: 30,
     marginEnd: 8,
+  },
+  brandBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 29,
+  },
+  brandPill: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: '#E31E24',
+    minHeight: 24,
+    marginStart: 12,
+    paddingStart: 20,
+    paddingEnd: 8,
+    justifyContent: 'center',
+  },
+  brandEmblemOverlap: {
+    position: 'absolute',
+    start: 0,
+    width: 29,
+    height: 29,
+  },
+  brandPillText: {
+    fontSize: 12.5,
+    letterSpacing: 2.2,
+    includeFontPadding: false,
+  },
+  brandTextAd: {
+    fontFamily: SwitzerFonts.bold,
+    color: '#111827',
+  },
+  brandTextStreet: {
+    fontFamily: SwitzerFonts.medium,
+    color: '#4B5563',
   },
   brandSpacer: {
     flex: 1,

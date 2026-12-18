@@ -3,7 +3,6 @@ import {
   FlatList,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -121,15 +120,14 @@ export const AllFreelancersView: React.FC<AllFreelancersViewProps> = ({
 
           {/* Header */}
           <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 8 }]}>
-            <TouchableOpacity
+            <HapticPressable
               onPress={() => swipeBackRef.current?.goBack()}
-              activeOpacity={0.7}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               accessibilityRole="button"
               accessibilityLabel="Back to AdBazaar"
               style={styles.backBtn}>
               <Ionicons name="chevron-back" size={20} color={theme.text} />
-            </TouchableOpacity>
+            </HapticPressable>
             <View style={styles.headerTextWrap}>
               <Text style={styles.headerTitle}>Hire a Freelancer</Text>
               <Text style={styles.headerSubtitle}>
@@ -152,13 +150,13 @@ export const AllFreelancersView: React.FC<AllFreelancersViewProps> = ({
                 autoCorrect={false}
               />
               {search.length > 0 ? (
-                <TouchableOpacity
+                <HapticPressable
                   onPress={() => setSearch('')}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   accessibilityRole="button"
                   accessibilityLabel="Clear search">
                   <Ionicons name="close-circle" size={18} color={theme.textMuted} />
-                </TouchableOpacity>
+                </HapticPressable>
               ) : null}
             </View>
           </View>
@@ -245,12 +243,12 @@ export const AllFreelancersView: React.FC<AllFreelancersViewProps> = ({
                         </Text>
                         <Ionicons name="checkmark-circle" size={16} color="#1D9BF0" />
                       </View>
-                      <Text style={styles.role} numberOfLines={1}>
+                      <Text style={styles.role} numberOfLines={2}>
                         {item.role}
                       </Text>
                       <View style={styles.locationRow}>
                         <Ionicons name="location-outline" size={13} color={theme.textMuted} />
-                        <Text style={styles.locationText} numberOfLines={1}>
+                        <Text style={styles.locationText} numberOfLines={2}>
                           {item.city}, Pakistan
                         </Text>
                       </View>
@@ -371,7 +369,7 @@ const createStyles = (t: AppTheme) =>
       alignItems: 'center',
     },
     categoryChip: {
-      height: 40,
+      minHeight: 40,
       borderRadius: 14,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255, 255, 255, 0.92)',
       borderWidth: 1,
@@ -400,7 +398,7 @@ const createStyles = (t: AppTheme) =>
     searchBox: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 46,
+      minHeight: 46,
       borderRadius: 999,
       backgroundColor: t.surface,
       borderWidth: 1,
@@ -544,7 +542,7 @@ const createStyles = (t: AppTheme) =>
       includeFontPadding: false,
     },
     viewProfileBtn: {
-      height: 44,
+      minHeight: 44,
       borderRadius: 999,
       backgroundColor: BrandColors.primary,
       alignItems: 'center',

@@ -4,7 +4,6 @@ import {
   View,
   StyleSheet,
   Platform,
-  TouchableOpacity,
   useWindowDimensions,
 } from 'react-native';
 import { Text } from '@/components/ui/AppText';
@@ -130,11 +129,11 @@ export const SignUp03View: React.FC<SignUp03ViewProps> = ({
             Resend Code <Text style={styles.timerHighlight}>{formattedTimer}</Text>
           </Text>
         ) : (
-          <TouchableOpacity
+          <HapticPressable
             onPress={handleResendPress}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
             <Text style={styles.resendActiveText}>Resend Code</Text>
-          </TouchableOpacity>
+          </HapticPressable>
         )}
       </View>
 

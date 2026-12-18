@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -83,8 +82,7 @@ const ThreadCommentCard = memo<CommentCardProps>(
         <View style={styles.divider} />
 
         <View style={styles.actionsRow}>
-          <TouchableOpacity
-            activeOpacity={0.75}
+          <HapticPressable
             onPress={() => {
               Haptics.selectionAsync().catch(() => {});
               toggleReadCommentLike(comment.id);
@@ -106,10 +104,9 @@ const ThreadCommentCard = memo<CommentCardProps>(
               ]}>
               {comment.likes}
             </Text>
-          </TouchableOpacity>
+          </HapticPressable>
 
-          <TouchableOpacity
-            activeOpacity={0.75}
+          <HapticPressable
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
               onReplyPress(comment.authorName);
@@ -126,7 +123,7 @@ const ThreadCommentCard = memo<CommentCardProps>(
             <Text maxFontSizeMultiplier={1.2} style={styles.metricText}>
               {comment.replies}
             </Text>
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
       </Animated.View>
     );
@@ -384,7 +381,7 @@ const createStyles = (t: AppTheme) =>
       alignSelf: 'flex-start',
       flexDirection: 'row',
       alignItems: 'center',
-      height: 34,
+      minHeight: 34,
       paddingHorizontal: 6,
       paddingEnd: 10,
       borderRadius: 10,
@@ -453,7 +450,7 @@ const createStyles = (t: AppTheme) =>
     composerPill: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 46,
+      minHeight: 46,
       borderRadius: Radii.pill,
       backgroundColor:
         t.scheme === 'dark' ? t.surfaceAlt : 'rgba(255, 238, 238, 0.25)',

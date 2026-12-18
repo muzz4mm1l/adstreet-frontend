@@ -8,7 +8,7 @@ import {
   type TextInputProps,
   type TextProps,
 } from 'react-native';
-import { useFontScale } from '@/store/fontScale';
+import { useEffectiveFontScale } from '@/store/fontScale';
 
 import { AppFont } from '@/constants/fonts';
 
@@ -26,8 +26,18 @@ const WEIGHT_TO_SWITZER: Record<string, string> = {
   '900': AppFont.black,
 };
 
-/** The designed sizes were tuned larger than intended: 100% in the Text size screen is this fraction of them. */
-const BASE_TEXT_SCALE = 0.85;
+/**
+ * Type scale at the default 100% text size. Sizes written in styles are snapped to it:
+ *  - 14 and below (badges, captions, meta, footers) -> 13px
+ *  - 15-17 (descriptions / body) -> 15px
+ *  - 18 and above (titles) keep their hierarchy but are trimmed slightly (min 18px).
+ * The user's Text size (100-120%) multiplies on top of this.
+ */
+export function normalizeFontSize(size: number): number {
+  if (size <= 14) return 13;
+  if (size <= 17) return 15;
+  return Math.max(18, Math.round(size * 0.85));
+}
 
 const InsideTextContext = React.createContext(false);
 
@@ -75,19 +85,22 @@ function scaleStyle(
   ) {
     overrides.fontWeight = 'normal';
   }
-  if (scale !== 1) {
-    if (typeof flat.fontSize === 'number') {
-      overrides.fontSize = flat.fontSize * scale;
-    } else if (!insideText) {
-      overrides.fontSize = defaultSize * scale;
+  if (typeof flat.fontSize === 'number') {
+    const next = normalizeFontSize(flat.fontSize);
+    overrides.fontSize = next * scale;
+    // Keep the designed line-height ratio for the new size.
+    if (typeof flat.lineHeight === 'number') {
+      overrides.lineHeight = (flat.lineHeight * next * scale) / flat.fontSize;
     }
+  } else {
+    if (!insideText) overrides.fontSize = normalizeFontSize(defaultSize) * scale;
     if (typeof flat.lineHeight === 'number') overrides.lineHeight = flat.lineHeight * scale;
   }
   return Object.keys(overrides).length > 0 ? [style, overrides] : style;
 }
 
 export const Text = React.forwardRef<React.ComponentRef<typeof RNText>, TextProps>((props, ref) => {
-  const scale = useFontScale() * BASE_TEXT_SCALE;
+  const scale = useEffectiveFontScale();
   const insideText = React.useContext(InsideTextContext);
   return (
     <InsideTextContext.Provider value={true}>
@@ -106,7 +119,7 @@ export type Text = React.ComponentRef<typeof RNText>;
 
 export const TextInput = React.forwardRef<React.ComponentRef<typeof RNTextInput>, TextInputProps>(
   (props, ref) => {
-    const scale = useFontScale() * BASE_TEXT_SCALE;
+    const scale = useEffectiveFontScale();
     return (
       <RNTextInput
         {...props}

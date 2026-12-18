@@ -108,7 +108,7 @@ export const AdDetailsView: React.FC<AdDetailsViewProps> = ({
                   <Ionicons name={f.icon} size={16} color={JOBPOST_PALETTE.accent} />
                   <View style={styles.factText}>
                     <Text style={styles.factLabel}>{f.label}</Text>
-                    <Text style={styles.factValue} numberOfLines={1}>
+                    <Text style={styles.factValue} numberOfLines={2}>
                       {f.value}
                     </Text>
                   </View>
@@ -164,7 +164,7 @@ const Field: React.FC<{ label: string; value: string }> = ({ label, value }) => 
   return (
     <View style={styles.pField}>
       <Text style={styles.pFieldLabel}>{label}</Text>
-      <Text style={styles.pFieldValue} numberOfLines={1}>
+      <Text style={styles.pFieldValue} numberOfLines={2}>
         {value}
       </Text>
     </View>
@@ -198,7 +198,7 @@ const ProposalCard: React.FC<{ proposal: AdProposal; onPress: () => void }> = ({
             {proposal.name}
           </Text>
           <View style={styles.pMeta}>
-            <Text style={styles.pRole} numberOfLines={1}>
+            <Text style={styles.pRole} numberOfLines={2}>
               {proposal.role}
             </Text>
             <Ionicons name="star" size={11} color="#F59E0B" />
@@ -280,7 +280,7 @@ const createStyles = (t: AppTheme) => {
       alignItems: 'center',
       justifyContent: 'center',
       gap: 6,
-      height: 40,
+      minHeight: 40,
       borderRadius: 12,
       borderWidth: 1,
       borderColor: JOBPOST_PALETTE.accent,
@@ -296,7 +296,7 @@ const createStyles = (t: AppTheme) => {
     },
     countPill: {
       minWidth: 24,
-      height: 22,
+      minHeight: 22,
       paddingHorizontal: 7,
       borderRadius: 11,
       backgroundColor: JOBPOST_PALETTE.accent,

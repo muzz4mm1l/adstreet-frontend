@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { playSound } from '@/store/sound';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -202,7 +202,7 @@ export const ProposalDetailsView: React.FC<Props> = ({
                 {proposal.name}
               </Text>
               <View style={styles.senderMeta}>
-                <Text style={styles.senderRole} numberOfLines={1}>
+                <Text style={styles.senderRole} numberOfLines={2}>
                   {proposal.role}
                 </Text>
                 <Ionicons name="star" size={11} color="#F59E0B" />
@@ -300,13 +300,13 @@ export const ProposalDetailsView: React.FC<Props> = ({
         <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>Message {proposal.name}</Text>
-            <TouchableOpacity
+            <HapticPressable
               onPress={() => setMessageOpen(false)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               accessibilityRole="button"
               accessibilityLabel="Close">
               <Ionicons name="close" size={22} color={theme.textSecondary} />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
           <TextInput
             value={message}
@@ -363,7 +363,7 @@ const createStyles = (t: AppTheme) => {
       borderColor: border,
       marginBottom: 14,
     },
-    switchBtn: { flex: 1, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 50 },
+    switchBtn: { flex: 1, minHeight: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 50 },
     switchText: { fontSize: 14, fontFamily: SwitzerFonts.medium, color: ink },
     switchTextOn: { color: '#FFFFFF', fontFamily: SwitzerFonts.semibold },
     senderRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -413,7 +413,7 @@ const createStyles = (t: AppTheme) => {
     actions: { flexDirection: 'row', gap: 10 },
     rejectBtn: {
       flex: 1,
-      height: 48,
+      minHeight: 48,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -426,7 +426,7 @@ const createStyles = (t: AppTheme) => {
     rejectText: { fontSize: 15, fontFamily: SwitzerFonts.semibold, color: JOBPOST_PALETTE.accent },
     acceptBtn: {
       flex: 1,
-      height: 48,
+      minHeight: 48,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -438,7 +438,7 @@ const createStyles = (t: AppTheme) => {
     acceptText: { fontSize: 15, fontFamily: SwitzerFonts.semibold, color: '#FFFFFF' },
     btnOff: { opacity: 0.5 },
     messageBtn: {
-      height: 46,
+      minHeight: 46,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
@@ -455,7 +455,7 @@ const createStyles = (t: AppTheme) => {
     sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     sheetTitle: { fontSize: 18, fontFamily: SwitzerFonts.bold, color: ink },
     sheetInput: {
-      height: 110,
+      minHeight: 110,
       borderRadius: 16,
       padding: 14,
       fontSize: 15,

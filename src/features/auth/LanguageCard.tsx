@@ -64,7 +64,7 @@ export const LanguageCard: React.FC<LanguageCardProps> = ({
 const styles = StyleSheet.create({
   cardContainer: {
     width: '100%',
-    height: 64,
+    minHeight: 64,
     borderRadius: Radii.card,
     marginBottom: 16,
     shadowColor: '#000000',

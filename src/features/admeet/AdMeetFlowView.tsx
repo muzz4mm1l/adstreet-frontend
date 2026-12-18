@@ -48,6 +48,8 @@ export type AdMeetStep =
 interface AdMeetFlowViewProps {
   onOpenNotifications?: () => void;
   initialStep?: AdMeetStep;
+  /** Opens straight on this event's detail page. */
+  initialEventId?: string;
   onBack: () => void;
   onStepChange?: (step: AdMeetStep) => void;
   onOpenSearch?: () => void;
@@ -60,6 +62,7 @@ interface AdMeetFlowViewProps {
  */
 export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
   initialStep = 'hub',
+  initialEventId,
   onBack,
   onOpenNotifications,
   onStepChange,
@@ -71,13 +74,14 @@ export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
   const swipeBackRef = useRef<SwipeBackHandle>(null);
   const { events } = useAdMeetStore();
 
-  const [step, setStep] = useState<AdMeetStep>(initialStep);
+  const initialEvent = initialEventId ? events.find((e) => e.id === initialEventId) : undefined;
+  const [step, setStep] = useState<AdMeetStep>(initialEvent ? 'event-detail' : initialStep);
   const [history, setHistory] = useState<AdMeetStep[]>([]);
   const [navDir, setNavDir] = useState<'forward' | 'back'>('forward');
   const [instant, setInstant] = useState(false);
   const exitingRef = useRef(false);
 
-  const [selectedEventId, setSelectedEventId] = useState<string>(events[0].id);
+  const [selectedEventId, setSelectedEventId] = useState<string>(initialEvent?.id ?? events[0].id);
   const selectedEvent =
     events.find((e) => e.id === selectedEventId) ?? events[0];
   const [selectedTier, setSelectedTier] = useState<AdMeetTicketTier>(
@@ -195,6 +199,7 @@ export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
             onOpenSearch={onOpenSearch}
+            onOpenNotifications={onOpenNotifications}
           />
         );
       case 'checkout':
@@ -215,6 +220,7 @@ export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
             // onOpenTickets={() => navigateForward('my-tickets')}
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
+            onOpenNotifications={onOpenNotifications}
             onOpenSearch={onOpenSearch}
           />
         );
@@ -293,10 +299,9 @@ export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
     }
   };
 
-  const renderUnderneath = () => {
-    if (previousStep) return renderStepNode(previousStep);
-    return renderPreviousScreen?.();
-  };
+  // Under the sliding page: the previous step, or Home when leaving the module.
+  const renderUnderneath = () =>
+    previousStep && !exitingRef.current ? renderStepNode(previousStep) : renderPreviousScreen?.();
 
   const enteringAnim = instant
     ? undefined
@@ -317,26 +322,24 @@ export const AdMeetFlowView: React.FC<AdMeetFlowViewProps> = ({
   const bg = theme.scheme === 'dark' ? theme.canvas : ADMEET_PALETTE.lightCanvas;
 
   return (
-    <View style={[styles.container, { backgroundColor: bg }]}>
-      {/* <ScreenStatusBar style={step === 'live-session' ? 'light' : theme.statusBar} /> */}
-      <ScreenStatusBar style={theme.statusBar} />
-      <SwipeBackContainer
-        ref={swipeBackRef}
-        enabled
-        onBack={handleContainerBack}
-        resetKey={`${step}-${history.length}`}
-        backgroundColor={bg}
-        renderPrevious={renderUnderneath}
-        previousMounted={!previousStep}>
+    <SwipeBackContainer
+      ref={swipeBackRef}
+      onBack={handleContainerBack}
+      resetKey={`${step}-${history.length}`}
+      backgroundColor={bg}
+      renderPrevious={renderUnderneath}
+      previousMounted={!previousStep}>
+      <View style={[styles.container, { backgroundColor: bg }]}>
+        <ScreenStatusBar style={theme.statusBar} />
         <Animated.View
-          key={step}
+          key={`admeet-${step}`}
           entering={enteringAnim}
           exiting={exitingAnim}
           style={styles.container}>
           {renderStepNode(step)}
         </Animated.View>
-      </SwipeBackContainer>
-    </View>
+      </View>
+    </SwipeBackContainer>
   );
 };
 

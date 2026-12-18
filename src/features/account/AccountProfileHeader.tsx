@@ -21,7 +21,6 @@ interface AccountProfileHeaderProps {
   rightAction?: 'edit' | 'settings' | 'both' | 'none';
 }
 
-const VERIFIED_BADGE = require('@/assets/images/account/verified-badge.png');
 const DEFAULT_AVATAR = require('@/assets/images/account/profile-avatar.png');
 
 export const AccountProfileHeader: React.FC<AccountProfileHeaderProps> = ({
@@ -72,18 +71,9 @@ export const AccountProfileHeader: React.FC<AccountProfileHeaderProps> = ({
               <Text
                 maxFontSizeMultiplier={1.3}
                 style={styles.name}
-                numberOfLines={1}>
+                numberOfLines={2}>
                 {account.name}
               </Text>
-              {account.verified && (
-                <View style={styles.verifiedBadge}>
-                  <Image
-                    source={VERIFIED_BADGE}
-                    style={styles.verifiedImg}
-                    contentFit="contain"
-                  />
-                </View>
-              )}
             </View>
 
             <View style={styles.locationRow}>

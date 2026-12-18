@@ -6,6 +6,7 @@ import * as Haptics from 'expo-haptics';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
 import {
@@ -55,15 +56,6 @@ export const PrivacySettingsView: React.FC<PrivacySettingsViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <AccountProfileHeader
-        rightAction="edit"
-        onBack={onBack}
-        onOpenMenu={onOpenMenu}
-        onOpenSearch={onOpenSearch}
-        onOpenNotifications={onOpenNotifications}
-        onPressEdit={onEditProfile}
-      />
-
       <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         ref={sticky.scrollRef}
         onScroll={sticky.onScroll}
@@ -73,6 +65,18 @@ export const PrivacySettingsView: React.FC<PrivacySettingsViewProps> = ({
           styles.scrollContent,
           { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
         ]}>
+        {/* Header scrolls away with the page; the slim sticky bar takes over */}
+        <View style={styles.headerBleed}>
+          <AccountProfileHeader
+          rightAction="edit"
+          onBack={onBack}
+          onOpenMenu={onOpenMenu}
+          onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
+          onPressEdit={onEditProfile}
+          />
+        </View>
+
         <Text style={styles.sectionTitle}>Privacy</Text>
 
         <View style={styles.groupStack}>
@@ -149,6 +153,7 @@ export const PrivacySettingsView: React.FC<PrivacySettingsViewProps> = ({
             </View>
           </View>
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
       <StickyTopBar sticky={sticky} title="Privacy Settings" logo="adstreet" onBack={onBack} />
     </View>
@@ -161,6 +166,8 @@ const createStyles = (t: AppTheme) =>
       flex: 1,
       backgroundColor: t.scheme === 'dark' ? t.canvas : '#F9F2F2',
     },
+    // cancels scrollContent's padding so the header spans the full width at the very top
+    headerBleed: { marginHorizontal: -16, marginTop: -18, marginBottom: 18 },
     scrollContent: {
       paddingHorizontal: 16,
       paddingTop: 18,

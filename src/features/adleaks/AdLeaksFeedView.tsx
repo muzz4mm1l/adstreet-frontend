@@ -1,20 +1,33 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Platform,
+  Pressable,
   RefreshControl,
+  ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
+import { ListingBadges } from '@/features/adbazaar/ListingBadges';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  Extrapolation,
+  FadeIn,
+  FadeInDown,
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { Shadows, iosShadow } from '@/constants/theme';
@@ -74,17 +87,17 @@ const StoryCard = React.memo<{
         />
       ) : null}
 
+      {article.featured ? <ListingBadges featured /> : null}
+
+      {article.image ? (
+        <Image source={article.image} style={[styles.storyImage, article.featured && { marginTop: 0 }]} contentFit="cover" transition={200} />
+      ) : null}
+
       <Text style={styles.storyCardTitle} numberOfLines={3}>
         {article.title}
       </Text>
 
       <View style={styles.storyFooterRow}>
-        <View style={styles.readMoreBtn}>
-          <Text maxFontSizeMultiplier={1.25} style={styles.readMoreBtnText}>
-            Read More
-          </Text>
-        </View>
-
         <View style={styles.storyFooterMeta}>
           <View style={styles.storyTagPair}>
             <View style={[styles.tagPill, { backgroundColor: article.tagBg }]}>
@@ -98,9 +111,13 @@ const StoryCard = React.memo<{
               {article.timeAgo}
             </Text>
           </View>
-          <Text maxFontSizeMultiplier={1.2} style={styles.authorText} numberOfLines={1}>
+          <Text maxFontSizeMultiplier={1.2} style={styles.authorText} numberOfLines={2}>
             {article.author}
           </Text>
+        </View>
+
+        <View style={styles.readMoreBtn}>
+          <Ionicons name="chevron-forward" size={24} color={ADLEAKS_PALETTE.accent} style={styles.readMoreIcon} />
         </View>
       </View>
     </HapticPressable>
@@ -139,10 +156,53 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
   const isDark = theme.scheme === 'dark';
 
   const [query, setQuery] = useState('');
-  const [searchFocused, setSearchFocused] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<AdLeaksCategoryId | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+
+  const searchInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const searchFocus = useSharedValue(0);
+  const searchBorderStyle = useAnimatedStyle(() => ({
+    borderColor:
+      searchFocus.value > 0.5
+        ? ADLEAKS_PALETTE.accent
+        : theme.scheme === 'dark'
+          ? 'rgba(255, 255, 255, 0.14)'
+          : 'rgba(255, 255, 255, 0.92)',
+  }));
+
+  // Search starts as a round icon button and grows to the full bar when tapped (matching AdBazaar).
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchExpand = useSharedValue(0);
+  const searchFullW = useSharedValue(0);
+  const searchBoxAnim = useAnimatedStyle(() => ({
+    width: searchFullW.value > 0 ? interpolate(searchExpand.value, [0, 1], [46, searchFullW.value]) : 46,
+  }));
+  const searchInputAnim = useAnimatedStyle(() => ({
+    opacity: interpolate(searchExpand.value, [0.35, 1], [0, 1], Extrapolation.CLAMP),
+  }));
+  const sectionAnim = useAnimatedStyle(() => ({
+    height: interpolate(searchExpand.value, [0, 1], [48, 108]),
+  }));
+  const chipsAnim = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: interpolate(searchExpand.value, [0, 1], [62, 0]) },
+      { translateY: interpolate(searchExpand.value, [0, 1], [0, 60]) },
+    ],
+  }));
+  const chipsSpacerAnim = useAnimatedStyle(() => ({
+    width: interpolate(searchExpand.value, [0, 1], [0, 8]),
+  }));
+  const openSearch = () => {
+    setSearchOpen(true);
+    searchExpand.value = withTiming(1, { duration: 320, easing: Easing.out(Easing.quad) });
+    setTimeout(() => searchInputRef.current?.focus(), 140);
+  };
+  const closeSearchIfEmpty = () => {
+    if (query.length > 0) return;
+    searchExpand.value = withTiming(0, { duration: 280, easing: Easing.out(Easing.quad) });
+    setSearchOpen(false);
+  };
 
   const filteredArticles = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -166,9 +226,9 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
   }, [filteredArticles]);
 
   const listArticles = useMemo(() => {
-    if (!topStory) return [];
-    return filteredArticles.filter((a) => a.id !== topStory.id);
-  }, [filteredArticles, topStory]);
+    // Every story uses the same card; featured stories come first.
+    return [...filteredArticles].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+  }, [filteredArticles]);
 
   const handleRefresh = () => {
     setRefreshing(true);
@@ -191,34 +251,84 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
         artTop="100%"
         accessibilityLabel="AdLeaks"
         onBack={onBack}
-        onOpenNotifications={onOpenNotifications}>
-        <Text style={styles.heroHeading} accessibilityRole="header">
-          {"News, campaign spotlights, opinions, and trends - curated for Pakistan's ad community."}
-        </Text>
-      </ModuleBannerHeader>
+        onOpenNotifications={onOpenNotifications}
+      />
 
-      <View style={styles.controlsWrap}>
-        {/* Search Input */}
-        <View style={[styles.searchBar, searchFocused && styles.searchBarFocused]}>
+      {/* Search + Horizontal Category Chips matching AdBazaar */}
+      <Animated.View
+        style={[styles.searchSection, sectionAnim]}
+        onLayout={(e) => {
+          searchFullW.value = e.nativeEvent.layout.width - 32;
+        }}>
+        <Animated.View style={[styles.chipsLayer, chipsAnim]}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.quickCategoriesContentInline}>
+            <Animated.View style={chipsSpacerAnim} />
+            {ADLEAKS_CATEGORIES.map((chip) => {
+              const active = selectedCategory === chip.id;
+              return (
+                <HapticPressable
+                  key={chip.id}
+                  haptic="selection"
+                  scaleTo={0.95}
+                  borderRadius={14}
+                  onPress={() =>
+                    setSelectedCategory((prev) => (prev === chip.id ? null : chip.id))
+                  }
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={`Filter by ${chip.label}`}
+                  style={[styles.categoryChip, active && styles.categoryChipActive]}>
+                  <Image
+                    source={chip.icon}
+                    style={styles.chipIcon}
+                    contentFit="contain"
+                  />
+                  <Text
+                    maxFontSizeMultiplier={1.3}
+                    style={[styles.chipLabel, active && styles.chipLabelActive]}>
+                    {chip.label}
+                  </Text>
+                </HapticPressable>
+              );
+            })}
+          </ScrollView>
+        </Animated.View>
+
+        <Animated.View
+          style={[styles.searchBox, styles.searchBoxFixed, searchBorderStyle, searchBoxAnim]}>
           <Ionicons name="search-outline" size={17} color={ADLEAKS_PALETTE.accent} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            onFocus={() => setSearchFocused(true)}
-            onBlur={() => setSearchFocused(false)}
-            placeholder="Name or Keyword"
-            placeholderTextColor={isDark ? theme.textMuted : ADLEAKS_PALETTE.muted}
-            returnKeyType="search"
-            autoComplete="off"
-            autoCorrect={false}
-            underlineColorAndroid="transparent"
-            selectionColor={ADLEAKS_PALETTE.accent}
-            cursorColor={ADLEAKS_PALETTE.accent}
-            style={styles.searchInput}
-            accessibilityLabel="Search articles by name or keyword"
-          />
+          <Animated.View
+            style={[{ flex: 1, marginStart: 12 }, searchInputAnim]}
+            pointerEvents={searchOpen ? 'auto' : 'none'}>
+            <TextInput
+              ref={searchInputRef}
+              value={query}
+              onChangeText={setQuery}
+              onFocus={() => {
+                searchFocus.value = withTiming(1, { duration: 180 });
+              }}
+              onBlur={() => {
+                searchFocus.value = withTiming(0, { duration: 180 });
+                closeSearchIfEmpty();
+              }}
+              placeholder="Name or Keyword"
+              placeholderTextColor={isDark ? theme.textMuted : ADLEAKS_PALETTE.muted}
+              returnKeyType="search"
+              autoComplete="off"
+              autoCorrect={false}
+              underlineColorAndroid="transparent"
+              selectionColor={ADLEAKS_PALETTE.accent}
+              cursorColor={ADLEAKS_PALETTE.accent}
+              style={styles.searchInput}
+              accessibilityLabel="Search articles by name or keyword"
+            />
+          </Animated.View>
           {query.length > 0 ? (
-            <TouchableOpacity
+            <HapticPressable
               onPress={() => setQuery('')}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               accessibilityRole="button"
@@ -228,48 +338,27 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
                 size={17}
                 color={isDark ? theme.textMuted : ADLEAKS_PALETTE.muted}
               />
-            </TouchableOpacity>
+            </HapticPressable>
           ) : null}
-        </View>
+          {searchOpen ? null : (
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={openSearch}
+              accessibilityRole="button"
+              accessibilityLabel="Search articles"
+            />
+          )}
+        </Animated.View>
+      </Animated.View>
 
-        {/* Category Filter Chips (2-row wrap matching Figma 228:2542) */}
-        <View style={styles.chipsWrap}>
-          {ADLEAKS_CATEGORIES.map((chip) => {
-            const active = selectedCategory === chip.id;
-            return (
-              <HapticPressable
-                key={chip.id}
-                haptic="selection"
-                scaleTo={0.96}
-                borderRadius={14}
-                onPress={() =>
-                  setSelectedCategory((prev) => (prev === chip.id ? null : chip.id))
-                }
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={`Filter by ${chip.label}`}
-                style={[styles.categoryChip, active && styles.categoryChipActive]}>
-                <Image
-                  source={chip.icon}
-                  style={styles.chipIcon}
-                  contentFit="contain"
-                />
-                <Text
-                  maxFontSizeMultiplier={1.25}
-                  style={[styles.chipLabel, active && styles.chipLabelActive]}>
-                  {chip.label}
-                </Text>
-              </HapticPressable>
-            );
-          })}
-        </View>
+      <View style={styles.controlsWrap}>
 
         {justSubmittedTitle ? (
           <Animated.View
             entering={reduceMotion ? undefined : FadeIn.duration(200)}
             style={styles.submittedBanner}>
             <Ionicons name="checkmark-circle" size={18} color="#0EB92E" />
-            <Text style={styles.submittedBannerText} numberOfLines={1}>
+            <Text style={styles.submittedBannerText} numberOfLines={2}>
               Published &quot;{justSubmittedTitle}&quot; to AdLeaks.
             </Text>
           </Animated.View>
@@ -280,10 +369,10 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionHeading} accessibilityRole="header">
               <Text>Top </Text>
-              <Text style={styles.sectionHeadingAccent}>Story</Text>
+              <Text style={styles.sectionHeadingAccent}>Stories</Text>
             </Text>
             {selectedCategory || query.trim() ? (
-              <TouchableOpacity
+              <HapticPressable
                 onPress={resetFilters}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 accessibilityRole="button"
@@ -291,80 +380,9 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
                 <Text maxFontSizeMultiplier={1.25} style={styles.resetText}>
                   Reset
                 </Text>
-              </TouchableOpacity>
+              </HapticPressable>
             ) : null}
           </View>
-        ) : null}
-
-        {/* Featured Top Story Card */}
-        {topStory ? (
-          <Animated.View entering={reduceMotion ? undefined : FadeInDown.duration(280)}>
-            <HapticPressable
-              haptic="light"
-              scaleTo={0.988}
-              borderRadius={20}
-              onPress={() => onSelectArticle(topStory)}
-              accessibilityRole="button"
-              accessibilityLabel={`Read top story: ${topStory.title}`}
-              style={styles.topStoryCard}>
-              <LinearGradient
-                colors={
-                  isDark
-                    ? [theme.washPink, theme.surface]
-                    : ['rgba(255, 255, 255, 0.94)', 'rgba(250, 217, 195, 0.35)']
-                }
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={StyleSheet.absoluteFill}
-              />
-
-              <View style={styles.topStoryImageFrame}>
-                {topStory.image ? (
-                  <Image
-                    source={topStory.image}
-                    style={StyleSheet.absoluteFill}
-                    contentFit="cover"
-                    transition={200}
-                  />
-                ) : (
-                  <View style={[StyleSheet.absoluteFill, styles.coverFallback]}>
-                    <Ionicons name="newspaper-outline" size={38} color={ADLEAKS_PALETTE.accent} />
-                  </View>
-                )}
-              </View>
-
-              <View style={styles.topStoryMetaRow}>
-                <View style={styles.storyTagPair}>
-                  <View style={[styles.tagPill, { backgroundColor: topStory.tagBg }]}>
-                    <Text
-                      maxFontSizeMultiplier={1.25}
-                      style={[styles.tagPillText, { color: topStory.tagColor }]}>
-                      {topStory.tagLabel}
-                    </Text>
-                  </View>
-                  <Text maxFontSizeMultiplier={1.2} style={styles.timeText}>
-                    {topStory.timeAgo}
-                  </Text>
-                </View>
-                <Text maxFontSizeMultiplier={1.2} style={styles.authorText} numberOfLines={1}>
-                  {topStory.author}
-                </Text>
-              </View>
-
-              <Text style={styles.topStoryTitle}>{topStory.title}</Text>
-              <Text style={styles.topStorySummary} numberOfLines={4}>
-                {topStory.summary}
-              </Text>
-
-              <View style={styles.topStoryActionRow}>
-                <View style={styles.readMoreBtn}>
-                  <Text maxFontSizeMultiplier={1.25} style={styles.readMoreBtnText}>
-                    Read More
-                  </Text>
-                </View>
-              </View>
-            </HapticPressable>
-          </Animated.View>
         ) : null}
       </View>
     </>
@@ -420,6 +438,7 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
             </View>
           ) : undefined
         }
+        ListFooterComponent={<PoweredBy />}
         contentContainerStyle={{
           paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
           gap: 12,
@@ -441,13 +460,13 @@ export const AdLeaksFeedView: React.FC<AdLeaksFeedViewProps> = ({
         <View style={styles.sheetBody}>
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>AdLeaks Contributor</Text>
-            <TouchableOpacity
+            <HapticPressable
               onPress={() => setProfileOpen(false)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               accessibilityRole="button"
               accessibilityLabel="Close contributor profile">
               <Ionicons name="close" size={22} color={theme.textSecondary} />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
           <Text style={styles.sheetSub}>
             Share verified campaign spotlights, industry leaks, and agency updates directly with Pakistan&apos;s advertising community.
@@ -493,25 +512,42 @@ const createStyles = (t: AppTheme) => {
       color: ink,
       maxWidth: 345,
     },
-    controlsWrap: {
+    searchSection: {
       paddingHorizontal: 16,
-      gap: 14,
-      marginTop: 4,
+      marginTop: 14,
     },
-    searchBar: {
-      height: 46,
-      borderRadius: 20,
-      backgroundColor: isDark ? t.surface : 'rgba(255, 255, 255, 0.78)',
+    searchBox: {
+      minHeight: 46,
+      borderRadius: 23,
+      backgroundColor: glassFill,
       borderWidth: 1,
-      borderColor: glassBorder,
       paddingHorizontal: 16,
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      ...iosShadow(Shadows.card),
     },
-    searchBarFocused: {
-      borderColor: ADLEAKS_PALETTE.accent,
+    searchBoxFixed: {
+      position: 'absolute',
+      top: 1,
+      left: 16,
+      paddingHorizontal: 14.5,
+      overflow: 'hidden',
+    },
+    chipsLayer: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+    },
+    quickCategoriesContentInline: {
+      paddingEnd: 16 + 62,
+      paddingVertical: 4,
+      gap: 8,
+    },
+    controlsWrap: {
+      paddingHorizontal: 16,
+      gap: 14,
+      marginTop: 14,
     },
     searchInput: {
       flex: 1,
@@ -519,13 +555,8 @@ const createStyles = (t: AppTheme) => {
       color: ink,
       paddingVertical: 0,
     },
-    chipsWrap: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 8,
-    },
     categoryChip: {
-      height: 40,
+      minHeight: 40,
       paddingHorizontal: 11,
       borderRadius: 14,
       backgroundColor: glassFill,
@@ -546,8 +577,8 @@ const createStyles = (t: AppTheme) => {
     },
     chipLabel: {
       fontFamily: SuisseFonts.worksMedium,
-      fontSize: 15,
-      lineHeight: 20,
+      fontSize: 16,
+      lineHeight: 22,
       letterSpacing: -0.4,
       includeFontPadding: false,
       color: ink,
@@ -638,6 +669,7 @@ const createStyles = (t: AppTheme) => {
     topStoryActionRow: {
       flexDirection: 'row',
       alignItems: 'center',
+      justifyContent: 'flex-end',
       marginTop: 4,
     },
     cardPad: {
@@ -666,18 +698,21 @@ const createStyles = (t: AppTheme) => {
       alignItems: 'center',
       gap: 10,
     },
+    storyImage: {
+      height: 150,
+      marginTop: -16,
+      marginHorizontal: -16,
+    },
     readMoreBtn: {
-      height: 30,
-      paddingHorizontal: 12,
-      borderRadius: 10,
-      backgroundColor: ADLEAKS_PALETTE.accent,
+      width: 34,
+      height: 34,
       alignItems: 'center',
       justifyContent: 'center',
-      shadowColor: ADLEAKS_PALETTE.accent,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.25,
-      shadowRadius: 6,
-      elevation: 3,
+    },
+    readMoreIcon: {
+      textShadowColor: 'rgba(236, 32, 41, 0.45)',
+      textShadowOffset: { width: 0, height: 0 },
+      textShadowRadius: 8,
     },
     readMoreBtnText: {
       color: '#FFFFFF',
@@ -738,7 +773,7 @@ const createStyles = (t: AppTheme) => {
     },
     emptyResetBtn: {
       marginTop: 4,
-      height: 36,
+      minHeight: 36,
       paddingHorizontal: 16,
       borderRadius: 12,
       backgroundColor: ADLEAKS_PALETTE.accent,
@@ -765,7 +800,7 @@ const createStyles = (t: AppTheme) => {
       color: t.textSecondary,
     },
     sheetCta: {
-      height: 48,
+      minHeight: 48,
       borderRadius: 14,
       backgroundColor: ADLEAKS_PALETTE.accent,
       alignItems: 'center',

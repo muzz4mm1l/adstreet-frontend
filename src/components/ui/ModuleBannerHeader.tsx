@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Image, type ImageSource } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
@@ -9,7 +10,11 @@ import { SwitzerFonts } from '@/constants/typography';
 
 interface ModuleBannerHeaderProps {
   /** The module's card artwork (same image as its Home card). */
-  art: ImageSource | number;
+  art?: ImageSource | number;
+  /** Used instead of `art` for modules without artwork: a brand gradient banner. */
+  gradient?: readonly [string, string];
+  /** Content drawn on the banner under the icon row (e.g. a wordmark), gradient banners only. */
+  overlay?: React.ReactNode;
   /** Solid colour shown behind / while the artwork loads (matches the artwork). */
   bg: string;
   /** Which part of the artwork stays visible when it is cropped to the banner. */
@@ -35,6 +40,8 @@ const ICON_INK = '#111111';
  */
 export const ModuleBannerHeader: React.FC<ModuleBannerHeaderProps> = ({
   art,
+  gradient,
+  overlay,
   bg,
   artTop = '50%',
   artFit = 'cover',
@@ -52,13 +59,23 @@ export const ModuleBannerHeader: React.FC<ModuleBannerHeaderProps> = ({
   return (
     <View>
       <View style={[styles.banner, { backgroundColor: bg, height }]}>
-        <Image
-          source={art}
-          style={StyleSheet.absoluteFill}
-          contentFit={artFit}
-          contentPosition={{ top: artTop }}
-          accessibilityLabel={accessibilityLabel}
-        />
+        {art ? (
+          <Image
+            source={art}
+            style={StyleSheet.absoluteFill}
+            contentFit={artFit}
+            contentPosition={{ top: artTop }}
+            accessibilityLabel={accessibilityLabel}
+          />
+        ) : gradient ? (
+          <LinearGradient
+            colors={[...gradient]}
+            start={{ x: 0, y: 0.9 }}
+            end={{ x: 1, y: 0.1 }}
+            style={StyleSheet.absoluteFill}
+            accessibilityLabel={accessibilityLabel}
+          />
+        ) : null}
         <View style={[styles.topRow, { paddingTop: topPad }]}>
           <HomeTopBar
             tone="onLight"
@@ -69,6 +86,7 @@ export const ModuleBannerHeader: React.FC<ModuleBannerHeaderProps> = ({
             onOpenNotifications={onOpenNotifications}
           />
         </View>
+        {overlay ? <View style={styles.overlay}>{overlay}</View> : null}
       </View>
       {action ? (
         <View style={styles.actionRow}>
@@ -99,6 +117,12 @@ const styles = StyleSheet.create({
   },
   topRow: {
     paddingHorizontal: 20,
+  },
+  overlay: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingBottom: 22,
+    justifyContent: 'flex-end',
   },
   actionRow: {
     alignItems: 'flex-end',

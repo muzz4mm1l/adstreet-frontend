@@ -46,6 +46,7 @@ interface ActivityThreadViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 335:2860 — Activity Q&A Thread with verified Guru card, likes & comment composer. */
@@ -56,6 +57,7 @@ export const ActivityThreadView: React.FC<ActivityThreadViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const sticky = useStickyBar(120);
@@ -90,6 +92,7 @@ export const ActivityThreadView: React.FC<ActivityThreadViewProps> = ({
         onOpenMenu={onOpenMenu}
         onPressBrand={onPressBrand}
         onOpenSearch={onOpenSearch}
+        onOpenNotifications={onOpenNotifications}
         onPressRightPill={onOpenMyCourses}
         rightPillLabel="My Courses"
       />
@@ -257,7 +260,7 @@ const createStyles = (t: AppTheme) =>
     cardTitle: {
       fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
-      lineHeight: 20,
+      lineHeight: 22,
       color: t.text,
     },
     metaRow: {
@@ -349,7 +352,7 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.floatingBar,
     },
     composerPill: {
-      height: 46,
+      minHeight: 46,
       borderRadius: Radii.pill,
       borderWidth: 1,
       borderColor: t.border,

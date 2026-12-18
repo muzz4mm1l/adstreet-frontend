@@ -50,6 +50,7 @@ interface AdBooksFlowViewProps {
   onBack: () => void;
   onOpenSearch?: () => void;
   renderPreviousScreen?: () => React.ReactNode;
+  addCompanyKey?: number;
 }
 
 /**
@@ -63,6 +64,7 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
   onOpenNotifications,
   onOpenSearch,
   renderPreviousScreen,
+  addCompanyKey,
 }) => {
   const theme = useAppTheme();
   const reduceMotion = useReducedMotion() ?? false;
@@ -70,6 +72,16 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
   const { companies, gurus, bookings } = useAdBooksStore();
 
   const [step, setStep] = useState<AdBooksStep>(initialStep);
+  // Only react to a NEW "+" tap: a key left over from an earlier visit must not reopen Add Company on mount.
+  const seenAddKey = useRef(addCompanyKey);
+  useEffect(() => {
+    if (addCompanyKey && addCompanyKey !== seenAddKey.current) {
+      seenAddKey.current = addCompanyKey;
+      setHistory((h) => [...h, step]);
+      setNavDir('forward');
+      setStep('add-company');
+    }
+  }, [addCompanyKey]);
   const [hubTab, setHubTab] = useState<AdBooksHubTab>(initialTab);
   const [history, setHistory] = useState<AdBooksStep[]>([]);
   const [navDir, setNavDir] = useState<'forward' | 'back'>('forward');
@@ -209,6 +221,7 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
             onOpenSearch={onOpenSearch}
+            onOpenNotifications={onOpenNotifications}
           />
         );
       case 'add-company':
@@ -225,6 +238,7 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
             onOpenSearch={onOpenSearch}
+            onOpenNotifications={onOpenNotifications}
           />
         );
       case 'guru-profile':
@@ -237,6 +251,7 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
             onOpenSearch={onOpenSearch}
+            onOpenNotifications={onOpenNotifications}
           />
         );
       case 'guru-booking':
@@ -255,6 +270,7 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
             onOpenSearch={onOpenSearch}
+            onOpenNotifications={onOpenNotifications}
           />
         );
       case 'order-summary':
@@ -273,6 +289,7 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
             onOpenSearch={onOpenSearch}
+            onOpenNotifications={onOpenNotifications}
           />
         );
       case 'booking-status':
@@ -290,15 +307,15 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
             onOpenMenu={handleOpenMenu}
             onPressBrand={handleExitToHome}
             onOpenSearch={onOpenSearch}
+            onOpenNotifications={onOpenNotifications}
           />
         );
     }
   };
 
-  const renderUnderneath = () => {
-    if (previousStep) return renderStepNode(previousStep);
-    return renderPreviousScreen?.();
-  };
+  // Under the sliding page: the previous step, or Home when leaving the module.
+  const renderUnderneath = () =>
+    previousStep && !exitingRef.current ? renderStepNode(previousStep) : renderPreviousScreen?.();
 
   const enteringAnim = instant
     ? undefined
@@ -319,25 +336,24 @@ export const AdBooksFlowView: React.FC<AdBooksFlowViewProps> = ({
   const bg = theme.scheme === 'dark' ? theme.canvas : ADBOOKS_PALETTE.lightCanvas;
 
   return (
-    <View style={[styles.container, { backgroundColor: bg }]}>
-      <ScreenStatusBar style={theme.statusBar} />
-      <SwipeBackContainer
-        ref={swipeBackRef}
-        enabled
-        onBack={handleContainerBack}
-        resetKey={`${step}-${history.length}`}
-        backgroundColor={bg}
-        renderPrevious={renderUnderneath}
-        previousMounted={!previousStep}>
+    <SwipeBackContainer
+      ref={swipeBackRef}
+      onBack={handleContainerBack}
+      resetKey={`${step}-${history.length}`}
+      backgroundColor={bg}
+      renderPrevious={renderUnderneath}
+      previousMounted={!previousStep}>
+      <View style={[styles.container, { backgroundColor: bg }]}>
+        <ScreenStatusBar style={theme.statusBar} />
         <Animated.View
-          key={step}
+          key={`adbooks-${step}`}
           entering={enteringAnim}
           exiting={exitingAnim}
           style={styles.container}>
           {renderStepNode(step)}
         </Animated.View>
-      </SwipeBackContainer>
-    </View>
+      </View>
+    </SwipeBackContainer>
   );
 };
 

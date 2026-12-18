@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Platform, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -63,12 +63,12 @@ export const SignUp09View: React.FC<SignUp09ViewProps> = ({
             contentFit="cover"
             transition={150}
           />
-          <TouchableOpacity
+          <HapticPressable
             onPress={() => handleDelete(currentItem.id)}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             style={styles.removeBadge}>
             <Ionicons name="close" size={10} color="#666666" />
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
 
         <HapticPressable
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   },
   portfolioBox: {
     width: '100%',
-    height: 58,
+    minHeight: 58,
     borderRadius: Radii.pill,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   uploadPortfolioBtn: {
-    height: 42,
+    minHeight: 42,
     paddingHorizontal: 16,
     backgroundColor: BrandColors.primary,
     borderRadius: Radii.pill,
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     fontFamily: SwitzerFonts.semibold,
   },
   continueButton: {
-    height: 52,
+    minHeight: 52,
     backgroundColor: BrandColors.primary,
     borderRadius: Radii.pill,
     alignItems: 'center',

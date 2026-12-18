@@ -312,7 +312,7 @@ export const TermsCheckbox: React.FC<TermsCheckboxProps> = ({ checked, onChange 
 const styles = StyleSheet.create({
   fieldShell: {
     position: 'relative',
-    height: 52,
+    minHeight: 52,
     borderRadius: Radii.pill,
     backgroundColor: '#FFFFFF',
     ...Shadows.card,
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    height: 52,
+    minHeight: 52,
     paddingStart: 18,
     paddingEnd: 18,
     borderWidth: 1,
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   closeButton: {
-    height: 50,
+    minHeight: 50,
     marginTop: 14,
     alignItems: 'center',
     justifyContent: 'center',

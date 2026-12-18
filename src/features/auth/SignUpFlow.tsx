@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   StyleSheet,
   View,
-  TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
   TouchableWithoutFeedback,
@@ -47,6 +46,7 @@ import {
   PortfolioAttachment,
 } from './UploadPortfolioModal';
 import { SocialProvider } from './SocialButton';
+import { HapticPressable } from '@/components/ui/HapticPressable';
 
 type SignUpStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 

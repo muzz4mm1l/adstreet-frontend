@@ -1,5 +1,5 @@
 import React, { memo, useMemo, useState } from 'react';
-import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { CenterModal } from '@/components/ui/CenterModal';
 import { HapticPressable } from '@/components/ui/HapticPressable';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { iosShadow, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -48,15 +49,14 @@ const TicketPassCard = memo<{
           : FadeInDown.delay(Math.min(index * 45, 220)).duration(260)
       }
       style={styles.passCard}>
-      <TouchableOpacity
-        activeOpacity={0.85}
+      <HapticPressable
         onPress={() => onJoinSession(pass.eventId)}>
         <Image
           source={ADMEET_COVERS[pass.coverVariant]}
           style={styles.passThumb}
           contentFit="cover"
         />
-      </TouchableOpacity>
+      </HapticPressable>
 
       <View style={styles.passCenter}>
         <View style={styles.topPills}>
@@ -87,14 +87,13 @@ const TicketPassCard = memo<{
         </HapticPressable>
 
         {pass.status === 'upcoming' && (
-          <TouchableOpacity
-            activeOpacity={0.8}
+          <HapticPressable
             onPress={() => onJoinSession(pass.eventId)}
             style={styles.sessionLink}>
             <Text maxFontSizeMultiplier={1.15} style={styles.sessionLinkText}>
               Session Info
             </Text>
-          </TouchableOpacity>
+          </HapticPressable>
         )}
       </View>
     </Animated.View>
@@ -108,6 +107,7 @@ interface MyTicketsViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 238:74 (My Tickets Upcoming/Past) & Figma 238:223 (Scan QR Code Modal). */
@@ -118,6 +118,7 @@ export const MyTicketsView: React.FC<MyTicketsViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
@@ -162,6 +163,7 @@ export const MyTicketsView: React.FC<MyTicketsViewProps> = ({
             onOpenMenu={onOpenMenu}
             onPressBrand={onPressBrand}
             onOpenSearch={onOpenSearch}
+            onOpenNotifications={onOpenNotifications}
             onPressRightPill={onOpenCreateEvent}
             rightPillLabel="Create Event"
             title="My Tickets"
@@ -202,6 +204,7 @@ export const MyTicketsView: React.FC<MyTicketsViewProps> = ({
             </Text>
           </View>
         }
+        ListFooterComponent={<PoweredBy />}
         renderItem={({ item, index }) => (
           <View style={styles.cardPad}>
             <TicketPassCard
@@ -226,13 +229,13 @@ export const MyTicketsView: React.FC<MyTicketsViewProps> = ({
               <Text maxFontSizeMultiplier={1.2} style={styles.modalTitle}>
                 Scan QR Code
               </Text>
-              <TouchableOpacity
+              <HapticPressable
                 onPress={() => setActivePass(null)}
                 hitSlop={10}
                 accessibilityRole="button"
                 accessibilityLabel="Close QR code">
                 <Ionicons name="close" size={22} color={theme.textSecondary} />
-              </TouchableOpacity>
+              </HapticPressable>
             </View>
 
             <View style={styles.qrFrame}>
@@ -284,11 +287,11 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.8)',
       borderWidth: 1,
       borderColor: t.border,
-      width: 176,
+      minWidth: 176,
     },
     segPill: {
       flex: 1,
-      height: 30,
+      minHeight: 30,
       borderRadius: Radii.pill,
       alignItems: 'center',
       justifyContent: 'center',
@@ -336,7 +339,7 @@ const createStyles = (t: AppTheme) =>
     passTitle: {
       fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
-      lineHeight: 19,
+      lineHeight: 22,
       color: t.text,
     },
     metaRow: {
@@ -427,7 +430,7 @@ const createStyles = (t: AppTheme) =>
     },
     calBtn: {
       width: '100%',
-      height: 48,
+      minHeight: 48,
       borderRadius: 16,
       backgroundColor: ADMEET_PALETTE.accentRed,
       alignItems: 'center',

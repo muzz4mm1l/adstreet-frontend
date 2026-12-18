@@ -21,6 +21,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { Shadows, iosShadow } from '@/constants/theme';
 import {
@@ -39,6 +40,7 @@ interface AdLeaksSubmitViewProps {
   onOpenMenu?: () => void;
   onOpenProfile?: () => void;
   onPressBrand?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 type FocusedInput = 'title' | 'facebook' | 'linkedin' | 'twitter' | 'body' | null;
@@ -50,6 +52,7 @@ export const AdLeaksSubmitView: React.FC<AdLeaksSubmitViewProps> = ({
   onOpenMenu,
   onOpenProfile,
   onPressBrand,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
@@ -180,6 +183,7 @@ export const AdLeaksSubmitView: React.FC<AdLeaksSubmitViewProps> = ({
           <AdLeaksHeader
             onOpenMenu={onOpenMenu}
             onPressBrand={onPressBrand}
+            onOpenNotifications={onOpenNotifications}
             showBackChevron
             onBack={onBack}>
             {/* Image Upload Dropzone */}
@@ -382,6 +386,7 @@ export const AdLeaksSubmitView: React.FC<AdLeaksSubmitViewProps> = ({
               </Text>
             </HapticPressable>
           </Animated.View>
+          <PoweredBy />
         </Animated.ScrollView>
       </KeyboardAvoidingView>
       <StickyTopBar logo="adleaks" sticky={sticky} title="Submit Article" onBack={onBack} />
@@ -413,7 +418,7 @@ const createStyles = (t: AppTheme) => {
       flex: 1,
     },
     uploadZone: {
-      height: 178,
+      minHeight: 178,
       borderRadius: 16,
       backgroundColor: isDark ? t.surface : 'rgba(255, 255, 255, 0.25)',
       borderWidth: 1,
@@ -462,7 +467,7 @@ const createStyles = (t: AppTheme) => {
       gap: 10,
     },
     pillField: {
-      height: 50,
+      minHeight: 50,
       borderRadius: 50,
       borderWidth: 1,
       borderColor: fieldBorder,
@@ -519,7 +524,7 @@ const createStyles = (t: AppTheme) => {
       flex: 1,
     },
     submitBtn: {
-      height: 56,
+      minHeight: 56,
       borderRadius: 16,
       backgroundColor: ADLEAKS_PALETTE.accent,
       alignItems: 'center',

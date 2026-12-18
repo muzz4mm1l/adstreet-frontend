@@ -1,9 +1,14 @@
 import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-/** App-wide text size multiplier chosen on the "Text size" screen (1 = designed size). */
+/**
+ * Text size chosen on the "Text size" screen. The picker shows 100%-120%, but the app's real
+ * default is 5% larger than the designed size: the multiplier actually applied is the picked
+ * value plus FONT_SCALE_OFFSET (100% shown = 1.05 applied, 120% shown = 1.25 applied).
+ */
 export const FONT_SCALE_MIN = 1;
 export const FONT_SCALE_MAX = 1.2;
+export const FONT_SCALE_OFFSET = 0.05;
 export const FONT_SCALE_STEP = 0.05;
 
 const STORAGE_KEY = 'adstreet.fontScale';
@@ -45,4 +50,9 @@ export const getFontScale = () => current;
 
 export function useFontScale(): number {
   return useSyncExternalStore(subscribe, getFontScale, getFontScale);
+}
+
+/** The multiplier text is really drawn at (picked value + offset). */
+export function useEffectiveFontScale(): number {
+  return Number((useFontScale() + FONT_SCALE_OFFSET).toFixed(2));
 }

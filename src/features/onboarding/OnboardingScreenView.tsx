@@ -103,7 +103,11 @@ export const OnboardingScreenView: React.FC<OnboardingScreenViewProps> = ({
   }));
   const ctaStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(pageProgress.value, [0, 1, 2], ["#FFFFFF", "#EC2029", "#FFFFFF"]),
-    shadowColor: interpolateColor(pageProgress.value, [0, 1, 2], ["#FFFFFF", "#EC2029", "#EC2029"]),
+    ...(Platform.OS === 'ios'
+      ? null
+      : {
+          shadowColor: interpolateColor(pageProgress.value, [0, 1, 2], ["#FFFFFF", "#EC2029", "#EC2029"]),
+        }),
   }));
   const ctaTextStyle = useAnimatedStyle(() => ({
     color: interpolateColor(pageProgress.value, [0, 1, 2], ["#3A3A3A", "#FFFFFF", "#3A3A3A"]),
@@ -261,9 +265,11 @@ export const OnboardingScreenView: React.FC<OnboardingScreenViewProps> = ({
             offset: windowWidth * index,
             index,
           })}
-          initialNumToRender={1}
-          maxToRenderPerBatch={2}
-          windowSize={3}
+          initialNumToRender={ONBOARDING_SLIDES.length}
+          maxToRenderPerBatch={ONBOARDING_SLIDES.length}
+          windowSize={5}
+          removeClippedSubviews={false}
+          extraData={currentSlideIndex}
           style={styles.fullCarousel}
         />
 
@@ -369,12 +375,14 @@ const styles = StyleSheet.create({
     height: 54,
   },
   ctaButton: {
-    height: 54,
+    minHeight: 54,
+    // iOS: a fixed shadow colour; animating it would redraw the shadow on every scroll frame.
+    ...(Platform.OS === 'ios' ? { shadowColor: '#7A1E22' } : null),
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.45,
+    shadowOpacity: Platform.OS === 'ios' ? 0.25 : 0.45,
     shadowRadius: 10,
     elevation: 6,
   },

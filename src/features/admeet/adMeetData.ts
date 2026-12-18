@@ -46,6 +46,8 @@ export interface AdMeetEvent {
   customCoverUri?: string;
   isFeatured?: boolean;
   isLiveNow?: boolean;
+  /** Event has already taken place; shown under Past Events, not bookable. */
+  isPast?: boolean;
   viewerCount: number;
   hostName: string;
   hostRole: string;
@@ -126,6 +128,119 @@ export const AVAILABLE_SPEAKERS: AdMeetSpeaker[] = [
     monogram: 'AR',
     monogramColors: ['#F59E0B', '#FBBF24'],
   },
+];
+
+/** Builds an archived (already held) event; viewerCount is the recorded attendance. */
+const pastEvent = (p: {
+  id: string;
+  title: string;
+  dateLabel: string;
+  city: string;
+  categoryId: AdMeetCategoryId;
+  formatTag: string;
+  coverVariant: AdMeetEvent['coverVariant'];
+  pricePkr: number;
+  attended: number;
+  hostName: string;
+  hostRole: string;
+  description: string;
+  speakers: number[];
+}): AdMeetEvent => ({
+  id: p.id,
+  title: p.title,
+  dateLabel: p.dateLabel,
+  timeLabel: '18:00',
+  city: p.city,
+  categoryId: p.categoryId,
+  formatTag: p.formatTag,
+  basePricePkr: p.pricePkr,
+  priceLabel: 'PKR ' + p.pricePkr.toLocaleString('en-US'),
+  description: p.description,
+  coverVariant: p.coverVariant,
+  isFeatured: false,
+  isLiveNow: false,
+  isPast: true,
+  viewerCount: p.attended,
+  hostName: p.hostName,
+  hostRole: p.hostRole,
+  organizerName: p.hostName,
+  organizerQuote: 'Thank you to everyone who joined us. Recordings and highlights are coming soon.',
+  audienceTitle: 'Marketing & Creative Professionals',
+  audienceAgePill: '16+',
+  sponsors: ['AdStreet', 'Sidat Digital'],
+  gurus: p.speakers.map((i) => AVAILABLE_SPEAKERS[i]),
+  agenda: [{ id: p.id + '-ag1', title: 'Opening Keynote', speaker: p.hostName, time: '18:00' }],
+  tiers: [
+    {
+      id: p.id + '-t1',
+      name: 'General Pass',
+      pricePkr: p.pricePkr,
+      priceLabel: 'PKR ' + p.pricePkr.toLocaleString('en-US'),
+    },
+  ],
+});
+
+const PAST_EVENTS: AdMeetEvent[] = [
+  pastEvent({
+    id: 'ev-past-spring-salon',
+    title: 'AdStreet Spring Salon',
+    dateLabel: 'Jun 14',
+    city: 'Karachi',
+    categoryId: 'adstreet',
+    formatTag: 'Meetup',
+    coverVariant: 'listing3',
+    pricePkr: 1500,
+    attended: 142,
+    hostName: 'Imran Sidat',
+    hostRole: 'Founder, Sidat Technologies & Digital',
+    description: 'An evening of open-mic pitches, reel reviews and introductions between filmmakers, strategists and brand leads.',
+    speakers: [0, 2],
+  }),
+  pastEvent({
+    id: 'ev-past-brand-day',
+    title: 'Brand Strategy Day',
+    dateLabel: 'May 24',
+    city: 'Lahore',
+    categoryId: 'dragon',
+    formatTag: 'Workshop',
+    coverVariant: 'listing1',
+    pricePkr: 2500,
+    attended: 96,
+    hostName: 'Amin Rammal',
+    hostRole: 'CEO, Synergy Group',
+    description: 'A full-day workshop on positioning, naming and building brand architecture that survives a crowded market.',
+    speakers: [3, 1],
+  }),
+  pastEvent({
+    id: 'ev-past-copy-lab',
+    title: 'Copywriting Masterclass',
+    dateLabel: 'Apr 12',
+    city: 'Islamabad',
+    categoryId: 'design',
+    formatTag: 'Masterclass',
+    coverVariant: 'listing2',
+    pricePkr: 1800,
+    attended: 78,
+    hostName: 'Nadia Hussain',
+    hostRole: 'Principal Creative Consultant',
+    description: "Headline teardowns, tone-of-voice exercises and live feedback on attendees' own campaign copy.",
+    speakers: [1],
+  }),
+  pastEvent({
+    id: 'ev-past-growth-night',
+    title: 'Performance Growth Night',
+    dateLabel: 'Mar 08',
+    city: 'Karachi',
+    categoryId: 'advision',
+    formatTag: 'Panel',
+    coverVariant: 'listing4',
+    pricePkr: 2000,
+    attended: 113,
+    hostName: 'Zain Ali',
+    hostRole: 'Growth Lead',
+    description: 'Practitioners compared media-mix results, creative testing habits and the metrics that actually moved revenue.',
+    speakers: [2, 3],
+  }),
 ];
 
 const INITIAL_EVENTS: AdMeetEvent[] = [
@@ -265,6 +380,7 @@ const INITIAL_EVENTS: AdMeetEvent[] = [
       { id: 't-m1', name: 'General Pass', pricePkr: 1500, priceLabel: 'PKR 1,500' },
     ],
   },
+  ...PAST_EVENTS,
 ];
 
 const INITIAL_TICKETS: AdMeetTicketPass[] = [
@@ -357,7 +473,10 @@ async function hydrateOnce() {
     if (!raw) return;
     const parsed = JSON.parse(raw) as Partial<AdMeetStoreState>;
     if (Array.isArray(parsed.events) && parsed.events.length > 0) {
-      state = { ...state, events: parsed.events };
+      // Archived events are bundled data: add any the stored copy predates.
+      const stored = parsed.events;
+      const missingPast = PAST_EVENTS.filter((p) => !stored.some((e) => e.id === p.id));
+      state = { ...state, events: [...stored, ...missingPast] };
     }
     if (Array.isArray(parsed.tickets) && parsed.tickets.length > 0) {
       state = { ...state, tickets: parsed.tickets };

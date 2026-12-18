@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenStatusBar } from '@/components/navigation/ScreenStatusBar';
 import { SwipeBackContainer, SwipeBackHandle } from '@/components/navigation/SwipeBackContainer';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { AppTheme } from '@/theme/colors';
@@ -63,7 +64,7 @@ const BulletList: React.FC<{ items: string[] }> = ({ items }) => {
       {items.map((line) => (
         <View key={line} style={styles.bulletRow}>
           <View style={styles.bulletDot} />
-          <Text style={styles.bodyText}>{line}</Text>
+          <Text style={[styles.bodyText, { flex: 1 }]}>{line}</Text>
         </View>
       ))}
     </View>
@@ -140,7 +141,7 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
                 <Text style={styles.roleAvatarText}>{initialsOf(company)}</Text>
               </LinearGradient>
               <View style={styles.roleText}>
-                <Text style={styles.roleTitle} numberOfLines={2} accessibilityRole="header">
+                <Text style={styles.roleTitle} numberOfLines={3} accessibilityRole="header">
                   {job.title}
                 </Text>
                 <Text style={styles.roleMeta} numberOfLines={2}>
@@ -220,6 +221,7 @@ export const JobDetailsScreenView: React.FC<JobDetailsScreenViewProps> = ({
               </View>
             </View>
           </Animated.View>
+          <PoweredBy />
         </Animated.ScrollView>
         <StickyTopBar logo="adbazaar" sticky={sticky} title="Project Details" onBack={handleHeaderBack} />
 
@@ -256,7 +258,7 @@ const createStyles = (t: AppTheme) => {
     },
     roleMeta: { fontSize: 13, color: muted },
     applyBtn: {
-      height: 32,
+      minHeight: 32,
       paddingHorizontal: 18,
       borderRadius: 10,
       backgroundColor: ACCENT,
@@ -267,7 +269,7 @@ const createStyles = (t: AppTheme) => {
     applyBtnText: { color: '#FFFFFF', fontSize: 13, fontFamily: SwitzerFonts.semibold },
     applyNowBtn: {
       marginTop: 20,
-      height: 50,
+      minHeight: 50,
       borderRadius: 18,
       backgroundColor: ACCENT,
       alignItems: 'center',
@@ -292,6 +294,7 @@ const createStyles = (t: AppTheme) => {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
+      flexWrap: 'wrap',
       gap: 10,
       marginBottom: 10,
     },
@@ -316,7 +319,7 @@ const createStyles = (t: AppTheme) => {
     },
     budgetLabel: { fontSize: 11, color: muted },
     budgetValue: { fontSize: 11, fontFamily: SwitzerFonts.bold, color: ink },
-    bodyText: { flex: 1, fontSize: 14, lineHeight: 21, color: isDark ? t.textSecondary : '#4B4B53' },
+    bodyText: { fontSize: 14, lineHeight: 21, color: isDark ? t.textSecondary : '#4B4B53' },
     bullets: { gap: 9 },
     bulletRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
     bulletDot: {

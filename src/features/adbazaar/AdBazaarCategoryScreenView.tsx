@@ -3,7 +3,6 @@ import {
   FlatList,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -25,6 +24,7 @@ import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { ListingBadges } from './ListingBadges';
 import { JobListing } from './PopularJobs';
 import {
@@ -167,15 +167,14 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
 
         {/* Header */}
         <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 8 }]}>
-          <TouchableOpacity
+          <HapticPressable
             onPress={() => swipeBackRef.current?.goBack()}
-            activeOpacity={0.7}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityRole="button"
             accessibilityLabel="Back to AdBazaar"
             style={styles.backBtn}>
             <Ionicons name="chevron-back" size={20} color={theme.text} />
-          </TouchableOpacity>
+          </HapticPressable>
           <View style={styles.headerTextWrap}>
             <Text style={styles.headerTitle} numberOfLines={1}>
               {category.label}
@@ -185,9 +184,8 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
               {filteredAndSortedListings.length === 1 ? '' : 's'} available
             </Text>
           </View>
-          <TouchableOpacity
+          <HapticPressable
             onPress={() => setSortSheetOpen(true)}
-            activeOpacity={0.7}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityRole="button"
             accessibilityLabel="Sort listings"
@@ -197,7 +195,7 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
               size={18}
               color={sortBy !== 'default' ? '#FFFFFF' : theme.text}
             />
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
 
         {/* Search Bar */}
@@ -213,13 +211,13 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
               autoCorrect={false}
             />
             {searchQuery.length > 0 ? (
-              <TouchableOpacity
+              <HapticPressable
                 onPress={() => setSearchQuery('')}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 accessibilityRole="button"
                 accessibilityLabel="Clear search">
                 <Ionicons name="close-circle" size={18} color={theme.textMuted} />
-              </TouchableOpacity>
+              </HapticPressable>
             ) : null}
           </View>
         </View>
@@ -233,9 +231,8 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
           {categoriesList.map((cat) => {
             const active = selectedCategoryId === cat.id;
             return (
-              <TouchableOpacity
+              <HapticPressable
                 key={cat.id}
-                activeOpacity={0.75}
                 onPress={() => {
                   Haptics.selectionAsync().catch(() => {});
                   setSelectedCategoryId(cat.id);
@@ -251,7 +248,7 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
                 <Text style={[styles.categoryChipText, active && styles.categoryChipTextActive]}>
                   {cat.label}
                 </Text>
-              </TouchableOpacity>
+              </HapticPressable>
             );
           })}
         </ScrollView>
@@ -269,6 +266,7 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
             styles.listContent,
             { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
           ]}
+          ListFooterComponent={<PoweredBy />}
           ListEmptyComponent={
             <View style={styles.emptyWrap}>
               <Ionicons name="briefcase-outline" size={36} color={theme.textMuted} />
@@ -306,7 +304,7 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
                   </Text>
                   <View style={styles.locationRow}>
                     <Ionicons name="location-outline" size={13} color={theme.textMuted} />
-                    <Text style={styles.locationText} numberOfLines={1}>
+                    <Text style={styles.locationText} numberOfLines={2}>
                       {item.location}
                     </Text>
                   </View>
@@ -344,13 +342,13 @@ export const AdBazaarCategoryScreenView: React.FC<AdBazaarCategoryScreenViewProp
           <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
             <View style={styles.sheetHeaderRow}>
               <Text style={styles.sheetTitle}>Sort Ad Listings</Text>
-              <TouchableOpacity
+              <HapticPressable
                 onPress={() => setSortSheetOpen(false)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 accessibilityRole="button"
                 accessibilityLabel="Close sorting">
                 <Ionicons name="close" size={22} color={theme.textSecondary} />
-              </TouchableOpacity>
+              </HapticPressable>
             </View>
             {ADBAZAAR_SORT_OPTIONS.map((opt) => {
               const selected = sortBy === opt.id;
@@ -441,7 +439,7 @@ const createStyles = (t: AppTheme) =>
     searchBox: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 46,
+      minHeight: 46,
       borderRadius: 999,
       backgroundColor: t.surface,
       borderWidth: 1,
@@ -469,7 +467,7 @@ const createStyles = (t: AppTheme) =>
       alignItems: 'center',
     },
     categoryChip: {
-      height: 38,
+      minHeight: 38,
       paddingHorizontal: 14,
       borderRadius: 12,
       backgroundColor: t.surface,

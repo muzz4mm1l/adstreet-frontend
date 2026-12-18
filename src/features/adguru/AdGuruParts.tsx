@@ -36,7 +36,7 @@ export const GuruMiniCard: React.FC<{ name: string; compact?: boolean }> = ({
     <View style={[styles.guruBox, compact && styles.guruBoxCompact]}>
       <Image source={GURU_AVATAR} style={styles.guruAvatar} contentFit="cover" />
       <View style={styles.guruTextCol}>
-        <Text maxFontSizeMultiplier={1.2} style={styles.guruLabel} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={1.2} style={styles.guruLabel} numberOfLines={2}>
           Guru
         </Text>
         <Text maxFontSizeMultiplier={1.25} style={styles.guruName} numberOfLines={2}>
@@ -86,7 +86,7 @@ export const LocationMeta: React.FC<{ city: string }> = ({ city }) => {
   return (
     <View style={styles.locRow}>
       <Ionicons name="location-outline" size={13} color={theme.textSecondary} />
-      <Text maxFontSizeMultiplier={1.25} style={styles.locText} numberOfLines={1}>
+      <Text maxFontSizeMultiplier={1.25} style={styles.locText} numberOfLines={2}>
         {city}
       </Text>
     </View>
@@ -119,17 +119,17 @@ const createStyles = (t: AppTheme) =>
     },
     guruLabel: {
       fontSize: 11,
-      lineHeight: 14,
+      lineHeight: 20,
       color: t.textMuted,
     },
     guruName: {
       fontFamily: SuisseFonts.worksMedium,
       fontSize: 14,
-      lineHeight: 18,
+      lineHeight: 20,
       color: t.text,
     },
     durationPill: {
-      height: 25,
+      minHeight: 25,
       paddingHorizontal: 10,
       borderRadius: 12,
       backgroundColor: ADGURU_PALETTE.durationTintBg,
@@ -144,7 +144,7 @@ const createStyles = (t: AppTheme) =>
       color: ADGURU_PALETTE.durationText,
     },
     pricePill: {
-      height: 25,
+      minHeight: 25,
       paddingHorizontal: 10,
       borderRadius: 12,
       backgroundColor: t.scheme === 'dark' ? t.surfaceAlt : '#FFFFFF',

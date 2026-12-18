@@ -105,7 +105,7 @@ export const RegionSelector: React.FC = () => {
           accessibilityState={{ expanded: mounted }}
           style={styles.pill}>
           <Text style={styles.flag}>{region.flag}</Text>
-          <Text style={styles.city} numberOfLines={1}>
+          <Text style={styles.city} numberOfLines={2}>
             {region.city}, {region.country}
           </Text>
           <Animated.View style={chevronStyle}>
@@ -175,7 +175,8 @@ const createStyles = (t: AppTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       gap: 10,
-      height: 48,
+      minHeight: 48,
+      paddingVertical: 6,
       paddingHorizontal: 14,
       backgroundColor: withAlpha(t.text, 0.06),
       borderWidth: StyleSheet.hairlineWidth,

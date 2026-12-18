@@ -7,6 +7,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow, BrandColors, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
@@ -18,9 +19,8 @@ import {
   AdBooksGuru,
   AdBooksPaymentMethod,
   createGuruBooking,
-  topUpAdCoins,
-  useAdBooksStore,
 } from './adBooksData';
+import { creditAdCoins, spendAdCoins, useWalletStore } from '@/features/wallet/walletData';
 import { AdBooksHeader } from './AdBooksHeader';
 import {
   ADCOIN_ICON,
@@ -42,6 +42,7 @@ interface GuruOrderSummaryViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 320:322 — Order Summary, Payment Method selection & Insufficient AdCoins top-up gate. */
@@ -56,12 +57,13 @@ export const GuruOrderSummaryView: React.FC<GuruOrderSummaryViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const sticky = useStickyBar(120);
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion() ?? false;
-  const { adCoinBalance } = useAdBooksStore();
+  const { adCoins: adCoinBalance } = useWalletStore();
 
   const [method, setMethod] = useState<AdBooksPaymentMethod>('adcoins');
 
@@ -72,7 +74,7 @@ export const GuruOrderSummaryView: React.FC<GuruOrderSummaryViewProps> = ({
   const handleBuyAdCoins = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     const packAmount = Math.max(50, deficit + 10);
-    topUpAdCoins(packAmount);
+    creditAdCoins(packAmount, 'Purchased AdCoins');
     appToast.success(
       'AdCoins added',
       `Credited ${packAmount} AdCoins to your wallet balance.`,
@@ -86,13 +88,16 @@ export const GuruOrderSummaryView: React.FC<GuruOrderSummaryViewProps> = ({
       return;
     }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    if (method === 'adcoins' && !spendAdCoins(guru.requiredAdCoins, `Booked ${guru.name}`)) {
+      appToast.warning('Insufficient AdCoins', `You need ${deficit} more AdCoins or choose another method.`);
+      return;
+    }
     const created = createGuruBooking({
       guruId: guru.id,
       occasionType,
       preferredDate,
       message,
       paymentMethod: method,
-      adCoinCost: method === 'adcoins' ? guru.requiredAdCoins : undefined,
     });
     appToast.success('Booking requested', `Your request with ${guru.name} has been sent.`);
     onBooked(created);
@@ -115,6 +120,7 @@ export const GuruOrderSummaryView: React.FC<GuruOrderSummaryViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
           onPressAddCompany={onOpenAddCompany}>
           <BookingSummaryHeroCard
             guru={guru}
@@ -268,6 +274,7 @@ export const GuruOrderSummaryView: React.FC<GuruOrderSummaryViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
     </View>
   );
@@ -296,7 +303,7 @@ const createStyles = (t: AppTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      height: 44,
+      minHeight: 44,
       paddingHorizontal: 12,
       borderRadius: 12,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.72)',
@@ -409,7 +416,7 @@ const createStyles = (t: AppTheme) =>
       color: '#FFFFFF',
     },
     confirmBtn: {
-      height: 52,
+      minHeight: 52,
       borderRadius: 16,
       alignItems: 'center',
       justifyContent: 'center',

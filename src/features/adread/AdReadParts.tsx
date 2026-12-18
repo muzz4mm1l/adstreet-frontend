@@ -39,7 +39,7 @@ export const HostOverlayCard: React.FC<{ role: string; name: string }> = ({
     <View style={styles.hostGlassBox}>
       <Image source={HOST_AVATAR} style={styles.hostAvatar} contentFit="cover" />
       <View style={styles.hostTextCol}>
-        <Text maxFontSizeMultiplier={1.2} style={styles.hostRole} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={1.2} style={styles.hostRole} numberOfLines={2}>
           {role}
         </Text>
         <Text maxFontSizeMultiplier={1.2} style={styles.hostName} numberOfLines={2}>
@@ -245,7 +245,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 6,
     },
     modalInput: {
-      height: 44,
+      minHeight: 44,
       borderRadius: 12,
       backgroundColor: t.surfaceAlt,
       borderWidth: 1,
@@ -267,7 +267,7 @@ const createStyles = (t: AppTheme) =>
     },
     cancelBtn: {
       flex: 1,
-      height: 44,
+      minHeight: 44,
       borderRadius: Radii.md,
       borderWidth: 1,
       borderColor: t.border,
@@ -281,7 +281,7 @@ const createStyles = (t: AppTheme) =>
     },
     submitBtn: {
       flex: 1.3,
-      height: 44,
+      minHeight: 44,
       borderRadius: Radii.md,
       backgroundColor: BrandColors.primary,
       alignItems: 'center',

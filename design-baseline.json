@@ -1,0 +1,100 @@
+{
+  "tool": "mobile-design-review",
+  "version": 1,
+  "date": "2026-12-17T11:20:00+05:00",
+  "designScore": "B",
+  "slopScore": "B",
+  "categories": {
+    "navigation": "A-",
+    "anatomy": "B",
+    "typography": "A",
+    "color": "A-",
+    "surfaces": "A-",
+    "states": "B",
+    "interaction": "A",
+    "forms": "B",
+    "performance": "A-",
+    "copy": "A"
+  },
+  "findings": [
+    {
+      "id": "FINDING-001",
+      "impact": "high",
+      "category": "forms",
+      "summary": "Auth and submission forms lack textContentType / autoComplete autofill props",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-002",
+      "impact": "high",
+      "category": "states",
+      "summary": "Six module feed hubs lack RefreshControl and full offline/error state cycle",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-003",
+      "impact": "medium",
+      "category": "navigation",
+      "summary": "Non-destructive Alert.alert used in GlobalSearchView and SignUpFlow fallback",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-004",
+      "impact": "medium",
+      "category": "anatomy",
+      "summary": "AdBazaarScreenView hand-rolls banner height instead of using ModuleBannerHeader",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-005",
+      "impact": "medium",
+      "category": "anatomy",
+      "summary": "10 files use physical marginLeft/marginRight/paddingLeft/paddingRight instead of logical RTL props",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-006",
+      "impact": "medium",
+      "category": "surfaces",
+      "summary": "13 shadowColor style blocks omit Android elevation",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-007",
+      "impact": "medium",
+      "category": "interaction",
+      "summary": "53 files still use TouchableOpacity instead of HapticPressable",
+      "status": "fixed"
+    },
+    {
+      "id": "FINDING-008",
+      "impact": "medium",
+      "category": "performance",
+      "summary": "AdReadHubView renders episode feed inside ScrollView + .map() instead of FlatList",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-009",
+      "impact": "medium",
+      "category": "color",
+      "summary": "AdProServicesScreen uses indigo/purple #7C3AED outside AdStreet brand palette",
+      "status": "open"
+    },
+    {
+      "id": "FINDING-010",
+      "impact": "polish",
+      "category": "copy",
+      "summary": "AdReadHubView StickyTopBar uses lowercase title 'adread' and two AdBazaar detail views hardcode bottom clearance",
+      "status": "open"
+    }
+  ],
+  "unverified": [
+    "No simulator/device reachable: live rendering, screenshots, and Trunk Test",
+    "Keyboard overlap on device (iOS/Android)",
+    "Splash screen transition timing",
+    "Scroll performance (60fps) on physical hardware",
+    "Device font scale / Dynamic Type behavior",
+    "Android edge-to-edge & gesture back on physical device",
+    "Dark mode visual contrast across all screens"
+  ]
+}

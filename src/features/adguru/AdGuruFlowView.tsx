@@ -38,6 +38,8 @@ interface AdGuruFlowViewProps {
   onOpenNotifications?: () => void;
   initialStep?: AdGuruStep;
   initialTab?: AdGuruTab;
+  /** Opens straight on this item's detail page (course, training booking or thread). */
+  initialItemId?: string;
   onBack: () => void;
   onStepChange?: (step: AdGuruStep) => void;
   onOpenSearch?: () => void;
@@ -51,6 +53,7 @@ interface AdGuruFlowViewProps {
 export const AdGuruFlowView: React.FC<AdGuruFlowViewProps> = ({
   initialStep = 'hub',
   initialTab = 'courses',
+  initialItemId,
   onBack,
   onOpenNotifications,
   onStepChange,
@@ -62,14 +65,23 @@ export const AdGuruFlowView: React.FC<AdGuruFlowViewProps> = ({
   const swipeBackRef = useRef<SwipeBackHandle>(null);
   const { items } = useAdGuruStore();
 
-  const [step, setStep] = useState<AdGuruStep>(initialStep);
+  const initialItem = initialItemId ? items.find((i) => i.id === initialItemId) : undefined;
+  const [step, setStep] = useState<AdGuruStep>(
+    initialItem
+      ? initialItem.kind === 'trainings'
+        ? 'booking'
+        : initialItem.kind === 'activities'
+          ? 'thread'
+          : 'course-detail'
+      : initialStep,
+  );
   const [hubTab, setHubTab] = useState<AdGuruTab>(initialTab);
   const [history, setHistory] = useState<AdGuruStep[]>([]);
   const [navDir, setNavDir] = useState<'forward' | 'back'>('forward');
   const [instant, setInstant] = useState(false);
   const exitingRef = useRef(false);
 
-  const [selectedItemId, setSelectedItemId] = useState<string>(items[0].id);
+  const [selectedItemId, setSelectedItemId] = useState<string>(initialItem?.id ?? items[0].id);
 
   const selectedItem =
     items.find((i) => i.id === selectedItemId) ?? items[0];
@@ -174,6 +186,7 @@ export const AdGuruFlowView: React.FC<AdGuruFlowViewProps> = ({
     onOpenMenu: handleOpenMenu,
     onPressBrand: handleExitToHome,
     onOpenSearch: onOpenSearch ?? handleSearch,
+    onOpenNotifications,
     onOpenMyCourses: () => navigateForward('my-courses'),
   };
 
@@ -183,7 +196,6 @@ export const AdGuruFlowView: React.FC<AdGuruFlowViewProps> = ({
         return (
           <AdGuruHubView
             onBack={goBack}
-            onOpenNotifications={onOpenNotifications}
             activeTab={hubTab}
             onChangeTab={setHubTab}
             onSelectItem={handleSelectItem}

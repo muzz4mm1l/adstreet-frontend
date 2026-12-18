@@ -27,6 +27,9 @@ import {
 import { AccountSettingsView, AccountSubRoute } from './AccountSettingsView';
 import { EditProfileView } from './EditProfileView';
 import { LanguageRegionView } from './LanguageRegionView';
+import { MyJobsView } from './MyJobsView';
+import { MyProjectsView } from './MyProjectsView';
+import { MyReviewsView } from './MyReviewsView';
 import { MyProfileView } from './MyProfileView';
 import { NotificationPrefsView } from './NotificationPrefsView';
 import { PrivacySettingsView } from './PrivacySettingsView';
@@ -37,6 +40,13 @@ interface AccountFlowViewProps {
   onOpenSearch?: () => void;
   onOpenNotifications?: () => void;
   onLogoutComplete?: () => void;
+  /** My Profile "View all" shortcuts (handled by the app shell). */
+  onOpenListings?: () => void;
+  onOpenJobs?: () => void;
+  /** Opens one AdTalent job (from the My Jobs page). */
+  onOpenJob?: (jobId: string) => void;
+  onOpenProposals?: () => void;
+  onOpenWallet?: () => void;
   renderPreviousScreen?: () => React.ReactNode;
 }
 
@@ -57,6 +67,11 @@ export const AccountFlowView: React.FC<AccountFlowViewProps> = ({
   onOpenSearch,
   onOpenNotifications,
   onLogoutComplete,
+  onOpenListings,
+  onOpenJobs,
+  onOpenJob,
+  onOpenProposals,
+  onOpenWallet,
   renderPreviousScreen,
 }) => {
   const theme = useAppTheme();
@@ -157,6 +172,30 @@ export const AccountFlowView: React.FC<AccountFlowViewProps> = ({
           <MyProfileView
             {...commonActions}
             onOpenSettings={() => navigateForward('settings')}
+            onOpenListings={onOpenListings}
+            onOpenJobs={() => navigateForward('my-jobs')}
+            onOpenProposals={() => navigateForward('my-projects')}
+            onOpenWallet={onOpenWallet}
+            onOpenReviews={() => navigateForward('my-reviews')}
+            onOpenPrivacy={() => navigateForward('privacy')}
+          />
+        );
+      case 'my-reviews':
+        return <MyReviewsView {...commonActions} />;
+      case 'my-jobs':
+        return (
+          <MyJobsView
+            {...commonActions}
+            onOpenJob={onOpenJob}
+            onBrowseJobs={onOpenJobs}
+          />
+        );
+      case 'my-projects':
+        return (
+          <MyProjectsView
+            {...commonActions}
+            onOpenProject={onOpenProposals}
+            onBrowseJobs={onOpenJobs}
           />
         );
       case 'edit-profile':

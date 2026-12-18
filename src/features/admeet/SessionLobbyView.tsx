@@ -7,6 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { iosShadow, BrandColors, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -36,6 +37,7 @@ interface SessionLobbyViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 325:1978 — Session Info Card, Verified Host Profile, Notification Reminder Toggle, Buy Ticket / Join Room. */
@@ -48,6 +50,7 @@ export const SessionLobbyView: React.FC<SessionLobbyViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
@@ -82,6 +85,7 @@ export const SessionLobbyView: React.FC<SessionLobbyViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
           onPressRightPill={onOpenTickets}
           rightPillLabel="My Tickets">
           <EventSummaryMiniCard
@@ -163,6 +167,7 @@ export const SessionLobbyView: React.FC<SessionLobbyViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
     </View>
   );
@@ -255,7 +260,7 @@ const createStyles = (t: AppTheme) =>
       fontFamily: SwitzerFonts.medium,
     },
     buyBtn: {
-      height: 50,
+      minHeight: 50,
       borderRadius: 16,
       backgroundColor: ADMEET_PALETTE.accentRed,
       alignItems: 'center',
@@ -273,7 +278,7 @@ const createStyles = (t: AppTheme) =>
       color: '#FFFFFF',
     },
     liveRoomBtn: {
-      height: 46,
+      minHeight: 46,
       borderRadius: 14,
       backgroundColor: t.surface,
       borderWidth: 1,

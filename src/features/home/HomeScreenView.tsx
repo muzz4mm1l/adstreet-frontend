@@ -5,7 +5,6 @@ import {
   ScrollView,
   Dimensions,
   Platform,
-  TouchableOpacity,
   Alert,
   FlatList,
   NativeSyntheticEvent,
@@ -34,6 +33,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { GlassSurface } from '@/components/ui/GlassSurface';
 import { HapticPressable } from '@/components/ui/HapticPressable';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { SwipeBackContainer } from '@/components/navigation/SwipeBackContainer';
 import { HomeMenu, HomeMenuItem } from './HomeMenu';
 import { setHomeMenuOpen } from '@/store/homeMenu';
@@ -63,12 +63,13 @@ import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { RolePickerSheet } from './RolePickerSheet';
 
 /** Categories that are not available yet get the animated lock overlay. */
 // Locks are switched off for now, so every category counts as unlocked. To bring the locks back,
 // restore the list below and un-comment the <LockedOverlay /> block and its import.
 // const UNLOCKED_CATEGORIES: readonly string[] = ['adbazaar', 'adleaks'];
-const UNLOCKED_CATEGORIES: readonly string[] = ['adbazaar', 'adleaks', 'adbooks', 'admeet', 'adguru', 'adread', 'adpro'];
+const UNLOCKED_CATEGORIES: readonly string[] = ['adbazaar', 'adleaks', 'adbooks', 'admeet', 'adguru', 'adread', 'adtalent', 'adpro'];
 const COMPACT_AT = 230; // scroll offset where the slim sticky bar takes over from the header
 const TOP_BUTTON_AT = 700;
 const CARD_GAP = 8;
@@ -81,7 +82,8 @@ const CARD_ASPECT: Record<string, number> = {
   admeet: 1.73,
   adguru: 1.72,
   adread: 1.72,
-  adpro: 3.657,
+  adtalent: 1.72,
+  adpro: 1.72,
 };
 const cardWidth = () => Math.floor((Dimensions.get('window').width - 20 * 2 - CARD_GAP) / 2);
 
@@ -125,7 +127,7 @@ export interface CategoryCardData {
   subtitle: string;
   bgColor: string;
   badgeTextColor: string;
-  type: 'adbazaar' | 'adleaks' | 'adbooks' | 'admeet' | 'adguru' | 'adread' | 'adpro';
+  type: 'adbazaar' | 'adleaks' | 'adbooks' | 'admeet' | 'adguru' | 'adread' | 'adtalent' | 'adpro';
 }
 
 const CATEGORIES: CategoryCardData[] = [
@@ -176,6 +178,14 @@ const CATEGORIES: CategoryCardData[] = [
     bgColor: '#82151A',
     badgeTextColor: '#82151A',
     type: 'adread',
+  },
+  {
+    id: 'adtalent',
+    name: 'ADTALENT',
+    subtitle: 'Jobs & Careers in Advertising',
+    bgColor: '#2557D6',
+    badgeTextColor: '#2557D6',
+    type: 'adtalent',
   },
   {
     id: 'adpro',
@@ -268,6 +278,10 @@ interface HomeScreenViewProps {
   onOpenAdBazaar?: () => void;
   /** Opens global AdLeaks page from Home shelf or Global Search. */
   onOpenAdLeaks?: () => void;
+  /** Opens a specific item (course, event, story) in its module from a Home card. */
+  /** What shows underneath the '+' flow's first screen while it slides back (default: this Home tab). */
+  renderAddRootPrevious?: () => React.ReactNode;
+  onOpenItem?: (module: 'adguru' | 'admeet' | 'adleaks' | 'adread', id: string) => void;
   /** Opens My Wallet / Buy AdCoins when tapping the header coin pill. */
   onOpenWallet?: () => void;
 }
@@ -293,6 +307,8 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
   onPressJob,
   onOpenAdBazaar,
   onOpenAdLeaks,
+  onOpenItem,
+  renderAddRootPrevious,
   onOpenWallet,
 }) => {
   const styles = useThemedStyles(createStyles);
@@ -349,6 +365,15 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
     setLockPings((prev) => ({ ...prev, [cat.id]: (prev[cat.id] ?? 0) + 1 }));
   };
 
+  /** Opens a module (AdBazaar, AdBooks, ...) from a Home section. */
+  const openModule = (type: CategoryCardData['type']) => {
+    const cat = CATEGORIES.find((c) => c.type === type);
+    if (cat) onSelectCategory?.(cat);
+  };
+  const joinAudience = (id: string) =>
+    openModule(id === 'pro' ? 'adtalent' : id === 'company' ? 'adbooks' : 'adguru');
+
+  const [rolePickerOpen, setRolePickerOpen] = useState(false);
   const openMenu = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
     setMenuOpen(true);
@@ -603,7 +628,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                   <Animated.View
                     key={cat.id}
                     entering={FadeInDown.duration(400).delay(idx * 60)}
-                    style={cat.type === 'adpro' ? styles.cardWrapperWide : styles.cardWrapper}>
+                    style={styles.cardWrapper}>
                     <HapticPressable
                       haptic={UNLOCKED_CATEGORIES.includes(cat.type) ? 'light' : 'none'}
                       borderRadius={CARD_RADIUS}
@@ -612,7 +637,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                       accessibilityLabel={`${cat.name} - ${cat.subtitle}${UNLOCKED_CATEGORIES.includes(cat.type) ? '' : ', locked'
                         }`}
                       style={[
-                        cat.type === 'adpro' ? styles.categoryCardWide : styles.categoryCard,
+                        styles.categoryCard,
                         { aspectRatio: CARD_ASPECT[cat.type], backgroundColor: cat.bgColor },
                       ]}>
                       {cat.type === 'adbazaar' ? (
@@ -643,8 +668,30 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                           style={StyleSheet.absoluteFill}
                           contentFit="cover"
                         />
+                      ) : cat.type === 'adtalent' ? (
+                        // ADTALENT compact card: brand-blue gradient, centered wordmark badge + tagline
+                        <>
+                          <LinearGradient
+                            colors={['#2E63E8', '#173A9E']}
+                            start={{ x: 0, y: 1 }}
+                            end={{ x: 1, y: 0 }}
+                            style={StyleSheet.absoluteFill}
+                          />
+                          <View style={styles.talentRingLarge} />
+                          <View style={styles.talentRingSmall} />
+                          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, gap: 6 }}>
+                            <View style={styles.categoryBadge}>
+                              <Text style={[styles.categoryBadgeText, { color: cat.badgeTextColor }]}>
+                                {cat.name}
+                              </Text>
+                            </View>
+                            <Text style={[styles.cardSubtitle, styles.talentSubtitle, { textAlign: 'center' }]} numberOfLines={2}>
+                              {cat.subtitle}
+                            </Text>
+                          </View>
+                        </>
                       ) : cat.type === 'adpro' ? (
-                        // Full-width ADPRO SERVICES banner card (logo + tagline artwork)
+                        // Compact 2-column ADPRO SERVICES card using the original artwork
                         <Image
                           source={require('@/assets/images/categories/adpro-card.webp')}
                           style={StyleSheet.absoluteFill}
@@ -712,27 +759,42 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                     onPressItem={() => onOpenAdLeaks?.()}
                   />
                   <SectionDivider />
-                  <HomeShelf title="Featured Listings" items={FEATURED_LISTINGS} />
+                  <HomeShelf
+                    title="Featured Listings"
+                    items={FEATURED_LISTINGS}
+                    onPressItem={() => openModule('adbazaar')}
+                  />
 
                   <SectionDivider />
-                  <BuiltForEveryone />
+                  <BuiltForEveryone onJoin={joinAudience} />
                   <SectionDivider />
-                  <EventBanner />
-                  <OpportunitiesSection />
+                  <EventBanner onPress={() => openModule('admeet')} />
+                  <OpportunitiesSection onViewAll={onOpenAdBazaar} onOpen={onPressJob} />
                   <SectionDivider />
-                  <GurusSection />
+                  <GurusSection onViewAll={() => openModule('adguru')} onBook={(g) => (onOpenItem ? onOpenItem('adguru', g.id) : openModule('adguru'))} />
                   <SectionDivider />
-                  <HappeningSection />
+                  <HappeningSection onReadMore={() => openModule('adleaks')} onOpen={(n) => (onOpenItem ? onOpenItem('adleaks', n.id) : openModule('adleaks'))} />
                   <SectionDivider />
-                  <ComingUpSection />
+                  <ComingUpSection onSeeAll={() => openModule('admeet')} onRegister={(e) => (onOpenItem ? onOpenItem('admeet', e.id) : openModule('admeet'))} />
                   <SectionDivider />
-                  <SessionsSection />
+                  <SessionsSection onBrowseAll={() => openModule('adread')} onPlay={(s) => (onOpenItem ? onOpenItem('adread', s.id) : openModule('adread'))} />
                   <SectionDivider />
-                  <JoinCta />
+                  <JoinCta onPress={() => setRolePickerOpen(true)} />
                 </>
               )}
             </View>
+            <PoweredBy />
           </Animated.ScrollView>
+
+          <RolePickerSheet
+            visible={rolePickerOpen}
+            onClose={() => setRolePickerOpen(false)}
+            onPick={(target) => {
+              setRolePickerOpen(false);
+              // Let the sheet slide out before the module opens.
+              setTimeout(() => openModule(target), 260);
+            }}
+          />
 
           {/* Slim sticky bar (collapsed header) */}
           <Animated.View
@@ -746,32 +808,36 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
               style={StyleSheet.absoluteFill}
             />
             <View style={styles.compactRow}>
-              <TouchableOpacity
+              <HapticPressable
                 onPress={openMenu}
-                activeOpacity={0.75}
                 accessibilityRole="button"
                 accessibilityLabel="Open menu"
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 style={styles.compactIcon}>
                 <Ionicons name="menu" size={22} color="#FFFFFF" />
-              </TouchableOpacity>
-              <View style={styles.compactBrand}>
+              </HapticPressable>
+              {/* Same badge as the full header: white pill, wordmark, emblem overlapping its left edge. */}
+              <View style={styles.brandBadge}>
+                <View style={[styles.brandPill, { height: 22 }]}>
+                  <Text numberOfLines={1} style={[styles.brandText, { fontSize: 12.5, letterSpacing: 2.2 }]}>
+                    <Text style={styles.brandTextAd}>AD</Text>
+                    <Text style={styles.brandTextStreet}>STREET</Text>
+                  </Text>
+                </View>
                 <Image
                   source={require('@/assets/images/splash-logo-clean.png')}
-                  style={styles.compactEmblem}
+                  style={styles.brandEmblem}
                   contentFit="contain"
                 />
-                <Text style={styles.compactBrandText}>ADSTREET</Text>
               </View>
-              <TouchableOpacity
+              <HapticPressable
                 onPress={openGlobalSearch}
-                activeOpacity={0.75}
                 accessibilityRole="button"
                 accessibilityLabel="Search"
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 style={styles.compactIcon}>
                 <Ionicons name="search" size={20} color="#FFFFFF" />
-              </TouchableOpacity>
+              </HapticPressable>
             </View>
           </Animated.View>
 
@@ -854,6 +920,7 @@ export const HomeScreenView: React.FC<HomeScreenViewProps> = ({
                 initialScreen={listingsRequested ? 'listings' : initialJobStep}
                 resetToken={addTapKey}
                 onClose={() => setActiveTab('home')}
+                renderRootPrevious={renderAddRootPrevious}
                 onOpenMenu={openMenu}
                 onOpenSearch={() => setActiveTab('search')}
                 onOpenNotifications={() => {
@@ -908,7 +975,7 @@ const createStyles = (t: AppTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      height: 40,
+      minHeight: 40,
     },
     compactIcon: {
       width: 38,
@@ -990,7 +1057,7 @@ const createStyles = (t: AppTheme) =>
       borderColor: '#E31E24',
       paddingStart: 22,
       paddingEnd: 9,
-      height: 22,
+      minHeight: 22,
       marginStart: 13,
       justifyContent: 'center',
       ...Shadows.card,
@@ -1030,7 +1097,7 @@ const createStyles = (t: AppTheme) =>
     coinPill: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 36,
+      minHeight: 36,
       backgroundColor: 'rgba(255, 255, 255, 0.1)',
       borderRadius: 14,
       paddingStart: 9,
@@ -1126,6 +1193,44 @@ const createStyles = (t: AppTheme) =>
     cardWrapperWide: {
       width: '100%',
       marginBottom: CARD_GAP,
+    },
+    talentRow: {
+      ...StyleSheet.absoluteFill,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+      gap: 12,
+    },
+    talentText: { flex: 1, alignItems: 'flex-start', gap: 8 },
+    talentSubtitle: { marginTop: 0, textAlign: 'left' },
+    talentIcon: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
+      backgroundColor: 'rgba(255, 255, 255, 0.18)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    talentRingLarge: {
+      position: 'absolute',
+      right: -40,
+      top: -50,
+      width: 170,
+      height: 170,
+      borderRadius: 85,
+      borderWidth: 24,
+      borderColor: 'rgba(255, 255, 255, 0.08)',
+    },
+    talentRingSmall: {
+      position: 'absolute',
+      right: 60,
+      bottom: -40,
+      width: 90,
+      height: 90,
+      borderRadius: 45,
+      borderWidth: 14,
+      borderColor: 'rgba(255, 255, 255, 0.07)',
     },
     categoryCardWide: {
       width: '100%',
@@ -1278,7 +1383,7 @@ const createStyles = (t: AppTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-around',
-      height: 60,
+      minHeight: 60,
       paddingHorizontal: 8,
     },
     tabItem: {

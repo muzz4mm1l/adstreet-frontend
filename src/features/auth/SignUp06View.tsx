@@ -3,7 +3,6 @@ import {
   View,
   StyleSheet,
   Platform,
-  TouchableOpacity,
   Modal,
   FlatList,
 } from 'react-native';
@@ -87,9 +86,8 @@ export const SignUp06View: React.FC<SignUp06ViewProps> = ({
       {/* Form Fields */}
       <View style={styles.formGroup}>
         {/* Service Category Dropdown */}
-        <TouchableOpacity
+        <HapticPressable
           style={[styles.input, styles.dropdownInput]}
-          activeOpacity={0.7}
           onPress={() => setShowCategoryPicker(true)}>
           <Text
             style={[
@@ -103,7 +101,7 @@ export const SignUp06View: React.FC<SignUp06ViewProps> = ({
             size={18}
             color={SurfaceColors.textMuted}
           />
-        </TouchableOpacity>
+        </HapticPressable>
 
         {/* Skills Tag Input Box */}
         <View style={styles.skillsContainer}>
@@ -111,12 +109,12 @@ export const SignUp06View: React.FC<SignUp06ViewProps> = ({
             {skills.map((skill) => (
               <View key={skill} style={styles.skillChip}>
                 <Text style={styles.skillChipText}>{skill}</Text>
-                <TouchableOpacity
+                <HapticPressable
                   onPress={() => onRemoveSkill(skill)}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   style={styles.chipRemoveButton}>
                   <Text style={styles.chipRemoveText}>✕</Text>
-                </TouchableOpacity>
+                </HapticPressable>
               </View>
             ))}
 
@@ -137,12 +135,12 @@ export const SignUp06View: React.FC<SignUp06ViewProps> = ({
           {SUGGESTED_SKILLS.filter((s) => !skills.includes(s))
             .slice(0, 4)
             .map((s) => (
-              <TouchableOpacity
+              <HapticPressable
                 key={s}
                 style={styles.suggestionPill}
                 onPress={() => onAddSkill(s)}>
                 <Text style={styles.suggestionPillText}>+ {s}</Text>
-              </TouchableOpacity>
+              </HapticPressable>
             ))}
         </View>
 
@@ -157,18 +155,18 @@ export const SignUp06View: React.FC<SignUp06ViewProps> = ({
             onChangeText={(val) => onChangeStartingPrice(val.replace('$', ''))}
           />
           <View style={styles.stepperControls}>
-            <TouchableOpacity
+            <HapticPressable
               onPress={() => handlePriceStep(25)}
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
               style={styles.stepperButton}>
               <Ionicons name="chevron-up" size={14} color={SurfaceColors.textSecondary} />
-            </TouchableOpacity>
-            <TouchableOpacity
+            </HapticPressable>
+            <HapticPressable
               onPress={() => handlePriceStep(-25)}
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
               style={styles.stepperButton}>
               <Ionicons name="chevron-down" size={14} color={SurfaceColors.textSecondary} />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
         </View>
       </View>
@@ -203,17 +201,17 @@ export const SignUp06View: React.FC<SignUp06ViewProps> = ({
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Select Service Category</Text>
-              <TouchableOpacity
+              <HapticPressable
                 onPress={() => setShowCategoryPicker(false)}
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
                 <Ionicons name="close" size={22} color={SurfaceColors.textPrimary} />
-              </TouchableOpacity>
+              </HapticPressable>
             </View>
             <FlatList keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
               data={CATEGORIES}
               keyExtractor={(item) => item}
               renderItem={({ item }) => (
-                <TouchableOpacity
+                <HapticPressable
                   style={[
                     styles.categoryOption,
                     category === item && styles.selectedCategoryOption,
@@ -236,7 +234,7 @@ export const SignUp06View: React.FC<SignUp06ViewProps> = ({
                       color={BrandColors.primary}
                     />
                   )}
-                </TouchableOpacity>
+                </HapticPressable>
               )}
             />
           </View>
@@ -340,7 +338,7 @@ const styles = StyleSheet.create({
   },
   skillTextInput: {
     minWidth: 80,
-    height: 32,
+    minHeight: 32,
     fontSize: 14,
     color: SurfaceColors.textPrimary,
   },
@@ -381,7 +379,7 @@ const styles = StyleSheet.create({
     padding: 2,
   },
   continueButton: {
-    height: 52,
+    minHeight: 52,
     backgroundColor: BrandColors.primary,
     borderRadius: Radii.pill,
     alignItems: 'center',

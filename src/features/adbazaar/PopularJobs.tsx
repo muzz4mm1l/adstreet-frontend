@@ -159,7 +159,7 @@ const JobCard: React.FC<{ job: JobListing; onPress: () => void }> = ({ job, onPr
           {job.title}
         </Text>
         <View style={styles.categoryPill}>
-          <Text style={styles.categoryText} numberOfLines={1}>
+          <Text style={styles.categoryText} numberOfLines={2}>
             {job.category}
           </Text>
         </View>

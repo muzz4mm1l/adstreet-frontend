@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -13,6 +12,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { CenterModal } from '@/components/ui/CenterModal';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import {
@@ -54,6 +54,7 @@ interface GuruProfileViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /**
@@ -71,6 +72,7 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const sticky = useStickyBar(120);
@@ -159,6 +161,7 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
           onPressAddCompany={onOpenAddCompany}>
           <View style={styles.heroRow}>
             <GuruAvatarTile guru={guru} size={65} />
@@ -235,24 +238,11 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
                 rateLabel={guru.sessionRateLabel}
               />
 
-              {/* Career History Header + Edit Button */}
+              {/* Career History Header */}
               <View style={styles.sectionHeaderRow}>
                 <Text maxFontSizeMultiplier={1.25} style={styles.sectionTitle}>
                   Career History
                 </Text>
-                <HapticPressable
-                  haptic="light"
-                  scaleTo={0.92}
-                  borderRadius={10}
-                  onPress={() => {
-                    setCareerDraft(guru.careerHistory);
-                    setEditCareerOpen(true);
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Edit career history"
-                  style={styles.pencilBtn}>
-                  <Ionicons name="pencil-outline" size={16} color={BrandColors.primary} />
-                </HapticPressable>
               </View>
 
               <Text
@@ -278,21 +268,11 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
                 />
               </HapticPressable>
 
-              {/* Achievements Header + Edit Button */}
+              {/* Achievements Header */}
               <View style={styles.sectionHeaderRow}>
                 <Text maxFontSizeMultiplier={1.25} style={styles.sectionTitle}>
                   Achievements
                 </Text>
-                <HapticPressable
-                  haptic="light"
-                  scaleTo={0.92}
-                  borderRadius={10}
-                  onPress={() => setAddAchOpen(true)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Add achievement"
-                  style={styles.pencilBtn}>
-                  <Ionicons name="pencil-outline" size={16} color={BrandColors.primary} />
-                </HapticPressable>
               </View>
 
               <View style={styles.achList}>
@@ -403,7 +383,7 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
                     <Text
                       maxFontSizeMultiplier={1.2}
                       style={styles.portfolioCaption}
-                      numberOfLines={1}>
+                      numberOfLines={2}>
                       {pf.title}
                     </Text>
                   </HapticPressable>
@@ -412,6 +392,7 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
             </Animated.View>
           )}
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
 
       {/* Figma 304:4421 — Portfolio Detail Modal */}
@@ -428,13 +409,13 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
                 numberOfLines={1}>
                 {activePortfolio.title}
               </Text>
-              <TouchableOpacity
+              <HapticPressable
                 onPress={() => setActivePortfolio(null)}
                 hitSlop={10}
                 accessibilityRole="button"
                 accessibilityLabel="Close preview">
                 <Ionicons name="close" size={22} color={theme.textSecondary} />
-              </TouchableOpacity>
+              </HapticPressable>
             </View>
 
             <View style={styles.portfolioPreviewFrame}>
@@ -465,13 +446,13 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
                 Career History
               </Text>
             </View>
-            <TouchableOpacity
+            <HapticPressable
               onPress={() => setEditCareerOpen(false)}
               hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel="Close editor">
               <Ionicons name="close" size={22} color={theme.textSecondary} />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
 
           <TextInput
@@ -505,9 +486,9 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
             <Text maxFontSizeMultiplier={1.2} style={styles.modalHeading}>
               Add Project
             </Text>
-            <TouchableOpacity onPress={() => setAddProjectOpen(false)} hitSlop={10}>
+            <HapticPressable onPress={() => setAddProjectOpen(false)} hitSlop={10}>
               <Ionicons name="close" size={22} color={theme.textSecondary} />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
           <TextInput
             value={projectTitle}
@@ -544,9 +525,9 @@ export const GuruProfileView: React.FC<GuruProfileViewProps> = ({
             <Text maxFontSizeMultiplier={1.2} style={styles.modalHeading}>
               Add Achievement
             </Text>
-            <TouchableOpacity onPress={() => setAddAchOpen(false)} hitSlop={10}>
+            <HapticPressable onPress={() => setAddAchOpen(false)} hitSlop={10}>
               <Ionicons name="close" size={22} color={theme.textSecondary} />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
           <TextInput
             value={achTitle}
@@ -633,7 +614,7 @@ const createStyles = (t: AppTheme) =>
       marginTop: 8,
     },
     bookBtn: {
-      height: 46,
+      minHeight: 46,
       borderRadius: 14,
       backgroundColor: ADBOOKS_PALETTE.accentRed,
       alignItems: 'center',
@@ -661,7 +642,7 @@ const createStyles = (t: AppTheme) =>
     },
     tabPill: {
       flex: 1,
-      height: 36,
+      minHeight: 36,
       borderRadius: 9,
       alignItems: 'center',
       justifyContent: 'center',
@@ -847,7 +828,7 @@ const createStyles = (t: AppTheme) =>
       color: t.textSecondary,
     },
     singleInput: {
-      height: 44,
+      minHeight: 44,
       borderRadius: 12,
       backgroundColor: t.surfaceAlt,
       borderWidth: 1,
@@ -869,7 +850,7 @@ const createStyles = (t: AppTheme) =>
       textAlignVertical: 'top',
     },
     saveModalBtn: {
-      height: 46,
+      minHeight: 46,
       borderRadius: 14,
       backgroundColor: ADBOOKS_PALETTE.accentRed,
       alignItems: 'center',

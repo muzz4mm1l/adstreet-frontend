@@ -228,7 +228,7 @@ const createStyles = (t: AppTheme) =>
     },
     cancelBtn: {
       flex: 1,
-      height: 54,
+      minHeight: 54,
       borderRadius: Radii.lg,
       borderWidth: 1,
       borderColor: BrandColors.primary,
@@ -243,7 +243,7 @@ const createStyles = (t: AppTheme) =>
     },
     confirmBtn: {
       flex: 1,
-      height: 54,
+      minHeight: 54,
       borderRadius: Radii.lg,
       backgroundColor: BrandColors.primary,
       alignItems: 'center',

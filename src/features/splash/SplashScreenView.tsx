@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import {
   StyleSheet,
-  TouchableOpacity,
   useWindowDimensions,
   View,
   Platform,
@@ -24,6 +23,7 @@ import { GradientBackground } from '@/components/common/GradientBackground';
 import { AnimationPresets } from '@/constants/theme';
 import { playSound, preloadSounds } from '@/store/sound';
 import { SwitzerFonts } from '@/constants/typography';
+import { HapticPressable } from '@/components/ui/HapticPressable';
 
 const TRACK_WIDTH = 200;
 const LOADING_DURATION_MS = 1500; // 1.5s loading (0-100%)
@@ -227,9 +227,8 @@ export const SplashScreenView: React.FC<SplashScreenViewProps> = ({
         <StatusBar style="light" />
 
         {/* Tap anywhere to skip loading and immediately start lift & spin */}
-        <TouchableOpacity
+        <HapticPressable
           style={styles.touchable}
-          activeOpacity={1}
           onPress={() => startSequenceTransition()}>
           <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
             {/* 1. Header spacer matching Onboarding's ProgressBar height exactly */}
@@ -280,7 +279,7 @@ export const SplashScreenView: React.FC<SplashScreenViewProps> = ({
             {/* 3. Bottom Spacer matching Onboarding's CTA section height */}
             <View style={[styles.bottomSpacer, { height: 54 + bottomPadding }]} />
           </SafeAreaView>
-        </TouchableOpacity>
+        </HapticPressable>
       </View>
     </View>
   );

@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow, BrandColors, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
@@ -23,6 +24,7 @@ interface CompanyDetailViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 220:365 — Company Detail (Hero Logo + Contact Details + About Company). */
@@ -33,6 +35,7 @@ export const CompanyDetailView: React.FC<CompanyDetailViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const sticky = useStickyBar(120);
@@ -58,6 +61,7 @@ export const CompanyDetailView: React.FC<CompanyDetailViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
           onPressAddCompany={onOpenAddCompany}>
           <View style={styles.companyHeroRow}>
             <CompanyLogoTile company={company} size={65} />
@@ -141,6 +145,7 @@ export const CompanyDetailView: React.FC<CompanyDetailViewProps> = ({
             ))}
           </View>
         </Animated.View>
+        <PoweredBy />
       </Animated.ScrollView>
     </View>
   );
@@ -217,7 +222,7 @@ const createStyles = (t: AppTheme) =>
     infoValueAddress: {
       flex: 1,
       fontSize: 15,
-      lineHeight: 20,
+      lineHeight: 22,
       color: t.text,
       textAlign: 'right',
     },

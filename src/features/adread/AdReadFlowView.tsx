@@ -29,6 +29,8 @@ export type AdReadStep = 'hub' | 'player' | 'thread';
 interface AdReadFlowViewProps {
   onOpenNotifications?: () => void;
   initialStep?: AdReadStep;
+  /** Opens straight on this episode (used by Home deep links). */
+  initialEpisodeId?: string;
   onBack: () => void;
   onStepChange?: (step: AdReadStep) => void;
   onOpenSearch?: () => void;
@@ -41,6 +43,7 @@ interface AdReadFlowViewProps {
  */
 export const AdReadFlowView: React.FC<AdReadFlowViewProps> = ({
   initialStep = 'hub',
+  initialEpisodeId,
   onBack,
   onOpenNotifications,
   onStepChange,
@@ -58,7 +61,9 @@ export const AdReadFlowView: React.FC<AdReadFlowViewProps> = ({
   const [instant, setInstant] = useState(false);
   const exitingRef = useRef(false);
 
-  const [selectedEpisodeId, setSelectedEpisodeId] = useState<string>(episodes[0].id);
+  const [selectedEpisodeId, setSelectedEpisodeId] = useState<string>(
+    episodes.find((e) => e.id === initialEpisodeId)?.id ?? episodes[0].id,
+  );
   const [companyModalOpen, setCompanyModalOpen] = useState(false);
 
   const selectedEpisode =
@@ -192,10 +197,9 @@ export const AdReadFlowView: React.FC<AdReadFlowViewProps> = ({
     }
   };
 
-  const renderUnderneath = () => {
-    if (previousStep) return renderStepNode(previousStep);
-    return renderPreviousScreen?.();
-  };
+  // Under the sliding page: the previous step, or Home when leaving the module.
+  const renderUnderneath = () =>
+    previousStep && !exitingRef.current ? renderStepNode(previousStep) : renderPreviousScreen?.();
 
   const enteringAnim = instant
     ? undefined
@@ -216,30 +220,29 @@ export const AdReadFlowView: React.FC<AdReadFlowViewProps> = ({
   const bg = theme.scheme === 'dark' ? theme.canvas : ADREAD_PALETTE.lightCanvas;
 
   return (
-    <View style={[styles.container, { backgroundColor: bg }]}>
-      <ScreenStatusBar style={theme.statusBar} />
-      <SwipeBackContainer
-        ref={swipeBackRef}
-        enabled
-        onBack={handleContainerBack}
-        resetKey={`${step}-${history.length}`}
-        backgroundColor={bg}
-        renderPrevious={renderUnderneath}
-        previousMounted={!previousStep}>
+    <SwipeBackContainer
+      ref={swipeBackRef}
+      onBack={handleContainerBack}
+      resetKey={`${step}-${history.length}`}
+      backgroundColor={bg}
+      renderPrevious={renderUnderneath}
+      previousMounted={!previousStep}>
+      <View style={[styles.container, { backgroundColor: bg }]}>
+        <ScreenStatusBar style={theme.statusBar} />
         <Animated.View
-          key={step}
+          key={`adread-${step}`}
           entering={enteringAnim}
           exiting={exitingAnim}
           style={styles.container}>
           {renderStepNode(step)}
         </Animated.View>
-      </SwipeBackContainer>
-
-      <AddCompanyModal
-        visible={companyModalOpen}
-        onClose={() => setCompanyModalOpen(false)}
-      />
-    </View>
+  
+        <AddCompanyModal
+          visible={companyModalOpen}
+          onClose={() => setCompanyModalOpen(false)}
+        />
+      </View>
+    </SwipeBackContainer>
   );
 };
 

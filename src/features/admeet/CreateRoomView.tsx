@@ -4,7 +4,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -16,6 +15,7 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -38,6 +38,7 @@ interface CreateRoomViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 332:2550 — Create Live Audio/Video Room Form. */
@@ -47,6 +48,7 @@ export const CreateRoomView: React.FC<CreateRoomViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
@@ -123,6 +125,7 @@ export const CreateRoomView: React.FC<CreateRoomViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
           title="Create Room"
         />
 
@@ -168,13 +171,13 @@ export const CreateRoomView: React.FC<CreateRoomViewProps> = ({
                 <Text maxFontSizeMultiplier={1.15} style={styles.hostChipName}>
                   {hostName}
                 </Text>
-                <TouchableOpacity
+                <HapticPressable
                   onPress={() => removeHost(hostName)}
                   hitSlop={6}
                   accessibilityRole="button"
                   accessibilityLabel={`Remove ${hostName}`}>
                   <Ionicons name="close" size={14} color={BrandColors.primary} />
-                </TouchableOpacity>
+                </HapticPressable>
               </View>
             ))}
           </View>
@@ -214,9 +217,8 @@ export const CreateRoomView: React.FC<CreateRoomViewProps> = ({
               {TIERS.map((tierOpt) => {
                 const active = roomTier === tierOpt;
                 return (
-                  <TouchableOpacity
+                  <HapticPressable
                     key={tierOpt}
-                    activeOpacity={0.8}
                     onPress={() => {
                       Haptics.selectionAsync().catch(() => {});
                       setRoomTier(tierOpt);
@@ -228,7 +230,7 @@ export const CreateRoomView: React.FC<CreateRoomViewProps> = ({
                       style={[styles.tierChipText, active && styles.tierChipTextActive]}>
                       {tierOpt}
                     </Text>
-                  </TouchableOpacity>
+                  </HapticPressable>
                 );
               })}
             </Animated.View>
@@ -245,6 +247,7 @@ export const CreateRoomView: React.FC<CreateRoomViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
     </KeyboardAvoidingView>
   );
@@ -295,7 +298,7 @@ const createStyles = (t: AppTheme) =>
       color: t.textSecondary,
     },
     pillInput: {
-      height: 46,
+      minHeight: 46,
       borderRadius: Radii.pill,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
       borderWidth: 1,
@@ -337,7 +340,7 @@ const createStyles = (t: AppTheme) =>
     dateRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 46,
+      minHeight: 46,
       borderRadius: Radii.pill,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
       borderWidth: 1,
@@ -352,7 +355,7 @@ const createStyles = (t: AppTheme) =>
       paddingVertical: 0,
     },
     tierRow: {
-      height: 46,
+      minHeight: 46,
       borderRadius: Radii.pill,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
       borderWidth: 1,
@@ -397,7 +400,7 @@ const createStyles = (t: AppTheme) =>
       color: BrandColors.primary,
     },
     createBtn: {
-      height: 50,
+      minHeight: 50,
       borderRadius: 16,
       backgroundColor: ADMEET_PALETTE.accentRed,
       alignItems: 'center',

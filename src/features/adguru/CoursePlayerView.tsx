@@ -8,6 +8,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
@@ -31,6 +32,7 @@ interface CoursePlayerViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 253:2717 — Enrolled Course Player with video preview, progress bar & accordion Lessons. */
@@ -41,6 +43,7 @@ export const CoursePlayerView: React.FC<CoursePlayerViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const sticky = useStickyBar(120);
@@ -101,6 +104,7 @@ export const CoursePlayerView: React.FC<CoursePlayerViewProps> = ({
         onOpenMenu={onOpenMenu}
         onPressBrand={onPressBrand}
         onOpenSearch={onOpenSearch}
+        onOpenNotifications={onOpenNotifications}
         onPressRightPill={onOpenMyCourses}
         rightPillLabel="My Courses"
         badgeRight={
@@ -160,10 +164,10 @@ export const CoursePlayerView: React.FC<CoursePlayerViewProps> = ({
 
           {activeLesson && (
             <View style={styles.nowPlayingBar}>
-              <Text style={styles.nowPlayingText} numberOfLines={1}>
+              <Text style={styles.nowPlayingText} numberOfLines={2}>
                 {playingLessonId ? `Playing: ${activeLesson.title}` : activeLesson.title}
               </Text>
-              <Text style={styles.nowPlayingTime} numberOfLines={1}>
+              <Text style={styles.nowPlayingTime} numberOfLines={2}>
                 {activeLesson.duration}
               </Text>
             </View>
@@ -208,7 +212,7 @@ export const CoursePlayerView: React.FC<CoursePlayerViewProps> = ({
                       size={18}
                       color={lesson.completed ? BrandColors.primary : theme.textMuted}
                     />
-                    <Text style={styles.lessonTitle} numberOfLines={1}>
+                    <Text style={styles.lessonTitle} numberOfLines={2}>
                       {lesson.title}
                     </Text>
                   </View>
@@ -260,6 +264,7 @@ export const CoursePlayerView: React.FC<CoursePlayerViewProps> = ({
             );
           })}
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
     </View>
   );
@@ -272,7 +277,7 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: t.scheme === 'dark' ? t.canvas : ADGURU_PALETTE.lightCanvas,
     },
     completeBtn: {
-      height: 30,
+      minHeight: 30,
       paddingHorizontal: 14,
       borderRadius: 10,
       borderWidth: 1,
@@ -298,7 +303,7 @@ const createStyles = (t: AppTheme) =>
       paddingTop: 8,
     },
     videoCard: {
-      height: 170,
+      minHeight: 170,
       borderRadius: Radii.lg,
       overflow: 'hidden',
       backgroundColor: t.surfaceAlt,

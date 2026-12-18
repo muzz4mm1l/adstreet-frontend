@@ -3,18 +3,28 @@ import {
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Pressable,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  Extrapolation,
+  FadeInDown,
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { PagerDot, usePagerScroll } from '@/components/ui/PagerDots';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
@@ -68,7 +78,7 @@ const InProgressEpisodeCard = memo<InProgressCardProps>(
             <Text
               maxFontSizeMultiplier={1.25}
               style={styles.progressTitle}
-              numberOfLines={1}>
+              numberOfLines={2}>
               {episode.title}
             </Text>
             <TopicTagPill label={episode.topicTag} />
@@ -137,6 +147,41 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
   const carouselPager = usePagerScroll();
   const carouselRef = useRef<FlatList<AdReadEpisode>>(null);
 
+  const searchInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchExpand = useSharedValue(0);
+  const searchFullW = useSharedValue(0);
+  const searchFocus = useSharedValue(0);
+  const searchBoxAnim = useAnimatedStyle(() => ({
+    width: searchFullW.value > 0 ? interpolate(searchExpand.value, [0, 1], [46, searchFullW.value]) : 46,
+    borderColor: searchFocus.value > 0.5 ? 'rgba(236, 32, 41, 0.45)' : theme.border,
+  }));
+  const searchInputAnim = useAnimatedStyle(() => ({
+    opacity: interpolate(searchExpand.value, [0.35, 1], [0, 1], Extrapolation.CLAMP),
+  }));
+  const sectionAnim = useAnimatedStyle(() => ({
+    height: interpolate(searchExpand.value, [0, 1], [48, 108]),
+  }));
+  const chipsAnim = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: interpolate(searchExpand.value, [0, 1], [62, 0]) },
+      { translateY: interpolate(searchExpand.value, [0, 1], [0, 60]) },
+    ],
+  }));
+  const chipsSpacerAnim = useAnimatedStyle(() => ({
+    width: interpolate(searchExpand.value, [0, 1], [0, 8]),
+  }));
+  const openSearch = () => {
+    setSearchOpen(true);
+    searchExpand.value = withTiming(1, { duration: 320, easing: Easing.out(Easing.quad) });
+    setTimeout(() => searchInputRef.current?.focus(), 140);
+  };
+  const closeSearchIfEmpty = () => {
+    if (query.length > 0) return;
+    searchExpand.value = withTiming(0, { duration: 280, easing: Easing.out(Easing.quad) });
+    setSearchOpen(false);
+  };
+
   const filteredEpisodes = useMemo(() => {
     const q = query.trim().toLowerCase();
     return episodes.filter((ep) => {
@@ -177,63 +222,93 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
           accessibilityLabel="AdRead"
           onBack={onBack}
           onOpenNotifications={onOpenNotifications}>
-          <Text maxFontSizeMultiplier={1.2} style={styles.heroTitle}>
-            Marketing Insights And Strategies From Industry Experts
-          </Text>
 
-          <View style={styles.searchBox}>
-            <Ionicons name="search-outline" size={18} color={BrandColors.primary} />
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Search"
-              placeholderTextColor={theme.textMuted}
-              returnKeyType="search"
-              style={styles.searchInput}
-            />
-            {query.length > 0 && (
-              <TouchableOpacity
+        </ModuleBannerHeader>
+
+        {/* Search icon + categories (same UI/animation as AdBazaar) */}
+        <Animated.View
+          style={[styles.searchSection, sectionAnim]}
+          onLayout={(e) => {
+            searchFullW.value = e.nativeEvent.layout.width - 32;
+          }}>
+          <Animated.View style={[styles.chipsLayer, chipsAnim]}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.catRow}>
+              <Animated.View style={chipsSpacerAnim} />
+              {ADREAD_CATEGORY_CHIPS.map((chip) => {
+                const active = selectedCategory === chip.id;
+                return (
+                  <HapticPressable
+                    key={chip.id}
+                    haptic="selection"
+                    scaleTo={0.95}
+                    borderRadius={14}
+                    onPress={() => setSelectedCategory((prev) => (prev === chip.id ? null : chip.id))}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    accessibilityLabel={chip.label}
+                    style={[styles.catChip, active && styles.catChipSelected]}>
+                    <Image source={ADREAD_CHIP_ICONS[chip.iconKey]} style={styles.chipIcon} contentFit="contain" />
+                    <Text maxFontSizeMultiplier={1.3} style={styles.catLabel}>
+                      {chip.label}
+                    </Text>
+                  </HapticPressable>
+                );
+              })}
+            </ScrollView>
+          </Animated.View>
+
+          <Animated.View style={[styles.searchBox, styles.searchBoxFixed, searchBoxAnim]}>
+            <Ionicons name="search-outline" size={17} color={BrandColors.primary} />
+            <Animated.View
+              style={[{ flex: 1, marginLeft: 12 }, searchInputAnim]}
+              pointerEvents={searchOpen ? 'auto' : 'none'}>
+              <TextInput
+                ref={searchInputRef}
+                value={query}
+                onChangeText={setQuery}
+                onFocus={() => {
+                  searchFocus.value = withTiming(1, { duration: 180 });
+                }}
+                onBlur={() => {
+                  searchFocus.value = withTiming(0, { duration: 180 });
+                  closeSearchIfEmpty();
+                }}
+                placeholder="Search"
+                placeholderTextColor={theme.textMuted}
+                style={styles.searchInput}
+                autoCorrect={false}
+                autoComplete="off"
+                returnKeyType="search"
+                underlineColorAndroid="transparent"
+                selectionColor={BrandColors.primary}
+                cursorColor={BrandColors.primary}
+                accessibilityLabel="Search"
+              />
+            </Animated.View>
+            {query.length > 0 ? (
+              <HapticPressable
                 onPress={() => setQuery('')}
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel="Clear search">
-                <Ionicons name="close-circle" size={18} color={theme.textMuted} />
-              </TouchableOpacity>
-            )}
-          </View>
-        </ModuleBannerHeader>
-
-        {/* 4 Category Filter Pills */}
-        <View style={styles.chipsWrap}>
-          {ADREAD_CATEGORY_CHIPS.map((chip) => {
-            const active = selectedCategory === chip.id;
-            return (
-              <HapticPressable
-                key={chip.id}
-                haptic="selection"
-                scaleTo={0.96}
-                borderRadius={14}
-                onPress={() =>
-                  setSelectedCategory((prev) => (prev === chip.id ? null : chip.id))
-                }
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                style={[styles.chipBtn, active && styles.chipBtnActive]}>
-                <Image
-                  source={ADREAD_CHIP_ICONS[chip.iconKey]}
-                  style={styles.chipIcon}
-                  contentFit="contain"
-                />
-                <Text
-                  maxFontSizeMultiplier={1.2}
-                  style={[styles.chipLabel, active && styles.chipLabelActive]}
-                  numberOfLines={1}>
-                  {chip.label}
-                </Text>
+                <Ionicons name="close-circle" size={17} color={theme.textMuted} />
               </HapticPressable>
-            );
-          })}
-        </View>
+            ) : null}
+            {searchOpen ? null : (
+              <Pressable
+                style={StyleSheet.absoluteFill}
+                onPress={openSearch}
+                accessibilityRole="button"
+                accessibilityLabel="Search"
+              />
+            )}
+          </Animated.View>
+        </Animated.View>
+        <View style={{ height: 16 }} />
 
         {/* Featured Episode Card */}
         <View style={styles.sectionPad}>
@@ -260,8 +335,7 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
                       name={featuredEpisode.hostName}
                     />
                   </View>
-                  <TouchableOpacity
-                    activeOpacity={0.8}
+                  <HapticPressable
                     onPress={() => onOpenThread(featuredEpisode)}
                     hitSlop={8}
                     accessibilityRole="button"
@@ -271,7 +345,7 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
                     <Text maxFontSizeMultiplier={1.15} style={styles.threadCornerText}>
                       Q&A
                     </Text>
-                  </TouchableOpacity>
+                  </HapticPressable>
                 </View>
 
                 <View style={styles.featuredHeaderRow}>
@@ -358,6 +432,7 @@ export const AdReadHubView: React.FC<AdReadHubViewProps> = ({
             />
           ))}
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
     </View>
   );
@@ -384,58 +459,52 @@ const createStyles = (t: AppTheme) =>
     searchBox: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 45,
-      borderRadius: 16,
-      paddingHorizontal: 14,
-      gap: 10,
-      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.72)',
+      minHeight: 46,
+      borderRadius: Radii.pill,
+      backgroundColor: t.surface,
       borderWidth: 1,
-      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255,255,255,0.92)',
-      ...iosShadow(Shadows.card),
+      borderColor: t.border,
+      paddingHorizontal: 16,
+      gap: 10,
+      ...Shadows.card,
     },
     searchInput: {
       flex: 1,
+      fontFamily: SwitzerFonts.regular,
       fontSize: 14,
       color: t.text,
       paddingVertical: 0,
+      includeFontPadding: false,
     },
-    chipsWrap: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 8,
-      paddingHorizontal: 16,
-      marginTop: 8,
-      marginBottom: 16,
-    },
-    chipBtn: {
+    searchSection: { paddingHorizontal: 16, marginTop: 14 },
+    chipsLayer: { position: 'absolute', top: 0, left: 0, right: 0 },
+    searchBoxFixed: { position: 'absolute', top: 1, left: 16, paddingHorizontal: 14.5, overflow: 'hidden' },
+    catRow: { paddingEnd: 16 + 62, paddingVertical: 4, gap: 8 },
+    catChip: {
+      minHeight: 40,
+      borderRadius: 14,
+      backgroundColor: t.surface,
+      borderWidth: 1,
+      borderColor: t.border,
+      paddingHorizontal: 11,
       flexDirection: 'row',
       alignItems: 'center',
-      height: 40,
-      paddingHorizontal: 12,
-      borderRadius: 14,
       gap: 7,
-      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.78)',
-      borderWidth: 1,
-      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255,255,255,0.92)',
-      ...iosShadow(Shadows.card),
+      ...Shadows.card,
     },
-    chipBtnActive: {
-      backgroundColor: 'rgba(227, 30, 36, 0.10)',
+    catChipSelected: {
       borderColor: BrandColors.primary,
+      backgroundColor: t.scheme === 'dark' ? t.primaryTint : '#FFF2F2',
     },
-    chipIcon: {
-      width: 24,
-      height: 24,
-    },
-    chipLabel: {
+    catLabel: {
       fontFamily: SuisseFonts.worksMedium,
-      fontSize: 15,
+      fontSize: 16,
+      lineHeight: 22,
       letterSpacing: -0.4,
+      includeFontPadding: false,
       color: t.text,
     },
-    chipLabelActive: {
-      color: BrandColors.primary,
-    },
+    chipIcon: { width: 22, height: 22 },
     sectionPad: {
       paddingHorizontal: 16,
     },
@@ -595,7 +664,7 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: ADREAD_PALETTE.accentRed,
     },
     continueBtn: {
-      height: 34,
+      minHeight: 34,
       borderRadius: 10,
       borderWidth: 1,
       borderColor: ADREAD_PALETTE.accentRed,

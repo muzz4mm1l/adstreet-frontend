@@ -4,7 +4,6 @@ import {
   View,
   StyleSheet,
   Platform,
-  TouchableOpacity,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +12,7 @@ import { BrandColors, Radii, Shadows } from '@/constants/theme';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { HapticPressable } from '@/components/ui/HapticPressable';
 
 interface SignUp02ViewProps {
   password: string;
@@ -78,9 +78,8 @@ export const SignUp02View: React.FC<SignUp02ViewProps> = ({
             onChangeText={onChangePassword}
             returnKeyType="next"
           />
-          <TouchableOpacity
+          <HapticPressable
             style={styles.eyeButton}
-            activeOpacity={0.7}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             onPress={() => setShowPassword((prev) => !prev)}>
             <Ionicons
@@ -88,7 +87,7 @@ export const SignUp02View: React.FC<SignUp02ViewProps> = ({
               size={18}
               color={theme.textMuted}
             />
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
 
         {/* Confirm Password Field */}
@@ -115,9 +114,8 @@ export const SignUp02View: React.FC<SignUp02ViewProps> = ({
             returnKeyType="done"
             onSubmitEditing={onSubmit}
           />
-          <TouchableOpacity
+          <HapticPressable
             style={styles.eyeButton}
-            activeOpacity={0.7}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             onPress={() => setShowConfirmPassword((prev) => !prev)}>
             <Ionicons
@@ -125,7 +123,7 @@ export const SignUp02View: React.FC<SignUp02ViewProps> = ({
               size={18}
               color={theme.textMuted}
             />
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
 
         {/* Error Helper Text */}
@@ -149,11 +147,11 @@ export const SignUp02View: React.FC<SignUp02ViewProps> = ({
       {onLogin && (
         <View style={styles.footerRow}>
           <Text style={styles.footerText}>Already have an account? </Text>
-          <TouchableOpacity
+          <HapticPressable
             onPress={onLogin}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
             <Text style={styles.loginLink}>Log in</Text>
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
       )}
     </View>

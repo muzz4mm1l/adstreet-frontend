@@ -1,16 +1,28 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Platform,
+  Pressable,
+  ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  Extrapolation,
+  FadeInDown,
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
@@ -76,6 +88,41 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
   const [selectedChip, setSelectedChip] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
 
+  const searchInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchExpand = useSharedValue(0);
+  const searchFullW = useSharedValue(0);
+  const searchFocus = useSharedValue(0);
+  const searchBoxAnim = useAnimatedStyle(() => ({
+    width: searchFullW.value > 0 ? interpolate(searchExpand.value, [0, 1], [46, searchFullW.value]) : 46,
+    borderColor: searchFocus.value > 0.5 ? 'rgba(236, 32, 41, 0.45)' : theme.border,
+  }));
+  const searchInputAnim = useAnimatedStyle(() => ({
+    opacity: interpolate(searchExpand.value, [0.35, 1], [0, 1], Extrapolation.CLAMP),
+  }));
+  const sectionAnim = useAnimatedStyle(() => ({
+    height: interpolate(searchExpand.value, [0, 1], [48, 108]),
+  }));
+  const chipsAnim = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: interpolate(searchExpand.value, [0, 1], [50, 0]) },
+      { translateY: interpolate(searchExpand.value, [0, 1], [0, 60]) },
+    ],
+  }));
+  const chipsSpacerAnim = useAnimatedStyle(() => ({
+    width: interpolate(searchExpand.value, [0, 1], [0, 8]),
+  }));
+  const openSearch = () => {
+    setSearchOpen(true);
+    searchExpand.value = withTiming(1, { duration: 320, easing: Easing.out(Easing.quad) });
+    setTimeout(() => searchInputRef.current?.focus(), 140);
+  };
+  const closeSearchIfEmpty = () => {
+    if (query.length > 0) return;
+    searchExpand.value = withTiming(0, { duration: 280, easing: Easing.out(Easing.quad) });
+    setSearchOpen(false);
+  };
+
   const visibleItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((item) => {
@@ -109,10 +156,89 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
       />
     </View>
     <View style={styles.headerBelow}>
-      {/* Hero Headline & Segmented Bar */}
-      <Text style={styles.heroTitle}>
-        AdGuru&apos;s advertising training by Market Leaders.
-      </Text>
+      {/* Search icon + categories (same UI/animation as AdBazaar) */}
+      <Animated.View
+        style={[styles.searchSection, sectionAnim]}
+        onLayout={(e) => {
+          searchFullW.value = e.nativeEvent.layout.width;
+        }}>
+        <Animated.View style={[styles.chipsLayer, chipsAnim]}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.catRow}>
+            <Animated.View style={chipsSpacerAnim} />
+            {ADGURU_CATEGORY_CHIPS.map((chip) => {
+              const active = selectedChip === chip.id;
+              return (
+                <HapticPressable
+                  key={chip.id}
+                  haptic="selection"
+                  scaleTo={0.95}
+                  borderRadius={14}
+                  onPress={() => setSelectedChip(active ? null : chip.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={chip.label}
+                  style={[styles.catChipNew, active && styles.catChipNewSelected]}>
+                  <Image source={ADGURU_CHIP_ICONS[chip.assetKey]} style={styles.catChipIcon} contentFit="contain" />
+                  <Text maxFontSizeMultiplier={1.3} style={styles.catLabelNew}>
+                    {chip.label}
+                  </Text>
+                </HapticPressable>
+              );
+            })}
+          </ScrollView>
+        </Animated.View>
+
+        <Animated.View style={[styles.searchBoxNew, styles.searchBoxFixed, searchBoxAnim]}>
+          <Ionicons name="search-outline" size={17} color={BrandColors.primary} />
+          <Animated.View
+            style={[{ flex: 1, marginLeft: 12 }, searchInputAnim]}
+            pointerEvents={searchOpen ? 'auto' : 'none'}>
+            <TextInput
+              ref={searchInputRef}
+              value={query}
+              onChangeText={setQuery}
+              onFocus={() => {
+                searchFocus.value = withTiming(1, { duration: 180 });
+              }}
+              onBlur={() => {
+                searchFocus.value = withTiming(0, { duration: 180 });
+                closeSearchIfEmpty();
+              }}
+              placeholder="Search courses or gurus"
+              placeholderTextColor={theme.textMuted}
+              style={styles.searchInputNew}
+              autoCorrect={false}
+              autoComplete="off"
+              returnKeyType="search"
+              underlineColorAndroid="transparent"
+              selectionColor={BrandColors.primary}
+              cursorColor={BrandColors.primary}
+              accessibilityLabel="Search courses or gurus"
+            />
+          </Animated.View>
+          {query.length > 0 ? (
+            <HapticPressable
+              onPress={() => setQuery('')}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search">
+              <Ionicons name="close-circle" size={17} color={theme.textMuted} />
+            </HapticPressable>
+          ) : null}
+          {searchOpen ? null : (
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={openSearch}
+              accessibilityRole="button"
+              accessibilityLabel="Search courses or gurus"
+            />
+          )}
+        </Animated.View>
+      </Animated.View>
 
       <View style={styles.segmentWrap}>
         {TABS.map((tItem) => {
@@ -153,92 +279,28 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
         </HapticPressable>
       </View>
 
-      {/* Search + Grid/List View Toggle */}
-      <View style={styles.searchRow}>
-        <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={17} color={theme.textMuted} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search courses or gurus"
-            placeholderTextColor={theme.textMuted}
-            returnKeyType="search"
-            style={styles.searchInput}
-          />
-          {query.length > 0 && (
-            <HapticPressable
-              haptic="selection"
-              hitSlop={8}
-              borderRadius={10}
-              onPress={() => setQuery('')}>
-              <Ionicons name="close-circle" size={16} color={theme.textMuted} />
-            </HapticPressable>
-          )}
-        </View>
-
+      <View style={styles.headingRow}>
+        <Text style={[styles.sectionHeading, { flex: 1 }]}>{sectionTitle}</Text>
         <View style={styles.viewToggleWrap}>
-          <HapticPressable
-            haptic="selection"
-            scaleTo={0.92}
-            borderRadius={10}
-            onPress={() => setViewMode('list')}
-            accessibilityRole="button"
-            accessibilityLabel="List view"
-            style={[styles.viewToggleBtn, viewMode === 'list' && styles.viewToggleBtnActive]}>
-            <Ionicons
-              name="list"
-              size={17}
-              color={viewMode === 'list' ? '#FFFFFF' : theme.text}
-            />
-          </HapticPressable>
-          <HapticPressable
-            haptic="selection"
-            scaleTo={0.92}
-            borderRadius={10}
-            onPress={() => setViewMode('grid')}
-            accessibilityRole="button"
-            accessibilityLabel="Grid view"
-            style={[styles.viewToggleBtn, viewMode === 'grid' && styles.viewToggleBtnActive]}>
-            <Ionicons
-              name="grid-outline"
-              size={15}
-              color={viewMode === 'grid' ? '#FFFFFF' : theme.text}
-            />
-          </HapticPressable>
+          {(['list', 'grid'] as const).map((m) => (
+            <HapticPressable
+              key={m}
+              haptic="selection"
+              scaleTo={0.92}
+              borderRadius={10}
+              onPress={() => setViewMode(m)}
+              accessibilityRole="button"
+              accessibilityLabel={m === 'list' ? 'List view' : 'Grid view'}
+              style={[styles.viewToggleBtn, viewMode === m && styles.viewToggleBtnActive]}>
+              <Ionicons
+                name={m === 'list' ? 'list' : 'grid-outline'}
+                size={m === 'list' ? 17 : 15}
+                color={viewMode === m ? '#FFFFFF' : theme.text}
+              />
+            </HapticPressable>
+          ))}
         </View>
       </View>
-
-      {/* Category Chips 2x2 */}
-      <View style={styles.chipsGrid}>
-        {ADGURU_CATEGORY_CHIPS.map((chip) => {
-          const active = selectedChip === chip.id;
-          return (
-            <HapticPressable
-              key={chip.id}
-              haptic="selection"
-              scaleTo={0.96}
-              borderRadius={14}
-              onPress={() => setSelectedChip(active ? null : chip.id)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              style={[styles.catChip, active && styles.catChipActive]}>
-              <Image
-                source={ADGURU_CHIP_ICONS[chip.assetKey]}
-                style={styles.catChipIcon}
-                contentFit="contain"
-              />
-              <Text
-                maxFontSizeMultiplier={1.25}
-                style={[styles.catChipLabel, active && styles.catChipLabelActive]}
-                numberOfLines={1}>
-                {chip.label}
-              </Text>
-            </HapticPressable>
-          );
-        })}
-      </View>
-
-      <Text style={styles.sectionHeading}>{sectionTitle}</Text>
     </View>
     </>
   );
@@ -258,6 +320,7 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
         initialNumToRender={6}
         maxToRenderPerBatch={6}
         windowSize={5}
+        ListFooterComponent={<PoweredBy />}
         contentContainerStyle={[
           styles.listContent,
           { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
@@ -285,7 +348,7 @@ export const AdGuruHubView: React.FC<AdGuruHubViewProps> = ({
                   <Text style={styles.cardTitle} numberOfLines={2}>
                     {item.title}
                   </Text>
-                  <Text style={styles.gridGuru} numberOfLines={1}>
+                  <Text style={styles.gridGuru} numberOfLines={2}>
                     {item.guruName} · {item.priceLabel}
                   </Text>
                 </HapticPressable>
@@ -362,6 +425,55 @@ const createStyles = (t: AppTheme) =>
       gap: 14,
       marginBottom: 14,
     },
+    searchBoxNew: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minHeight: 46,
+      borderRadius: Radii.pill,
+      backgroundColor: t.surface,
+      borderWidth: 1,
+      borderColor: t.border,
+      paddingHorizontal: 16,
+      gap: 10,
+      ...Shadows.card,
+    },
+    searchInputNew: {
+      flex: 1,
+      fontFamily: SwitzerFonts.regular,
+      fontSize: 14,
+      color: t.text,
+      paddingVertical: 0,
+      includeFontPadding: false,
+    },
+    searchSection: { marginTop: 0 },
+    chipsLayer: { position: 'absolute', top: 0, left: 0, right: 0 },
+    searchBoxFixed: { position: 'absolute', top: 1, left: 0, paddingHorizontal: 14.5, overflow: 'hidden' },
+    catRow: { paddingEnd: 16 + 50, paddingVertical: 4, gap: 8 },
+    catChipNew: {
+      minHeight: 40,
+      borderRadius: 14,
+      backgroundColor: t.surface,
+      borderWidth: 1,
+      borderColor: t.border,
+      paddingHorizontal: 11,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 7,
+      ...Shadows.card,
+    },
+    catChipNewSelected: {
+      borderColor: BrandColors.primary,
+      backgroundColor: t.scheme === 'dark' ? t.primaryTint : '#FFF2F2',
+    },
+    catLabelNew: {
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 16,
+      lineHeight: 22,
+      letterSpacing: -0.4,
+      includeFontPadding: false,
+      color: t.text,
+    },
+    headingRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 0 },
     heroTitle: {
       fontFamily: SuisseFonts.worksMedium,
       fontSize: 24,
@@ -406,7 +518,7 @@ const createStyles = (t: AppTheme) =>
     },
     searchBox: {
       flex: 1,
-      height: 45,
+      minHeight: 45,
       borderRadius: 16,
       paddingHorizontal: 14,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255, 255, 255, 0.72)',
@@ -449,7 +561,7 @@ const createStyles = (t: AppTheme) =>
     },
     catChip: {
       width: '48.5%',
-      height: 42,
+      minHeight: 42,
       paddingHorizontal: 10,
       borderRadius: 14,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255, 255, 255, 0.72)',
@@ -516,7 +628,7 @@ const createStyles = (t: AppTheme) =>
     cardTitle: {
       fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
-      lineHeight: 20,
+      lineHeight: 22,
       color: t.text,
     },
     metaRow: {

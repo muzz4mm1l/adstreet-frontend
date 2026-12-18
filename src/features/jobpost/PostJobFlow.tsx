@@ -20,10 +20,13 @@ import { formatValidTillDate } from './CalendarPickerSheet';
 import { JobPreviewView } from './JobPreviewView';
 import { MyListingsView } from './MyListingsView';
 import { PostJobFormView } from './PostJobFormView';
+import { POST_AD_COST } from './PostCostPill';
+import { appToast } from '@/lib/toast';
+import { getAdCoinBalance, spendAdCoins } from '@/features/wallet/walletData';
 import { AdDetailsView } from './AdDetailsView';
 import { ProposalDetailsView } from './ProposalDetailsView';
+import { setPostedJobs, usePostedJobs } from '@/store/postedJobs';
 import {
-  INITIAL_POSTED_JOBS,
   AdProposal,
   JobPostDraft,
   ProposalStatus,
@@ -41,6 +44,8 @@ interface PostJobFlowProps {
   onOpenMenu: () => void;
   onOpenSearch?: () => void;
   onOpenNotifications?: () => void;
+  /** What shows underneath while the first screen slides away (instead of the Home tab). */
+  renderRootPrevious?: () => React.ReactNode;
 }
 
 const createEmptyDraft = (): JobPostDraft => ({
@@ -71,6 +76,7 @@ export const PostJobFlow: React.FC<PostJobFlowProps> = ({
   initialScreen = 'form',
   resetToken,
   onClose,
+  renderRootPrevious,
   onOpenMenu,
   onOpenSearch,
   onOpenNotifications,
@@ -86,7 +92,8 @@ export const PostJobFlow: React.FC<PostJobFlowProps> = ({
   const theme = useAppTheme();
 
   const [draft, setDraft] = useState<JobPostDraft>(createEmptyDraft);
-  const [jobs, setJobs] = useState<PostedJobItem[]>(INITIAL_POSTED_JOBS);
+  const jobs = usePostedJobs();
+  const setJobs = setPostedJobs;
   const [selectedAdId, setSelectedAdId] = useState<string | null>(null);
   const [selectedProposal, setSelectedProposal] = useState<AdProposal | null>(null);
   const [proposalStatuses, setProposalStatuses] = useState<Record<string, ProposalStatus>>({});
@@ -140,6 +147,14 @@ export const PostJobFlow: React.FC<PostJobFlowProps> = ({
   );
 
   const handlePublishJob = useCallback(() => {
+    // Publishing a new ad costs AdCoins (editing an existing one is free).
+    if (!draft.id && !spendAdCoins(POST_AD_COST, `Posted ad: ${draft.title.trim() || 'New ad'}`)) {
+      appToast.warning(
+        'Insufficient AdCoins',
+        `You need ${POST_AD_COST - getAdCoinBalance()} more AdCoins to post this ad. Top up from My Wallet.`,
+      );
+      return;
+    }
     playSound('success');
     const cleanTitle = draft.title.trim() || 'Senior Designer';
     const cleanCompany = draft.company.trim() || 'Grey Advertising';
@@ -343,8 +358,10 @@ export const PostJobFlow: React.FC<PostJobFlowProps> = ({
       onBack={handleContainerBack}
       backgroundColor={theme.canvas}
       resetKey={`${screen}-${history.length}`}
-      previousMounted={!previousKey}
-      renderPrevious={previousKey ? () => renderScreen(previousKey) : () => null}>
+      previousMounted={!previousKey && !renderRootPrevious}
+      renderPrevious={
+        previousKey ? () => renderScreen(previousKey) : (renderRootPrevious ?? (() => null))
+      }>
       <View style={styles.root}>
         <Animated.View
           key={`jobpost-${screen}`}

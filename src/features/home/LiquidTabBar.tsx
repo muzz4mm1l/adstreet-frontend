@@ -20,7 +20,7 @@ import { GlassSurface } from '@/components/ui/GlassSurface';
 import { BrandColors, Shadows } from '@/constants/theme';
 import { useAppTheme } from '@/theme/useAppTheme';
 
-export type HomeTab = 'home' | 'chat' | 'add' | 'notifications' | 'search';
+export type HomeTab = 'home' | 'chat' | 'add' | 'notifications' | 'search' | 'profile';
 
 interface TabDef {
   id: HomeTab;
@@ -38,7 +38,7 @@ const TABS: TabDef[] = [
   { id: 'chat', label: 'Chat', icon: 'chatbubble-ellipses', iconOutline: 'chatbubble-ellipses-outline', svgSource: require('../../../assets/icons/navbar/msg.svg') },
   { id: 'add', label: 'Create' },
   { id: 'notifications', label: 'Notifications', icon: 'notifications', iconOutline: 'notifications-outline', svgSource: require('../../../assets/icons/navbar/bell.svg') },
-  { id: 'search', label: 'Search', icon: 'search', iconOutline: 'search-outline', svgSource: require('../../../assets/icons/navbar/search.svg') },
+  { id: 'profile', label: 'Profile', icon: 'person', iconOutline: 'person-outline', svgSource: require('../../../assets/icons/navbar/profile.svg') },
 ];
 const ADD_INDEX = 2;
 const BAR_HEIGHT = 60;

@@ -13,6 +13,7 @@ import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { JobPostDraft, makeCompanyInitials } from './jobPostData';
 import { JOBPOST_PALETTE, PostJobHeader } from './PostJobHeader';
+import { PostCostPill } from './PostCostPill';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 interface JobPreviewViewProps {
@@ -60,15 +61,18 @@ export const JobPreviewView: React.FC<JobPreviewViewProps> = ({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}>
         <PostJobHeader
-          onMenuOrBack={onOpenMenu}
+          onMenuOrBack={onEdit}
+          showBackInTopNav
           onOpenSearch={onOpenSearch}
           onOpenNotifications={onOpenNotifications}
           showAdBazaarBadge
-          showBackChevronOnBadge
-          onBackChevron={onEdit}>
-          <Text style={styles.screenTitle} accessibilityRole="header">
-            Ad Preview
-          </Text>
+          badgeInTopRow>
+          <View style={styles.titleRow}>
+            <Text style={styles.screenTitle} accessibilityRole="header">
+              Ad Preview
+            </Text>
+            {draft.id ? null : <PostCostPill />}
+          </View>
         </PostJobHeader>
 
         <View style={styles.contentWrap}>
@@ -196,6 +200,12 @@ const createStyles = (t: AppTheme) => {
   return StyleSheet.create({
     root: {
       flex: 1,
+    },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 12,
     },
     screenTitle: {
       fontFamily: SuisseFonts.worksMedium,
@@ -329,7 +339,7 @@ const createStyles = (t: AppTheme) => {
     },
     editBtn: {
       flex: 1,
-      height: 56,
+      minHeight: 56,
       borderRadius: 16,
       borderWidth: 1.2,
       borderColor: JOBPOST_PALETTE.accent,
@@ -349,7 +359,7 @@ const createStyles = (t: AppTheme) => {
     },
     publishBtn: {
       flex: 1,
-      height: 56,
+      minHeight: 56,
       borderRadius: 16,
       backgroundColor: JOBPOST_PALETTE.accent,
       alignItems: 'center',

@@ -7,7 +7,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -28,6 +27,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { BrandColors, Shadows, iosShadow } from '@/constants/theme';
 import { JobListing } from '@/features/adbazaar/PopularJobs';
@@ -211,7 +211,7 @@ const FreelancerCardItem: React.FC<{
         <Text style={styles.freelancerName} numberOfLines={2}>
           {item.name}
         </Text>
-        <Text style={styles.freelancerRole} numberOfLines={1}>
+        <Text style={styles.freelancerRole} numberOfLines={2}>
           {item.role}
         </Text>
       </View>
@@ -461,7 +461,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
                   accessibilityLabel="Search anything"
                 />
                 {query.length > 0 ? (
-                  <TouchableOpacity
+                  <HapticPressable
                     onPress={() => setQuery('')}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     accessibilityRole="button"
@@ -471,7 +471,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
                       size={17}
                       color={isDark ? theme.textMuted : '#9CA3AF'}
                     />
-                  </TouchableOpacity>
+                  </HapticPressable>
                 ) : null}
               </Animated.View>
 
@@ -531,9 +531,9 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
                   .filter(Boolean)
                   .join(' • ')}
               </Text>
-              <TouchableOpacity onPress={clearAllFilters}>
+              <HapticPressable onPress={clearAllFilters}>
                 <Text style={styles.clearFilterText}>Reset</Text>
-              </TouchableOpacity>
+              </HapticPressable>
             </View>
           ) : null}
 
@@ -793,6 +793,7 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
               </View>
             </>
           ) : null}
+          <PoweredBy />
         </Animated.ScrollView>
         <StickyTopBar
           sticky={sticky}
@@ -808,9 +809,9 @@ export const GlobalSearchView: React.FC<GlobalSearchViewProps> = ({
           <View style={styles.sheetHandle} />
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>Filter Search</Text>
-            <TouchableOpacity onPress={clearAllFilters}>
+            <HapticPressable onPress={clearAllFilters}>
               <Text style={styles.clearFilterText}>Reset All</Text>
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
 
           <Text style={styles.sheetSectionLabel}>Location</Text>
@@ -934,7 +935,7 @@ const createStyles = (t: AppTheme) => {
       borderColor: BrandColors.primary,
       paddingStart: 22,
       paddingEnd: 9,
-      height: 22,
+      minHeight: 22,
       marginStart: 13,
       justifyContent: 'center',
       ...Shadows.card,
@@ -969,7 +970,7 @@ const createStyles = (t: AppTheme) => {
     coinPill: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 34,
+      minHeight: 34,
       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(255, 255, 255, 0.55)',
       borderWidth: 1,
       borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.85)',
@@ -1004,7 +1005,7 @@ const createStyles = (t: AppTheme) => {
     },
     searchBox: {
       flex: 1,
-      height: 45,
+      minHeight: 45,
       borderRadius: 16,
       backgroundColor: glassFill,
       borderWidth: 1,
@@ -1049,7 +1050,7 @@ const createStyles = (t: AppTheme) => {
       paddingBottom: 18, // room for the chip shadows (a scroll view clips them)
     },
     chipBtn: {
-      height: 34,
+      minHeight: 34,
       paddingHorizontal: 14,
       borderRadius: 50,
       alignItems: 'center',
@@ -1203,7 +1204,7 @@ const createStyles = (t: AppTheme) => {
     },
     applyBtn: {
       backgroundColor: FIGMA_RED,
-      height: 28,
+      minHeight: 28,
       paddingHorizontal: 14,
       borderRadius: 10,
       alignItems: 'center',
@@ -1327,7 +1328,7 @@ const createStyles = (t: AppTheme) => {
       color: isDark ? t.text : '#3A3A3A',
     },
     viewProfileBtn: {
-      height: 32,
+      minHeight: 32,
       borderRadius: 10,
       backgroundColor: FIGMA_RED,
       alignItems: 'center',
@@ -1478,7 +1479,7 @@ const createStyles = (t: AppTheme) => {
       gap: 8,
     },
     sheetChip: {
-      height: 34,
+      minHeight: 34,
       paddingHorizontal: 14,
       borderRadius: 999,
       alignItems: 'center',
@@ -1505,7 +1506,7 @@ const createStyles = (t: AppTheme) => {
     },
     sheetApplyBtn: {
       backgroundColor: FIGMA_RED,
-      height: 46,
+      minHeight: 46,
       borderRadius: 14,
       alignItems: 'center',
       justifyContent: 'center',

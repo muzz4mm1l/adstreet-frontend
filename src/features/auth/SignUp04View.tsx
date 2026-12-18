@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   continueButton: {
-    height: 52,
+    minHeight: 52,
     backgroundColor: BrandColors.primary,
     borderRadius: Radii.pill,
     alignItems: 'center',

@@ -134,7 +134,7 @@ export const ProfileTypeCard = React.memo(function ProfileTypeCard({
             <Text style={styles.title} numberOfLines={2}>
               {title}
             </Text>
-            <Text style={styles.subtitle} numberOfLines={1}>
+            <Text style={styles.subtitle} numberOfLines={3}>
               {subtitle}
             </Text>
           </View>
@@ -208,14 +208,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 15,
-    lineHeight: 20,
+    lineHeight: 22,
     fontFamily: SwitzerFonts.semibold,
     color: SurfaceColors.textPrimary,
     letterSpacing: -0.1,
   },
   subtitle: {
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 19,
     color: SurfaceColors.textSecondary,
     marginTop: 1,
   },

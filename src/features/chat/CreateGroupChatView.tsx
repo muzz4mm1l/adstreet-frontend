@@ -4,7 +4,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -14,6 +13,7 @@ import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, iosShadow, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
@@ -138,8 +138,7 @@ export const CreateGroupChatView: React.FC<CreateGroupChatViewProps> = ({
               <Ionicons name="chevron-back" size={18} color={theme.text} />
             </HapticPressable>
 
-            <TouchableOpacity
-              activeOpacity={0.8}
+            <HapticPressable
               onPress={onPressBrand}
               accessibilityRole="button"
               accessibilityLabel="AdStreet Home"
@@ -155,7 +154,7 @@ export const CreateGroupChatView: React.FC<CreateGroupChatViewProps> = ({
                 style={styles.brandEmblem}
                 contentFit="contain"
               />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
 
           <HapticPressable
@@ -211,13 +210,13 @@ export const CreateGroupChatView: React.FC<CreateGroupChatViewProps> = ({
               <Text maxFontSizeMultiplier={1.15} style={styles.memberChipName}>
                 {member}
               </Text>
-              <TouchableOpacity
+              <HapticPressable
                 onPress={() => toggleMember(member)}
                 hitSlop={6}
                 accessibilityRole="button"
                 accessibilityLabel={`Remove ${member}`}>
                 <Ionicons name="close" size={14} color={BrandColors.primary} />
-              </TouchableOpacity>
+              </HapticPressable>
             </View>
           ))}
         </View>
@@ -259,6 +258,7 @@ export const CreateGroupChatView: React.FC<CreateGroupChatViewProps> = ({
             Create
           </Text>
         </HapticPressable>
+        <PoweredBy />
       </Animated.ScrollView>
     </KeyboardAvoidingView>
   );
@@ -320,7 +320,7 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 4,
       paddingStart: 10,
       paddingEnd: 8,
-      height: 22,
+      minHeight: 22,
       justifyContent: 'center',
       borderWidth: 1,
       borderColor: 'rgba(227, 30, 36, 0.25)',
@@ -365,7 +365,7 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     pillInput: {
-      height: 46,
+      minHeight: 46,
       borderRadius: Radii.pill,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
       borderWidth: 1,
@@ -437,7 +437,7 @@ const createStyles = (t: AppTheme) =>
       color: t.text,
     },
     createBtn: {
-      height: 50,
+      minHeight: 50,
       borderRadius: 16,
       backgroundColor: CHAT_PALETTE.accentRed,
       alignItems: 'center',

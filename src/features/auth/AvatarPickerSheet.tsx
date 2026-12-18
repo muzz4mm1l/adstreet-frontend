@@ -109,7 +109,7 @@ export const AvatarPickerSheet: React.FC<AvatarPickerSheetProps> = ({
                   {row.title}
                 </Text>
                 {row.subtitle ? (
-                  <Text style={styles.rowSubtitle} numberOfLines={1}>
+                  <Text style={styles.rowSubtitle} numberOfLines={3}>
                     {row.subtitle}
                   </Text>
                 ) : null}
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   },
   rowTitle: {
     fontSize: 15,
-    lineHeight: 20,
+    lineHeight: 22,
     fontFamily: SwitzerFonts.semibold,
     color: SurfaceColors.textPrimary,
   },
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   },
   rowSubtitle: {
     fontSize: 12,
-    lineHeight: 16,
+    lineHeight: 19,
     color: SurfaceColors.textSecondary,
     marginTop: 1,
   },

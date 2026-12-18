@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
@@ -52,15 +53,6 @@ export const LanguageRegionView: React.FC<LanguageRegionViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <AccountProfileHeader
-        rightAction="edit"
-        onBack={onBack}
-        onOpenMenu={onOpenMenu}
-        onOpenSearch={onOpenSearch}
-        onOpenNotifications={onOpenNotifications}
-        onPressEdit={onEditProfile}
-      />
-
       <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         ref={sticky.scrollRef}
         onScroll={sticky.onScroll}
@@ -70,6 +62,18 @@ export const LanguageRegionView: React.FC<LanguageRegionViewProps> = ({
           styles.scrollContent,
           { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
         ]}>
+        {/* Header scrolls away with the page; the slim sticky bar takes over */}
+        <View style={styles.headerBleed}>
+          <AccountProfileHeader
+          rightAction="edit"
+          onBack={onBack}
+          onOpenMenu={onOpenMenu}
+          onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
+          onPressEdit={onEditProfile}
+          />
+        </View>
+
         <View style={styles.sectionHeaderRow}>
           <Text style={styles.sectionTitle}>Languages</Text>
 
@@ -126,7 +130,7 @@ export const LanguageRegionView: React.FC<LanguageRegionViewProps> = ({
             accessibilityRole="button"
             accessibilityLabel={`Region: ${activeRegion.city}, ${account.country}`}
             style={styles.regionSelector}>
-            <Text style={styles.regionValue} numberOfLines={1}>
+            <Text style={styles.regionValue} numberOfLines={2}>
               {activeRegion.flag}  {account.country} · {activeRegion.city}
             </Text>
             <Ionicons name="chevron-down" size={16} color={theme.textSecondary} />
@@ -139,6 +143,7 @@ export const LanguageRegionView: React.FC<LanguageRegionViewProps> = ({
             </Text>
           </View>
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
       <StickyTopBar sticky={sticky} title="Language & Region" logo="adstreet" onBack={onBack} />
 
@@ -213,6 +218,8 @@ const createStyles = (t: AppTheme) =>
       flex: 1,
       backgroundColor: t.scheme === 'dark' ? t.canvas : '#F9F2F2',
     },
+    // cancels scrollContent's padding so the header spans the full width at the very top
+    headerBleed: { marginHorizontal: -16, marginTop: -18, marginBottom: 18 },
     scrollContent: {
       paddingHorizontal: 16,
       paddingTop: 18,
@@ -235,7 +242,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 12,
     },
     addBtn: {
-      height: 30,
+      minHeight: 30,
       paddingHorizontal: 12,
       borderRadius: 10,
       backgroundColor: BrandColors.primary,
@@ -285,7 +292,7 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     regionSelector: {
-      height: 50,
+      minHeight: 50,
       paddingHorizontal: 16,
       borderRadius: Radii.pill,
       borderWidth: 1,

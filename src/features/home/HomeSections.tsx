@@ -19,6 +19,18 @@ import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { BrandColors, Shadows } from '@/constants/theme';
 import { withAlpha } from '@/theme/colors';
 import { useAppTheme } from '@/theme/useAppTheme';
+import {
+  ADBAZAAR_FEATURED_OPPORTUNITIES,
+  ADBAZAAR_LATEST_LISTINGS,
+  AdBazaarOpportunity,
+  toAdBazaarJobListing,
+} from '@/features/adbazaar/adBazaarData';
+import type { JobListing } from '@/features/adbazaar/PopularJobs';
+import { INITIAL_ADLEAKS_ARTICLES } from '@/features/adleaks/adLeaksData';
+import { useAdMeetStore } from '@/features/admeet/adMeetData';
+import { useAdGuruStore } from '@/features/adguru/adGuruData';
+import { useAdReadStore } from '@/features/adread/adReadData';
+import { ADREAD_COVERS } from '@/features/adread/AdReadParts';
 import { AppTheme } from '@/theme/colors';
 import { useThemedStyles } from '@/theme/useAppTheme';
 
@@ -245,7 +257,7 @@ const AUDIENCES: Audience[] = [
     tag: 'Agencies & Brands',
     tagColor: '#139A6E',
     tagBg: '#D9F2E8',
-    title: 'Find Talent. Build Visibility.',
+    title: 'Find Talent.',
     body: 'Post ads, list your company in Pakistan\'s most comprehensive industry directory, and connect with the right people.',
     cta: 'Join as a Company',
     image: require('@/assets/images/home/audience-companies.jpg'),
@@ -336,27 +348,20 @@ export const EventBanner: React.FC<{ onPress?: () => void }> = ({ onPress }) => 
 /* AdBazaar: Opportunities Right Now                                          */
 /* -------------------------------------------------------------------------- */
 
-interface Opportunity {
-  id: string;
-  title: string;
-  company: string;
-  tag: string;
-  tagColor: string;
-  tagBg: string;
-  posted: string;
-}
-
-const OPPORTUNITIES: Opportunity[] = [
-  { id: 'o1', title: 'Media Buyer', company: 'Apex Media', tag: 'Media Buying', tagColor: '#139A6E', tagBg: '#D9F2E8', posted: '1 day ago' },
-  { id: 'o2', title: 'Social Media Strategist', company: 'BrandCo Pakistan', tag: 'Digital Marketing', tagColor: '#2A7CB8', tagBg: '#DCEEFA', posted: '2 days ago' },
-  { id: 'o3', title: 'Creative Director', company: 'Interflow Communications', tag: 'Creative', tagColor: RED, tagBg: '#FBE1E3', posted: '3 days ago' },
-];
-
+/** Newest AdBazaar listings (paid promotion, then featured, then most recent first). */
+const useLatestOpportunities = (): AdBazaarOpportunity[] =>
+  React.useMemo(() => {
+    const rank = (o: AdBazaarOpportunity) => (o.promoted ? 0 : o.featured ? 1 : 2);
+    return [...ADBAZAAR_FEATURED_OPPORTUNITIES, ...ADBAZAAR_LATEST_LISTINGS]
+      .sort((x, y) => rank(x) - rank(y) || x.postedDaysAgo - y.postedDaysAgo)
+      .slice(0, 3);
+  }, []);
 
 export const OpportunitiesSection: React.FC<{
   onViewAll?: () => void;
-  onApply?: (o: Opportunity) => void;
-}> = ({ onViewAll, onApply }) => {
+  onOpen?: (job: JobListing) => void;
+}> = ({ onViewAll, onOpen }) => {
+  const opportunities = useLatestOpportunities();
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   return (
@@ -365,13 +370,20 @@ export const OpportunitiesSection: React.FC<{
       tag="AdBazaar"
       tagColor={RED}
       tagBg="#FBE1E3"
-      title={[{ text: 'Opportunities', accent: true }, { text: ' Right Now' }]}
+      title={[{ text: 'Latest', accent: true }, { text: ' Projects' }]}
       action="View All"
       onAction={onViewAll}
     />
-    {OPPORTUNITIES.map((o, i) => (
+    {opportunities.map((o, i) => (
       <Animated.View key={o.id} entering={FadeInDown.duration(360).delay(i * 60)} style={styles.cardShadow}>
-        <View style={styles.opportunity}>
+        <HapticPressable
+          haptic="light"
+          scaleTo={0.985}
+          borderRadius={20}
+          onPress={() => onOpen?.(toAdBazaarJobListing(o))}
+          accessibilityRole="button"
+          accessibilityLabel={`${o.title} at ${o.company}`}
+          style={styles.opportunity}>
           {i === 0 ? (
             <LinearGradient
               colors={[theme.washPink, theme.surface, theme.washBlue]}
@@ -392,8 +404,8 @@ export const OpportunitiesSection: React.FC<{
               <Text style={styles.posted}>{o.posted}</Text>
             </View>
           </View>
-          <RedButton label="Apply" size="sm" onPress={() => onApply?.(o)} />
-        </View>
+          <RedButton label="Apply" size="sm" onPress={() => onOpen?.(toAdBazaarJobListing(o))} />
+        </HapticPressable>
       </Animated.View>
     ))}
   </View>
@@ -416,13 +428,49 @@ interface Guru {
   years: string;
 }
 
-const GURUS: Guru[] = [
-  { id: 'g1', initials: 'AR', color: '#3FBFAE', name: 'Amin Rammal', role: 'CEO, Synergy', tag: 'Brand Strategy', tagColor: RED, tagBg: '#FBE1E3', years: '25 yrs' },
-  { id: 'g2', initials: 'AT', color: '#EF7D7D', name: 'Ayesha Tariq', role: 'Head of Marketing, Unilever', tag: 'FMCG & Brand', tagColor: '#139A6E', tagBg: '#D9F2E8', years: '12 yrs' },
-  { id: 'g3', initials: 'HM', color: '#6C8BE0', name: 'Hamza Malik', role: 'Creative Lead, Orbit', tag: 'Creative', tagColor: '#2A7CB8', tagBg: '#DCEEFA', years: '9 yrs' },
-  { id: 'g4', initials: 'SN', color: '#E0A04A', name: 'Sana Noor', role: 'Media Director, Mindshare', tag: 'Media Planning', tagColor: '#B58A12', tagBg: '#FBF0CC', years: '15 yrs' },
-  { id: 'g5', initials: 'BK', color: '#9B7BD1', name: 'Bilal Khan', role: 'Founder, Pixel House', tag: 'Digital', tagColor: '#6B4FA8', tagBg: '#E8E0F6', years: '11 yrs' },
+const GURU_TAG_COLORS: readonly [string, string][] = [
+  [RED, '#FBE1E3'],
+  ['#139A6E', '#D9F2E8'],
+  ['#2A7CB8', '#DCEEFA'],
+  ['#B58A12', '#FBF0CC'],
+  ['#6B4FA8', '#E8E0F6'],
 ];
+
+const GURU_COLORS = ['#3FBFAE', '#EF7D7D', '#6C8BE0', '#E0A04A', '#9B7BD1'];
+
+/** Gurus behind the AdGuru trainings, courses and activities; updates live with the AdGuru store. */
+const useHomeGurus = (): Guru[] => {
+  const { items } = useAdGuruStore();
+  return React.useMemo(() => {
+    const seen = new Set<string>();
+    const out: Guru[] = [];
+    for (const it of items) {
+      // Only gurus with a live offering: a course, or a training that still has seats.
+      const live = it.kind === 'courses' || (it.kind === 'trainings' && (it.seatsRemaining ?? 1) > 0);
+      if (!live || seen.has(it.guruName)) continue;
+      seen.add(it.guruName);
+      const n = out.length;
+      out.push({
+        id: it.id,
+        initials: it.guruName
+          .split(/\s+/)
+          .map((w) => w[0])
+          .join('')
+          .slice(0, 2)
+          .toUpperCase(),
+        color: GURU_COLORS[n % GURU_COLORS.length],
+        name: it.guruName,
+        role: it.title,
+        tag: it.category,
+        tagColor: GURU_TAG_COLORS[n % GURU_TAG_COLORS.length][0],
+        tagBg: GURU_TAG_COLORS[n % GURU_TAG_COLORS.length][1],
+        years: it.priceLabel,
+      });
+      if (out.length === 5) break;
+    }
+    return out;
+  }, [items]);
+};
 
 const GURU_W = 166;
 
@@ -430,6 +478,7 @@ export const GurusSection: React.FC<{
   onViewAll?: () => void;
   onBook?: (g: Guru) => void;
 }> = ({ onViewAll, onBook }) => {
+  const GURUS = useHomeGurus();
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   return (
@@ -444,7 +493,15 @@ export const GurusSection: React.FC<{
     />
     <Strip cardWidth={GURU_W} count={GURUS.length}>
       {GURUS.map((g, i) => (
-        <View key={g.id} style={[styles.guruCard, styles.cardShadow]}>
+        <HapticPressable
+          key={g.id}
+          haptic="light"
+          scaleTo={0.97}
+          borderRadius={18}
+          onPress={() => onBook?.(g)}
+          accessibilityRole="button"
+          accessibilityLabel={`${g.name}, ${g.role}, ${g.years}`}
+          style={[styles.guruCard, styles.cardShadow]}>
           {i === 0 ? (
             <LinearGradient
               colors={[theme.washBlue, theme.surface, theme.washPink]}
@@ -457,19 +514,20 @@ export const GurusSection: React.FC<{
             <Text style={styles.avatarText}>{g.initials}</Text>
           </View>
           <View style={styles.guruNames}>
-            <Text style={styles.guruName} numberOfLines={2}>
+            <Text style={styles.guruName} numberOfLines={1}>
               {g.name}
             </Text>
-            <Text style={styles.guruRole} numberOfLines={1}>
+            <Text style={styles.guruRole} numberOfLines={2}>
               {g.role}
             </Text>
           </View>
           <View style={styles.guruMeta}>
             <Chip label={g.tag} color={g.tagColor} bg={g.tagBg} />
-            <Text style={styles.years}>{g.years}</Text>
+            <Text style={styles.years} numberOfLines={1}>
+              {g.years}
+            </Text>
           </View>
-          <RedButton label="Book a Session" size="sm" fill onPress={() => onBook?.(g)} />
-        </View>
+        </HapticPressable>
       ))}
     </Strip>
   </View>
@@ -492,10 +550,23 @@ interface NewsItem {
   photo?: number;
 }
 
-const NEWS: NewsItem[] = [
-  { id: 'n1', image: require('@/assets/images/home/news-digital-adspend.jpg'), kicker: 'Market Report', headline: 'Pakistan\'s Digital Ad Spend Crosses Rs. 50 Billion', summary: 'The industry has grown a billion as digital overtakes traditional spend for the first time.', colors: ['#0F3B2C', '#1E6A4C'] },
-  { id: 'n2', photo: require('@/assets/images/home/news-unilever.jpg'), kicker: 'Campaign Spotlight', headline: 'How Unilever\'s Latest Campaign Redefined Reach', summary: 'A deep dive into the creative and media decisions behind the quarter\'s most talked-about campaign.', colors: ['#27384F', '#5B748F'] },
-];
+/** Latest AdLeaks stories (featured first). */
+const useHomeNews = (): NewsItem[] =>
+  React.useMemo(
+    () =>
+      [...INITIAL_ADLEAKS_ARTICLES]
+        .sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
+        .slice(0, 4)
+        .map((a) => ({
+          id: a.id,
+          kicker: a.tagLabel,
+          headline: a.title,
+          summary: a.summary,
+          colors: ['#27384F', '#5B748F'] as Stops,
+          photo: typeof a.image === 'number' ? a.image : undefined,
+        })),
+    [],
+  );
 
 const NEWS_W = 236;
 
@@ -503,6 +574,7 @@ export const HappeningSection: React.FC<{ onReadMore?: () => void; onOpen?: (n: 
   onReadMore,
   onOpen,
 }) => {
+  const NEWS = useHomeNews();
   const styles = useThemedStyles(createStyles);
   return (
   <View style={styles.block}>
@@ -572,11 +644,27 @@ interface EventItem {
   place: string;
 }
 
-const EVENTS: EventItem[] = [
-  { id: 'e1', date: 'Aug 20', kind: 'Conference', kindColor: '#2A7CB8', kindBg: '#DCEEFA', title: 'AdSummit Pakistan 2025', place: 'Karachi' },
-  { id: 'e2', date: 'Sep 5', kind: 'Workshop', kindColor: '#2A7CB8', kindBg: '#DCEEFA', title: 'Digital Marketing Masterclass', place: 'Lahore' },
-  { id: 'e3', date: 'Sep 19', kind: 'Networking', kindColor: '#139A6E', kindBg: '#D9F2E8', title: 'Creative Strategy Meetup', place: 'Islamabad' },
-];
+/** Upcoming AdMeet events; updates live as events are published or change. */
+const useHomeEvents = (): EventItem[] => {
+  const { events } = useAdMeetStore();
+  return React.useMemo(
+    () =>
+      events
+        .filter((e) => !e.isPast)
+        .sort((a, b) => Number(!!b.isLiveNow) - Number(!!a.isLiveNow) || Number(!!b.isFeatured) - Number(!!a.isFeatured))
+        .slice(0, 4)
+        .map((e) => ({
+          id: e.id,
+          date: e.dateLabel,
+          kind: e.formatTag,
+          kindColor: '#2A7CB8',
+          kindBg: '#DCEEFA',
+          title: e.title,
+          place: e.city,
+        })),
+    [events],
+  );
+};
 
 const EVENT_W = 248;
 
@@ -584,6 +672,7 @@ export const ComingUpSection: React.FC<{ onSeeAll?: () => void; onRegister?: (e:
   onSeeAll,
   onRegister,
 }) => {
+  const EVENTS = useHomeEvents();
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
   return (
@@ -639,18 +728,42 @@ interface Session {
   title: string;
   length: string;
   tint: Stops;
+  image: any;
 }
 
-const SESSIONS: Session[] = [
-  { id: 's1', kicker: 'The Guru Sessions', kickerColor: '#1FA8D6', title: 'Lessons from 20 Years in Pakistan\'s Ad Industry', length: '32 min', tint: ['#7C93B5', '#C7D3E6'] },
-  { id: 's2', kicker: 'AdStreet Originals', kickerColor: '#139A6E', title: 'Why Brand Consistency Is Your Best Growth Asset', length: '24 min', tint: ['#2A2A30', '#6B5560'] },
-  { id: 's3', kicker: 'AdRead Weekly', kickerColor: RED, title: 'Unpacking the Effies: What Won and Why', length: '28 min', tint: ['#3E5F86', '#B7C9DD'] },
+const SESSION_TINTS: Stops[] = [
+  ['#7C93B5', '#C7D3E6'],
+  ['#2A2A30', '#6B5560'],
+  ['#3E5F86', '#B7C9DD'],
 ];
+const SESSION_KICKERS = ['#1FA8D6', '#139A6E', RED];
+
+/** Latest AdRead episodes (featured first); updates live with the AdRead store. */
+const useHomeSessions = (): Session[] => {
+  const { episodes } = useAdReadStore();
+  return React.useMemo(
+    () =>
+      [...episodes]
+        .sort((a, b) => Number(!!b.isFeatured) - Number(!!a.isFeatured))
+        .slice(0, 3)
+        .map((ep, i) => ({
+          id: ep.id,
+          kicker: ep.topicTag,
+          kickerColor: SESSION_KICKERS[i % SESSION_KICKERS.length],
+          title: ep.title,
+          length: ep.durationLabel,
+          tint: SESSION_TINTS[i % SESSION_TINTS.length],
+          image: ADREAD_COVERS[ep.coverVariant],
+        })),
+    [episodes],
+  );
+};
 
 export const SessionsSection: React.FC<{ onBrowseAll?: () => void; onPlay?: (s: Session) => void }> = ({
   onBrowseAll,
   onPlay,
 }) => {
+  const SESSIONS = useHomeSessions();
   const styles = useThemedStyles(createStyles);
   return (
   <View style={styles.block}>
@@ -666,27 +779,28 @@ export const SessionsSection: React.FC<{ onBrowseAll?: () => void; onPlay?: (s: 
       <Animated.View
         key={s.id}
         entering={FadeInDown.duration(340).delay(i * 60)}
-        style={[styles.sessionRow, styles.cardShadow]}>
-        <Photo tint={s.tint} icon="person" style={styles.sessionThumb} />
-        <View style={styles.sessionText}>
-          <Text style={[styles.sessionKicker, { color: s.kickerColor }]} numberOfLines={1}>
-            {s.kicker}
-          </Text>
-          <Text style={styles.sessionTitle} numberOfLines={2}>
-            {s.title}
-          </Text>
-          <Text style={styles.sessionLength}>{s.length}</Text>
-        </View>
+        style={[styles.sessionCard, styles.cardShadow]}>
         <HapticPressable
           haptic="light"
-          scaleTo={0.9}
-          borderRadius={20}
+          scaleTo={0.98}
+          borderRadius={18}
           onPress={() => onPlay?.(s)}
-          hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel={`Play ${s.title}`}
-          style={styles.playButton}>
-          <Ionicons name="play" size={16} color="#FFFFFF" style={styles.playIcon} />
+          accessibilityLabel={`Open ${s.title}`}
+          style={styles.sessionRow}>
+          <Image source={s.image} style={styles.sessionThumb} contentFit="cover" transition={0} />
+          <View style={styles.sessionText}>
+            <Text style={[styles.sessionKicker, { color: s.kickerColor }]} numberOfLines={2}>
+              {s.kicker}
+            </Text>
+            <Text style={styles.sessionTitle} numberOfLines={2}>
+              {s.title}
+            </Text>
+            <Text style={styles.sessionLength}>{s.length}</Text>
+          </View>
+          <View style={styles.playButton}>
+            <Ionicons name="play" size={16} color="#FFFFFF" style={styles.playIcon} />
+          </View>
         </HapticPressable>
       </Animated.View>
     ))}
@@ -725,16 +839,16 @@ export const JoinCta: React.FC<{ onPress?: () => void }> = ({ onPress }) => {
         ]}
       />
       <Text style={styles.ctaBody}>
-        Join thousands of professionals, agencies, and brands already on AdStreet.
+        Whether you want work, visibility or an audience, AdStreet has a place for you.
       </Text>
       <HapticPressable
         haptic="medium"
         borderRadius={12}
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel="Create your free account"
+        accessibilityLabel="Choose your role"
         style={styles.ctaButton}>
-        <Text style={styles.ctaButtonText}>Create Your Free Account</Text>
+        <Text style={styles.ctaButtonText}>Choose Your Role</Text>
       </HapticPressable>
     </View>
   </View>
@@ -905,8 +1019,8 @@ const createStyles = (t: AppTheme) =>
   audiencePhotoWrap: {
     position: 'relative',
     width: 132,
-    minHeight: 168,
-    alignSelf: 'stretch',
+    aspectRatio: 3 / 4,
+    alignSelf: 'center',
     borderRadius: 16,
     overflow: 'hidden',
   },
@@ -1002,6 +1116,7 @@ const createStyles = (t: AppTheme) =>
     borderRadius: 18,
     padding: 14,
     gap: 10,
+    justifyContent: 'space-between',
     backgroundColor: t.surface,
     overflow: 'hidden',
     marginBottom: 0,
@@ -1020,6 +1135,7 @@ const createStyles = (t: AppTheme) =>
   },
   guruNames: {
     gap: 1,
+    minHeight: 58,
   },
   guruName: {
     fontFamily: SERIF,
@@ -1028,22 +1144,23 @@ const createStyles = (t: AppTheme) =>
   },
   guruRole: {
     fontSize: 13,
+    lineHeight: 17,
     color: t.textMuted,
   },
   guruMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+    alignItems: 'flex-start',
+    gap: 8,
   },
   years: {
-    fontSize: 12,
-    color: t.textMuted,
+    fontSize: 14,
+    fontFamily: SwitzerFonts.semibold,
+    color: t.text,
   },
 
   // news
   newsCard: {
     width: NEWS_W,
-    height: 224,
+    minHeight: 224,
     justifyContent: 'flex-end',
     overflow: 'hidden',
     ...Shadows.card,
@@ -1103,13 +1220,16 @@ const createStyles = (t: AppTheme) =>
   },
 
   // sessions
+  sessionCard: {
+    borderRadius: 18,
+    backgroundColor: t.surface,
+  },
   sessionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     padding: 10,
     borderRadius: 18,
-    backgroundColor: t.surface,
   },
   sessionThumb: {
     width: 56,

@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   confirmButton: {
-    height: 52,
+    minHeight: 52,
     backgroundColor: BrandColors.primary,
     borderRadius: Radii.pill,
     alignItems: 'center',
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: SurfaceColors.textMuted,
     textAlign: 'center',
-    lineHeight: 15,
+    lineHeight: 20,
     flexShrink: 1,
   },
   skipSection: {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +16,7 @@ import { SwitzerFonts } from '@/constants/typography';
 interface AdLeaksHeaderProps {
   onOpenMenu?: () => void;
   onPressBrand?: () => void;
+  onOpenNotifications?: () => void;
   showBackChevron?: boolean;
   onBack?: () => void;
   children?: React.ReactNode;
@@ -25,6 +26,7 @@ interface AdLeaksHeaderProps {
 export const AdLeaksHeader: React.FC<AdLeaksHeaderProps> = ({
   onOpenMenu,
   onPressBrand,
+  onOpenNotifications,
   showBackChevron = false,
   onBack,
   children,
@@ -33,6 +35,7 @@ export const AdLeaksHeader: React.FC<AdLeaksHeaderProps> = ({
   const theme = useAppTheme();
   const insets = useSafeAreaInsets();
   const isDark = theme.scheme === 'dark';
+  const ink = isDark ? theme.text : ADLEAKS_PALETTE.ink;
 
   const washColors: readonly [string, string] = isDark
     ? [ADLEAKS_PALETTE.darkTopWash, theme.canvas]
@@ -51,70 +54,38 @@ export const AdLeaksHeader: React.FC<AdLeaksHeaderProps> = ({
       {/* TopNav matching Figma: Menu + ADSTREET | Profile + Submit Article */}
       <View style={styles.topBar}>
         <View style={styles.topLeftGroup}>
-          <HapticPressable
-            haptic="none"
-            borderRadius={18}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-              onOpenMenu?.();
-            }}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel="Open menu"
-            style={styles.topCircleBtn}>
-            <View style={styles.hamburgerIcon}>
-              <View style={[styles.hamburgerBar, { width: 14 }]} />
-              <View style={[styles.hamburgerBar, { width: 11.5 }]} />
-              <View style={[styles.hamburgerBar, { width: 8 }]} />
-            </View>
-          </HapticPressable>
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={onPressBrand}
-            disabled={!onPressBrand}
-            accessibilityRole={onPressBrand ? 'button' : undefined}
-            accessibilityLabel="AdStreet Home"
-            style={styles.brandBadge}>
-            <View style={styles.brandPill}>
-              <Text maxFontSizeMultiplier={1.2} style={styles.brandText}>
-                <Text style={styles.brandTextAd}>AD</Text>
-                <Text style={styles.brandTextStreet}>STREET</Text>
-              </Text>
-            </View>
-            <Image
-              source={require('@/assets/images/splash-logo-clean.png')}
-              style={styles.brandEmblem}
-              contentFit="contain"
-            />
-          </TouchableOpacity>
+          {onBack ? (
+            <HapticPressable
+              haptic="light"
+              scaleTo={0.93}
+              borderRadius={18}
+              onPress={onBack}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+              style={styles.topCircleBtn}>
+              <Ionicons name="chevron-back" size={20} color={ink} />
+            </HapticPressable>
+          ) : null}
+          <Image
+            source={require('@/assets/images/leaks/adleaks-badge.png')}
+            style={styles.adLeaksBadgeImg}
+            contentFit="contain"
+            accessibilityLabel="AdLeaks"
+          />
         </View>
 
-      </View>
-
-      {/* Optional Back Chevron + ADLEAKS Badge Row */}
-      <View style={styles.badgeRow}>
-        {showBackChevron && onBack ? (
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={onBack}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-            style={styles.backChevronBtn}>
-            <Ionicons
-              name="chevron-back"
-              size={20}
-              color={isDark ? theme.text : ADLEAKS_PALETTE.ink}
-            />
-          </TouchableOpacity>
-        ) : null}
-        <Image
-          source={require('@/assets/images/leaks/adleaks-badge.png')}
-          style={styles.adLeaksBadgeImg}
-          contentFit="contain"
-          accessibilityLabel="AdLeaks"
-        />
+        <HapticPressable
+          haptic="light"
+          scaleTo={0.93}
+          borderRadius={18}
+          onPress={onOpenNotifications}
+          hitSlop={6}
+          accessibilityRole="button"
+          accessibilityLabel="Notifications"
+          style={styles.topCircleBtn}>
+          <Ionicons name="notifications-outline" size={18} color={ink} />
+        </HapticPressable>
       </View>
 
       {children}
@@ -172,7 +143,7 @@ const createStyles = (t: AppTheme) => {
     brandBadge: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 30,
+      minHeight: 30,
       justifyContent: 'center',
     },
     brandPill: {
@@ -182,7 +153,7 @@ const createStyles = (t: AppTheme) => {
       borderColor: BrandColors.primary,
       paddingStart: 22,
       paddingEnd: 9,
-      height: 22,
+      minHeight: 22,
       marginStart: 13,
       justifyContent: 'center',
       ...Shadows.card,

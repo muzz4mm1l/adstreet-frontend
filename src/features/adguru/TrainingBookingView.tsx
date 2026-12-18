@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
@@ -28,6 +29,7 @@ interface TrainingBookingViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 335:2740 — Detail & Booking screen with Seats Remaining & Reserve Seat CTA. */
@@ -38,6 +40,7 @@ export const TrainingBookingView: React.FC<TrainingBookingViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const sticky = useStickyBar(120);
@@ -62,6 +65,7 @@ export const TrainingBookingView: React.FC<TrainingBookingViewProps> = ({
         onOpenMenu={onOpenMenu}
         onPressBrand={onPressBrand}
         onOpenSearch={onOpenSearch}
+        onOpenNotifications={onOpenNotifications}
         onPressRightPill={onOpenMyCourses}
         rightPillLabel="My Courses"
       />
@@ -123,6 +127,7 @@ export const TrainingBookingView: React.FC<TrainingBookingViewProps> = ({
             {training.booked ? 'Seat Reserved' : 'Reserve Seat'}
           </Text>
         </HapticPressable>
+        <PoweredBy />
       </Animated.ScrollView>
     </View>
   );
@@ -169,7 +174,7 @@ const createStyles = (t: AppTheme) =>
     cardTitle: {
       fontFamily: SuisseFonts.worksMedium,
       fontSize: 15,
-      lineHeight: 20,
+      lineHeight: 22,
       color: t.text,
     },
     seatsBox: {
@@ -205,7 +210,7 @@ const createStyles = (t: AppTheme) =>
     },
     reserveBtn: {
       marginTop: 26,
-      height: 58,
+      minHeight: 58,
       borderRadius: Radii.lg,
       backgroundColor: BrandColors.primary,
       flexDirection: 'row',

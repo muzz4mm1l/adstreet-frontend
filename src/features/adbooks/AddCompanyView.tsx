@@ -4,7 +4,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -14,6 +13,7 @@ import * as Haptics from 'expo-haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
@@ -38,6 +38,7 @@ interface AddCompanyViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 223:767 — Add Company Listing Form with photo picker, dial code & validation. */
@@ -47,6 +48,7 @@ export const AddCompanyView: React.FC<AddCompanyViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const sticky = useStickyBar(120);
@@ -122,6 +124,7 @@ export const AddCompanyView: React.FC<AddCompanyViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
           onPressAddCompany={() => {}}
           title="Add Company"
         />
@@ -163,8 +166,7 @@ export const AddCompanyView: React.FC<AddCompanyViewProps> = ({
           />
 
           <View style={styles.phoneRow}>
-            <TouchableOpacity
-              activeOpacity={0.8}
+            <HapticPressable
               onPress={() => {
                 Haptics.selectionAsync().catch(() => {});
                 setDialIndex((i) => (i + 1) % DIAL_CODES.length);
@@ -179,7 +181,7 @@ export const AddCompanyView: React.FC<AddCompanyViewProps> = ({
                 {dialCode}
               </Text>
               <Ionicons name="chevron-down" size={14} color={theme.textSecondary} />
-            </TouchableOpacity>
+            </HapticPressable>
 
             <TextInput
               value={phone}
@@ -223,6 +225,7 @@ export const AddCompanyView: React.FC<AddCompanyViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
     </KeyboardAvoidingView>
   );
@@ -262,7 +265,7 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     pillInput: {
-      height: 46,
+      minHeight: 46,
       borderRadius: Radii.pill,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
       borderWidth: 1,
@@ -279,7 +282,7 @@ const createStyles = (t: AppTheme) =>
     dialPill: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 46,
+      minHeight: 46,
       paddingHorizontal: 12,
       borderRadius: Radii.pill,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
@@ -304,13 +307,13 @@ const createStyles = (t: AppTheme) =>
       flex: 1,
     },
     addressArea: {
-      height: 92,
+      minHeight: 92,
       borderRadius: 16,
       paddingTop: 12,
       textAlignVertical: 'top',
     },
     submitBtn: {
-      height: 50,
+      minHeight: 50,
       borderRadius: 16,
       backgroundColor: ADBOOKS_PALETTE.accentRed,
       alignItems: 'center',

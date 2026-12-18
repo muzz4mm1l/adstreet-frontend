@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,6 +20,7 @@ interface AdGuruHeaderProps {
   onOpenMenu?: () => void;
   onPressBrand?: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
   onPressRightPill?: () => void;
   rightPillLabel?: string;
   showBackChevron?: boolean;
@@ -34,6 +35,7 @@ export const AdGuruHeader: React.FC<AdGuruHeaderProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
   onPressRightPill,
   rightPillLabel = 'My Courses',
   showBackChevron = false,
@@ -64,109 +66,38 @@ export const AdGuruHeader: React.FC<AdGuruHeaderProps> = ({
       {/* TopNav: Hamburger + ADSTREET | Search + My Courses red pill */}
       <View style={styles.topBar}>
         <View style={styles.topLeftGroup}>
+          {onBack ? (
+            <HapticPressable
+              haptic="light"
+              scaleTo={0.93}
+              borderRadius={18}
+              onPress={onBack}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+              style={styles.topCircleBtn}>
+              <Ionicons name="chevron-back" size={20} color={theme.text} />
+            </HapticPressable>
+          ) : null}
+          <Image source={ADGURU_BADGE} style={styles.adGuruBadge} contentFit="cover" />
+        </View>
+
+        <View style={styles.topRightGroup}>
           <HapticPressable
             haptic="light"
             scaleTo={0.93}
             borderRadius={18}
-            onPress={onOpenMenu}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            onPress={onOpenNotifications}
+            hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel="Open menu"
+            accessibilityLabel="Notifications"
             style={styles.topCircleBtn}>
-            <View style={styles.hamburgerIcon}>
-              <View style={[styles.hamburgerBar, { width: 14 }]} />
-              <View style={[styles.hamburgerBar, { width: 11.5 }]} />
-              <View style={[styles.hamburgerBar, { width: 8 }]} />
-            </View>
+            <Ionicons name="notifications-outline" size={18} color={theme.text} />
           </HapticPressable>
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={onPressBrand}
-            disabled={!onPressBrand}
-            accessibilityRole={onPressBrand ? 'button' : undefined}
-            accessibilityLabel="AdStreet Home"
-            style={styles.brandBadge}>
-            <View style={styles.brandPill}>
-              <Text maxFontSizeMultiplier={1.2} style={styles.brandText}>
-                <Text style={styles.brandTextAd}>AD</Text>
-                <Text style={styles.brandTextStreet}>STREET</Text>
-              </Text>
-            </View>
-            <Image
-              source={BRAND_EMBLEM}
-              style={styles.brandEmblem}
-              contentFit="contain"
-            />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.topRightGroup}>
-          {onOpenSearch && (
-            <HapticPressable
-              haptic="selection"
-              scaleTo={0.93}
-              borderRadius={18}
-              onPress={onOpenSearch}
-              hitSlop={6}
-              accessibilityRole="button"
-              accessibilityLabel="Search"
-              style={styles.topCircleBtn}>
-              <Ionicons name="search-outline" size={18} color={theme.text} />
-            </HapticPressable>
-          )}
-
-          {onPressRightPill && (
-            <HapticPressable
-              haptic="light"
-              scaleTo={0.96}
-              borderRadius={14}
-              onPress={onPressRightPill}
-              accessibilityRole="button"
-              accessibilityLabel={rightPillLabel}
-              style={styles.redHeaderPill}>
-              <Text
-                maxFontSizeMultiplier={1.25}
-                style={styles.redHeaderPillText}
-                numberOfLines={1}>
-                {rightPillLabel}
-              </Text>
-            </HapticPressable>
-          )}
         </View>
       </View>
 
-      {/* Badge Row: optional Back Chevron + ADGURU badge + optional right CTA */}
-      {!hideBadgeRow && (
-        <View style={styles.badgeRow}>
-          <View style={styles.badgeLeftGroup}>
-            {showBackChevron && onBack && (
-              <HapticPressable
-                haptic="none"
-                scaleTo={0.9}
-                borderRadius={14}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-                  onBack();
-                }}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                accessibilityRole="button"
-                accessibilityLabel="Back"
-                style={styles.backChevronBtn}>
-                <Ionicons name="chevron-back" size={20} color={theme.text} />
-              </HapticPressable>
-            )}
-
-            <Image
-              source={ADGURU_BADGE}
-              style={styles.adGuruBadge}
-              contentFit="cover"
-            />
-          </View>
-
-          {badgeRight}
-        </View>
-      )}
+      {!hideBadgeRow && badgeRight ? <View style={styles.badgeRow}>{badgeRight}</View> : null}
 
       {children}
     </LinearGradient>
@@ -219,7 +150,7 @@ const createStyles = (t: AppTheme) =>
     brandBadge: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 30,
+      minHeight: 30,
       justifyContent: 'center',
     },
     brandPill: {
@@ -229,7 +160,7 @@ const createStyles = (t: AppTheme) =>
       borderColor: BrandColors.primary,
       paddingStart: 22,
       paddingEnd: 9,
-      height: 22,
+      minHeight: 22,
       marginStart: 12,
       justifyContent: 'center',
     },
@@ -252,7 +183,7 @@ const createStyles = (t: AppTheme) =>
       color: '#4B5563',
     },
     redHeaderPill: {
-      height: 34,
+      minHeight: 34,
       paddingHorizontal: 14,
       borderRadius: 14,
       backgroundColor: BrandColors.primary,

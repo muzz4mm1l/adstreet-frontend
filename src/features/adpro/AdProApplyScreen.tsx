@@ -6,7 +6,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -25,6 +24,7 @@ import {
   SwipeBackHandle,
 } from '@/components/navigation/SwipeBackContainer';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import {
   ADPRO_CATEGORIES,
   ADPRO_MONTHS,
@@ -269,15 +269,14 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
 
           {/* Header */}
           <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-            <TouchableOpacity
+            <HapticPressable
               onPress={() => swipeBackRef.current?.goBack()}
-              activeOpacity={0.75}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               accessibilityRole="button"
               accessibilityLabel="Back to AdPro Services"
               style={styles.backBtn}>
               <Ionicons name="chevron-back" size={20} color={theme.text} />
-            </TouchableOpacity>
+            </HapticPressable>
             <View style={styles.headerCenter}>
               <Text style={styles.headerTitle}>Apply for AdPro</Text>
               <Text style={styles.headerSub} numberOfLines={1}>
@@ -491,24 +490,23 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
                       <Ionicons name="document-text-outline" size={20} color={BrandColors.primary} />
                     </View>
                     <View style={styles.fileMetaCol}>
-                      <Text style={styles.fileName} numberOfLines={1}>
+                      <Text style={styles.fileName} numberOfLines={2}>
                         {briefFile.name}
                       </Text>
                       <View style={styles.fileSizeBadge}>
                         <Text style={styles.fileSizeText}>{formatFileSize(briefFile.size)}</Text>
                       </View>
                     </View>
-                    <TouchableOpacity
+                    <HapticPressable
                       onPress={() => {
                         Haptics.selectionAsync().catch(() => {});
                         setBriefFile(null);
                       }}
-                      activeOpacity={0.7}
                       accessibilityRole="button"
                       accessibilityLabel="Remove brief file"
                       style={styles.removeFileBtn}>
                       <Ionicons name="close" size={18} color={theme.textSecondary} />
-                    </TouchableOpacity>
+                    </HapticPressable>
                   </View>
                 ) : (
                   <HapticPressable
@@ -613,6 +611,7 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
                   </>
                 )}
               </HapticPressable>
+              <PoweredBy />
             </ScrollView>
           </KeyboardAvoidingView>
 
@@ -626,14 +625,14 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
             <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
               <View style={styles.sheetHeader}>
                 <Text style={styles.sheetTitle}>Select Industry / Category</Text>
-                <TouchableOpacity
+                <HapticPressable
                   onPress={() => {
                     setIndustrySearch('');
                     setActivePicker(null);
                   }}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                   <Ionicons name="close" size={22} color={theme.textSecondary} />
-                </TouchableOpacity>
+                </HapticPressable>
               </View>
 
               <View style={styles.sheetSearchBox}>
@@ -655,9 +654,8 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
                 {filteredIndustries.map((cat) => {
                   const selected = selectedIndustry?.id === cat.id;
                   return (
-                    <TouchableOpacity
+                    <HapticPressable
                       key={cat.id}
-                      activeOpacity={0.75}
                       onPress={() => handleSelectIndustry(cat)}
                       style={[styles.sheetOptionRow, selected && styles.sheetOptionSelected]}>
                       <Ionicons
@@ -673,7 +671,7 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
                       {selected ? (
                         <Ionicons name="checkmark-circle" size={18} color={BrandColors.primary} />
                       ) : null}
-                    </TouchableOpacity>
+                    </HapticPressable>
                   );
                 })}
               </ScrollView>
@@ -686,23 +684,22 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
             onClose={() => setActivePicker(null)}>
             <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
               <View style={styles.sheetHeader}>
-                <Text style={styles.sheetTitle} numberOfLines={1}>
+                <Text style={styles.sheetTitle} numberOfLines={2}>
                   {selectedIndustry ? `${selectedIndustry.title} Services` : 'Select Service'}
                 </Text>
-                <TouchableOpacity
+                <HapticPressable
                   onPress={() => setActivePicker(null)}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                   <Ionicons name="close" size={22} color={theme.textSecondary} />
-                </TouchableOpacity>
+                </HapticPressable>
               </View>
 
               <ScrollView style={styles.sheetList} showsVerticalScrollIndicator={false}>
                 {(selectedIndustry?.services ?? []).map((srv) => {
                   const selected = selectedService === srv;
                   return (
-                    <TouchableOpacity
+                    <HapticPressable
                       key={srv}
-                      activeOpacity={0.75}
                       onPress={() => {
                         Haptics.selectionAsync().catch(() => {});
                         setSelectedService(srv);
@@ -717,7 +714,7 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
                       {selected ? (
                         <Ionicons name="checkmark-circle" size={18} color={BrandColors.primary} />
                       ) : null}
-                    </TouchableOpacity>
+                    </HapticPressable>
                   );
                 })}
               </ScrollView>
@@ -737,11 +734,11 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
                       ? 'Select Month'
                       : 'Select Year'}
                 </Text>
-                <TouchableOpacity
+                <HapticPressable
                   onPress={() => setActivePicker(null)}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                   <Ionicons name="close" size={22} color={theme.textSecondary} />
-                </TouchableOpacity>
+                </HapticPressable>
               </View>
 
               <ScrollView style={styles.sheetList} showsVerticalScrollIndicator={false}>
@@ -749,9 +746,8 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
                   ? availableDays.map((day) => {
                       const selected = selectedDay === day;
                       return (
-                        <TouchableOpacity
+                        <HapticPressable
                           key={day}
-                          activeOpacity={0.75}
                           onPress={() => {
                             Haptics.selectionAsync().catch(() => {});
                             setSelectedDay(day);
@@ -769,16 +765,15 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
                           {selected ? (
                             <Ionicons name="checkmark-circle" size={18} color={BrandColors.primary} />
                           ) : null}
-                        </TouchableOpacity>
+                        </HapticPressable>
                       );
                     })
                   : activePicker === 'month'
                     ? ADPRO_MONTHS.map((m) => {
                         const selected = selectedMonth === m.value;
                         return (
-                          <TouchableOpacity
+                          <HapticPressable
                             key={m.label}
-                            activeOpacity={0.75}
                             onPress={() => handleSelectMonth(m.value)}
                             style={[styles.sheetOptionRow, selected && styles.sheetOptionSelected]}>
                             <Text
@@ -795,15 +790,14 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
                                 color={BrandColors.primary}
                               />
                             ) : null}
-                          </TouchableOpacity>
+                          </HapticPressable>
                         );
                       })
                     : ADPRO_YEARS.map((yr) => {
                         const selected = selectedYear === yr;
                         return (
-                          <TouchableOpacity
+                          <HapticPressable
                             key={yr}
-                            activeOpacity={0.75}
                             onPress={() => handleSelectYear(yr)}
                             style={[styles.sheetOptionRow, selected && styles.sheetOptionSelected]}>
                             <Text
@@ -821,7 +815,7 @@ export const AdProApplyScreen: React.FC<AdProApplyScreenProps> = ({
                                 color={BrandColors.primary}
                               />
                             ) : null}
-                          </TouchableOpacity>
+                          </HapticPressable>
                         );
                       })}
               </ScrollView>
@@ -925,7 +919,7 @@ const createStyles = (t: AppTheme) =>
     headerSub: {
       fontFamily: SwitzerFonts.regular,
       fontSize: 12,
-      lineHeight: 16,
+      lineHeight: 20,
       color: t.textMuted,
       marginTop: 2,
       includeFontPadding: false,
@@ -944,7 +938,7 @@ const createStyles = (t: AppTheme) =>
     label: {
       fontFamily: SwitzerFonts.semibold,
       fontSize: 13,
-      lineHeight: 18,
+      lineHeight: 20,
       color: t.text,
       paddingStart: 4,
       includeFontPadding: false,
@@ -953,7 +947,7 @@ const createStyles = (t: AppTheme) =>
       color: BrandColors.primary,
     },
     pillInput: {
-      height: 50,
+      minHeight: 50,
       borderRadius: Radii.pill,
       backgroundColor: t.surface,
       borderWidth: 1,
@@ -976,7 +970,7 @@ const createStyles = (t: AppTheme) =>
       includeFontPadding: false,
     },
     dropdownPill: {
-      height: 50,
+      minHeight: 50,
       borderRadius: Radii.pill,
       backgroundColor: t.surface,
       borderWidth: 1,
@@ -1003,7 +997,7 @@ const createStyles = (t: AppTheme) =>
       color: t.textMuted,
     },
     budgetRow: {
-      height: 50,
+      minHeight: 50,
       borderRadius: Radii.pill,
       backgroundColor: t.surface,
       borderWidth: 1,
@@ -1016,7 +1010,7 @@ const createStyles = (t: AppTheme) =>
       ...Shadows.card,
     },
     pkrBadge: {
-      height: 34,
+      minHeight: 34,
       paddingHorizontal: 12,
       borderRadius: 999,
       backgroundColor: t.scheme === 'dark' ? t.primaryTint : '#FFF1F2',
@@ -1131,7 +1125,7 @@ const createStyles = (t: AppTheme) =>
     },
     timelinePill: {
       flex: 1,
-      height: 48,
+      minHeight: 48,
       borderRadius: Radii.pill,
       backgroundColor: t.surface,
       borderWidth: 1,
@@ -1153,7 +1147,7 @@ const createStyles = (t: AppTheme) =>
     },
     submitBtn: {
       marginTop: 10,
-      height: 52,
+      minHeight: 52,
       borderRadius: Radii.pill,
       backgroundColor: BrandColors.primary,
       flexDirection: 'row',
@@ -1192,7 +1186,7 @@ const createStyles = (t: AppTheme) =>
     sheetSearchBox: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 42,
+      minHeight: 42,
       borderRadius: 999,
       backgroundColor: t.surfaceAlt,
       paddingHorizontal: 14,
@@ -1300,7 +1294,7 @@ const createStyles = (t: AppTheme) =>
     confirmBtn: {
       marginTop: 6,
       width: '100%',
-      height: 48,
+      minHeight: 48,
       borderRadius: 999,
       backgroundColor: BrandColors.primary,
       alignItems: 'center',

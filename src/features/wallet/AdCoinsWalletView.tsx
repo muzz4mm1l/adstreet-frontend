@@ -1,32 +1,29 @@
-import React, { memo, useState } from 'react';
-import { FlatList, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React, { memo } from 'react';
+import { FlatList, Platform, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
-import { CenterModal } from '@/components/ui/CenterModal';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, iosShadow, Radii, Shadows } from '@/constants/theme';
-import { appToast } from '@/lib/toast';
 import { useUnreadNotificationsCount } from '@/store/notifications';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import {
   WALLET_PALETTE,
   WalletTransaction,
-  redeemAdPointsForCoins,
   useWalletStore,
 } from './walletData';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const BRAND_EMBLEM = require('@/assets/images/splash-logo-clean.png');
-export const ADCOIN_COIN_BG = require('@/assets/images/wallet/adcoin-icon.png');
-export const ADCOIN_A_GLYPH = require('@/assets/images/wallet/adcoin-a.png');
+export const ADCOIN_COIN_BG = require('@/assets/images/adstreet-coin.png');
+export const ADCOIN_A_GLYPH = require('@/assets/images/adstreet-coin.png');
 export const ADPOINT_BG = require('@/assets/images/wallet/adpoint-icon.png');
 export const ADPOINT_P_GLYPH = require('@/assets/images/wallet/adpoint-p.png');
 export const LEVEL_STAR = require('@/assets/images/wallet/level-star.png');
@@ -36,11 +33,6 @@ export const TX_OUT_ICON = require('@/assets/images/wallet/tx-out.png');
 export const AdCoinEmblem: React.FC<{ size?: number }> = ({ size = 40 }) => (
   <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
     <Image source={ADCOIN_COIN_BG} style={{ width: size, height: size }} contentFit="contain" />
-    <Image
-      source={ADCOIN_A_GLYPH}
-      style={{ position: 'absolute', width: size * 0.45, height: size * 0.45 }}
-      contentFit="contain"
-    />
   </View>
 );
 
@@ -82,10 +74,10 @@ export const TransactionRowCard = memo<{
       </View>
 
       <View style={styles.txTextCol}>
-        <Text maxFontSizeMultiplier={1.2} style={styles.txTitle} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={1.2} style={styles.txTitle} numberOfLines={2}>
           {tx.title}
         </Text>
-        <Text maxFontSizeMultiplier={1.2} style={styles.txTime} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={1.2} style={styles.txTime} numberOfLines={2}>
           {tx.timestampLabel}
         </Text>
       </View>
@@ -122,22 +114,9 @@ export const AdCoinsWalletView: React.FC<AdCoinsWalletViewProps> = ({
   const wallet = useWalletStore();
   const isDark = theme.scheme === 'dark';
 
-  const [redeemOpen, setRedeemOpen] = useState(false);
-
   const washColors: readonly [string, string] = isDark
     ? [WALLET_PALETTE.darkTopWash, theme.canvas]
     : [WALLET_PALETTE.lightTopWash, WALLET_PALETTE.lightCanvas];
-
-  const handleRedeem = () => {
-    const ok = redeemAdPointsForCoins(100, 10);
-    if (!ok) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
-      appToast.warning('Need 100 AdPoints', 'Earn more AdPoints through campaigns or coin packs.');
-      return;
-    }
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    setRedeemOpen(false);
-  };
 
   return (
     <View style={styles.root}>
@@ -153,6 +132,7 @@ export const AdCoinsWalletView: React.FC<AdCoinsWalletViewProps> = ({
         contentContainerStyle={{
           paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
         }}
+        ListFooterComponent={<PoweredBy />}
         ListHeaderComponent={
           <View>
             <LinearGradient
@@ -176,8 +156,7 @@ export const AdCoinsWalletView: React.FC<AdCoinsWalletViewProps> = ({
                     <Ionicons name="chevron-back" size={18} color={theme.text} />
                   </HapticPressable>
 
-                  <TouchableOpacity
-                    activeOpacity={0.8}
+                  <HapticPressable
                     onPress={onPressBrand}
                     accessibilityRole="button"
                     accessibilityLabel="AdStreet Home"
@@ -193,7 +172,7 @@ export const AdCoinsWalletView: React.FC<AdCoinsWalletViewProps> = ({
                       style={styles.brandEmblem}
                       contentFit="contain"
                     />
-                  </TouchableOpacity>
+                  </HapticPressable>
                 </View>
 
                 <View style={styles.topRightGroup}>
@@ -260,14 +239,7 @@ export const AdCoinsWalletView: React.FC<AdCoinsWalletViewProps> = ({
                   </View>
                 </HapticPressable>
 
-                <HapticPressable
-                  haptic="light"
-                  scaleTo={0.98}
-                  borderRadius={16}
-                  onPress={() => setRedeemOpen(true)}
-                  accessibilityRole="button"
-                  accessibilityLabel="Convert AdPoints"
-                  style={styles.metricCard}>
+                <View style={styles.metricCard} accessible accessibilityLabel={`AdPoints ${wallet.adPoints}`}>
                   <View style={styles.metricLeft}>
                     <AdPointEmblem size={40} />
                     <View style={styles.metricTextCol}>
@@ -279,10 +251,7 @@ export const AdCoinsWalletView: React.FC<AdCoinsWalletViewProps> = ({
                       </Text>
                     </View>
                   </View>
-                  <View style={styles.plusCircle}>
-                    <Ionicons name="add" size={16} color={theme.text} />
-                  </View>
-                </HapticPressable>
+                </View>
               </View>
 
               {/* Level Progress Card */}
@@ -330,33 +299,6 @@ export const AdCoinsWalletView: React.FC<AdCoinsWalletViewProps> = ({
           </View>
         )}
       />
-
-      {/* Convert AdPoints Modal */}
-      <CenterModal visible={redeemOpen} onClose={() => setRedeemOpen(false)}>
-        <View style={styles.modalWrap}>
-          <View style={styles.modalHeader}>
-            <Text maxFontSizeMultiplier={1.2} style={styles.modalTitle}>
-              Redeem AdPoints
-            </Text>
-            <TouchableOpacity onPress={() => setRedeemOpen(false)} hitSlop={10}>
-              <Ionicons name="close" size={22} color={theme.textSecondary} />
-            </TouchableOpacity>
-          </View>
-          <Text maxFontSizeMultiplier={1.3} style={styles.modalSubtitle}>
-            Convert 100 AdPoints into +10 AdCoins to boost listings and book Gurus faster.
-          </Text>
-          <HapticPressable
-            haptic="medium"
-            scaleTo={0.97}
-            borderRadius={14}
-            onPress={handleRedeem}
-            style={styles.redeemBtn}>
-            <Text maxFontSizeMultiplier={1.2} style={styles.redeemBtnText}>
-              Convert 100 AdPoints → +10 AdCoins
-            </Text>
-          </HapticPressable>
-        </View>
-      </CenterModal>
     </View>
   );
 };
@@ -428,7 +370,7 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 4,
       paddingStart: 10,
       paddingEnd: 8,
-      height: 22,
+      minHeight: 22,
       justifyContent: 'center',
       borderWidth: 1,
       borderColor: 'rgba(227, 30, 36, 0.25)',
@@ -459,7 +401,7 @@ const createStyles = (t: AppTheme) =>
     },
     metricCard: {
       flex: 1,
-      height: 72,
+      minHeight: 72,
       borderRadius: 16,
       paddingHorizontal: 10,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.78)',
@@ -500,7 +442,7 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     levelCard: {
-      height: 70,
+      minHeight: 70,
       borderRadius: 16,
       paddingHorizontal: 12,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.78)',
@@ -563,7 +505,7 @@ const createStyles = (t: AppTheme) =>
     txCard: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 64,
+      minHeight: 64,
       paddingHorizontal: 10,
       borderRadius: 12,
       gap: 10,
@@ -623,7 +565,7 @@ const createStyles = (t: AppTheme) =>
       color: t.textSecondary,
     },
     redeemBtn: {
-      height: 46,
+      minHeight: 46,
       borderRadius: 14,
       backgroundColor: WALLET_PALETTE.accentRed,
       alignItems: 'center',

@@ -4,7 +4,6 @@ import {
   View,
   StyleSheet,
   Platform,
-  TouchableOpacity,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +14,7 @@ import { BrandColors, Radii, Shadows } from '@/constants/theme';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { HapticPressable } from '@/components/ui/HapticPressable';
 
 interface SignUp11ViewProps {
   email: string;
@@ -95,9 +95,8 @@ export const SignUp11View: React.FC<SignUp11ViewProps> = ({
             autoCapitalize="none"
             autoCorrect={false}
           />
-          <TouchableOpacity
+          <HapticPressable
             style={styles.eyeButton}
-            activeOpacity={0.7}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             onPress={() => setShowPassword((prev) => !prev)}>
             <Ionicons
@@ -105,18 +104,17 @@ export const SignUp11View: React.FC<SignUp11ViewProps> = ({
               size={18}
               color={BrandColors.primary}
             />
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
 
         {/* Forgot Password Link */}
         <View style={styles.forgotPasswordRow}>
-          <TouchableOpacity
+          <HapticPressable
             onPress={handleForgotPassword}
-            activeOpacity={0.7}
             hitSlop={{ top: 14, bottom: 14, left: 20, right: 14 }}
             style={styles.forgotPasswordButton}>
             <Text style={styles.forgotPasswordText}>Forgot password?</Text>
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
       </View>
 
@@ -147,13 +145,12 @@ export const SignUp11View: React.FC<SignUp11ViewProps> = ({
       {/* Don't have an account Link */}
       <View style={styles.footerRow}>
         <Text style={styles.footerText}>Don't have an account? </Text>
-        <TouchableOpacity
+        <HapticPressable
           onPress={handleSignUp}
-          activeOpacity={0.7}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           style={{ paddingHorizontal: 4 }}>
           <Text style={styles.footerLink}>Sign up</Text>
-        </TouchableOpacity>
+        </HapticPressable>
       </View>
     </View>
   );

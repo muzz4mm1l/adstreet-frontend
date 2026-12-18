@@ -4,7 +4,6 @@ import {
   View,
   StyleSheet,
   Platform,
-  TouchableOpacity,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +14,7 @@ import { BrandColors, Radii, Shadows } from '@/constants/theme';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { HapticPressable } from '@/components/ui/HapticPressable';
 
 interface SignUp01ViewProps {
   email: string;
@@ -114,13 +114,12 @@ export const SignUp01View: React.FC<SignUp01ViewProps> = ({
       {/* Already have an account Link */}
       <View style={styles.footerRow}>
         <Text style={styles.footerText}>Already have an account? </Text>
-        <TouchableOpacity
+        <HapticPressable
           onPress={handleLogin}
-          activeOpacity={0.7}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           style={{ paddingVertical: 6, paddingHorizontal: 4 }}>
           <Text style={styles.footerLink}>Log in</Text>
-        </TouchableOpacity>
+        </HapticPressable>
       </View>
     </View>
   );

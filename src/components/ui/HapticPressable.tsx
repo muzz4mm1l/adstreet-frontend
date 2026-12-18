@@ -43,7 +43,10 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
  * - Cross-platform haptic feedback via `expo-haptics`
  * - Android: no ripple unless `rippleColor` is passed (press-scale only)
  */
-export const HapticPressable: React.FC<HapticPressableProps> = ({
+export const HapticPressable = React.forwardRef<
+  React.ComponentRef<typeof Pressable>,
+  HapticPressableProps
+>(({
   children,
   style,
   haptic = 'light',
@@ -56,7 +59,7 @@ export const HapticPressable: React.FC<HapticPressableProps> = ({
   onPressOut,
   disabled,
   ...restProps
-}) => {
+}, ref) => {
   const isReducedMotion = useReducedMotion();
   const scale = useSharedValue(1);
 
@@ -119,6 +122,7 @@ export const HapticPressable: React.FC<HapticPressableProps> = ({
 
   return (
     <AnimatedPressable
+      ref={ref}
       onPress={handlePress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
@@ -135,7 +139,7 @@ export const HapticPressable: React.FC<HapticPressableProps> = ({
       {children}
     </AnimatedPressable>
   );
-};
+});
 
 const styles = StyleSheet.create({
   base: {

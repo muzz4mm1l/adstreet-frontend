@@ -5,7 +5,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -172,8 +171,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
               <Ionicons name="chevron-back" size={18} color="#FFFFFF" />
             </HapticPressable>
 
-            <TouchableOpacity
-              activeOpacity={0.85}
+            <HapticPressable
               onPress={onPressBrand}
               accessibilityRole="button"
               accessibilityLabel="AdStreet Home"
@@ -189,7 +187,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
                 style={styles.brandEmblem}
                 contentFit="contain"
               />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
 
           <HapticPressable
@@ -303,9 +301,8 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
         {conversation.messages.map((msg) => {
           const isMe = msg.sender === 'me';
           return (
-            <TouchableOpacity
+            <HapticPressable
               key={msg.id}
-              activeOpacity={0.88}
               onLongPress={() => {
                 Haptics.selectionAsync().catch(() => {});
                 setReplyingTo({
@@ -361,7 +358,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
                   {msg.text}
                 </Text>
               </View>
-            </TouchableOpacity>
+            </HapticPressable>
           );
         })}
 
@@ -393,13 +390,13 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
               {replyingTo.snippet}
             </Text>
           </View>
-          <TouchableOpacity
+          <HapticPressable
             onPress={() => setReplyingTo(null)}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Cancel reply">
             <Ionicons name="close" size={18} color={theme.textSecondary} />
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
       )}
 
@@ -530,7 +527,7 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 4,
       paddingStart: 10,
       paddingEnd: 8,
-      height: 22,
+      minHeight: 22,
       justifyContent: 'center',
     },
     brandText: {
@@ -748,7 +745,7 @@ const createStyles = (t: AppTheme) =>
     },
     inputPill: {
       flex: 1,
-      height: 44,
+      minHeight: 44,
       borderRadius: Radii.pill,
       backgroundColor: t.scheme === 'dark' ? t.surfaceAlt : '#FFFFFF',
       borderWidth: 1,

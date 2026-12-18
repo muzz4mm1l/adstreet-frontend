@@ -5,8 +5,11 @@ import { Ionicons } from '@expo/vector-icons';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, Shadows, iosShadow } from '@/constants/theme';
+import { LiquidThemeSwitch } from '@/components/ui/LiquidThemeSwitch';
+import { setThemePreference } from '@/theme/themePreference';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { DeleteAccountModal, LogoutConfirmModal } from './AccountModals';
@@ -16,6 +19,9 @@ import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 export type AccountSubRoute =
   | 'profile'
+  | 'my-jobs'
+  | 'my-projects'
+  | 'my-reviews'
   | 'edit-profile'
   | 'settings'
   | 'notif-prefs'
@@ -49,7 +55,6 @@ const ACCOUNT_ROWS: RowSpec[] = [
 ];
 
 const SUPPORT_ROWS: RowSpec[] = [
-  { id: 'privacy', icon: 'lock-closed-outline', label: 'Privacy' },
   { id: 'security', icon: 'shield-checkmark-outline', label: 'Security' },
   { id: 'help', icon: 'headset-outline', label: 'Help/Support' },
 ];
@@ -86,7 +91,7 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
           style={styles.rowCard}>
           <View style={styles.rowLeft}>
             <Ionicons name={row.icon} size={18} color={BrandColors.primary} />
-            <Text maxFontSizeMultiplier={1.3} style={styles.rowLabel} numberOfLines={1}>
+            <Text maxFontSizeMultiplier={1.3} style={styles.rowLabel} numberOfLines={2}>
               {row.label}
             </Text>
           </View>
@@ -100,15 +105,6 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <AccountProfileHeader
-        rightAction="edit"
-        onBack={onBack}
-        onOpenMenu={onOpenMenu}
-        onOpenSearch={onOpenSearch}
-        onOpenNotifications={onOpenNotifications}
-        onPressEdit={onEditProfile}
-      />
-
       <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         ref={sticky.scrollRef}
         onScroll={sticky.onScroll}
@@ -118,10 +114,36 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
           styles.scrollContent,
           { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
         ]}>
-        <Text style={styles.sectionTitle}>Account</Text>
+        {/* Header scrolls away with the page; the slim sticky bar takes over */}
+        <View style={styles.headerBleed}>
+          <AccountProfileHeader
+            rightAction="edit"
+            onBack={onBack}
+            onOpenMenu={onOpenMenu}
+            onOpenSearch={onOpenSearch}
+            onOpenNotifications={onOpenNotifications}
+            onPressEdit={onEditProfile}
+          />
+        </View>
+
+        <Text style={styles.sectionTitle}>Appearance</Text>
+        <View style={styles.rowCard}>
+          <View style={styles.rowLeft}>
+            <Ionicons name="contrast-outline" size={18} color={BrandColors.primary} />
+            <Text maxFontSizeMultiplier={1.3} style={styles.rowLabel} numberOfLines={2}>
+              Light / Dark mode
+            </Text>
+          </View>
+          <LiquidThemeSwitch
+            dark={theme.scheme === 'dark'}
+            onChange={(dark) => setThemePreference(dark ? 'dark' : 'light')}
+          />
+        </View>
+
+        <Text style={[styles.sectionTitle, styles.secondHeading]}>Account</Text>
         {renderGroup(ACCOUNT_ROWS)}
 
-        <Text style={[styles.sectionTitle, styles.secondHeading]}>Privacy & Support</Text>
+        <Text style={[styles.sectionTitle, styles.secondHeading]}>Support</Text>
         {renderGroup(SUPPORT_ROWS)}
 
         <View style={styles.footerActions}>
@@ -153,6 +175,7 @@ export const AccountSettingsView: React.FC<AccountSettingsViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
       <StickyTopBar sticky={sticky} title="Account Settings" logo="adstreet" onBack={onBack} />
 
@@ -187,6 +210,8 @@ const createStyles = (t: AppTheme) =>
       paddingHorizontal: 16,
       paddingTop: 18,
     },
+    // cancels scrollContent's padding so the header spans the full width at the very top
+    headerBleed: { marginHorizontal: -16, marginTop: -18, marginBottom: 18 },
     sectionTitle: {
       fontFamily: SuisseFonts.worksMedium,
       fontSize: 22,

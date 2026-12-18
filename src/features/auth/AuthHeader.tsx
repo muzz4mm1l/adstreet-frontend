@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Image, ImageSource } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { HapticPressable } from '@/components/ui/HapticPressable';
 
 interface AuthHeaderProps {
   showBack?: boolean;
@@ -22,13 +23,12 @@ export const AuthHeader: React.FC<AuthHeaderProps> = ({
     <View style={styles.container}>
       <View style={styles.actionSlot}>
         {showBack && (
-          <TouchableOpacity
+          <HapticPressable
             onPress={onBack}
-            activeOpacity={0.7}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             style={styles.backButton}>
             <Ionicons name="chevron-back" size={20} color={theme.text} />
-          </TouchableOpacity>
+          </HapticPressable>
         )}
       </View>
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +8,7 @@ import * as Haptics from 'expo-haptics';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import {
   BrandColors,
@@ -74,6 +75,7 @@ export const BuyAdCoinsView: React.FC<BuyAdCoinsViewProps> = ({
         contentContainerStyle={{
           paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE,
         }}
+        ListFooterComponent={<PoweredBy />}
         ListHeaderComponent={
           <View>
             <LinearGradient
@@ -97,8 +99,7 @@ export const BuyAdCoinsView: React.FC<BuyAdCoinsViewProps> = ({
                     <Ionicons name="chevron-back" size={18} color={theme.text} />
                   </HapticPressable>
 
-                  <TouchableOpacity
-                    activeOpacity={0.8}
+                  <HapticPressable
                     onPress={onPressBrand}
                     accessibilityRole="button"
                     accessibilityLabel="AdStreet Home"
@@ -114,7 +115,7 @@ export const BuyAdCoinsView: React.FC<BuyAdCoinsViewProps> = ({
                       style={styles.brandEmblem}
                       contentFit="contain"
                     />
-                  </TouchableOpacity>
+                  </HapticPressable>
                 </View>
 
                 <View style={styles.topRightGroup}>
@@ -305,7 +306,7 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 4,
       paddingStart: 10,
       paddingEnd: 8,
-      height: 22,
+      minHeight: 22,
       justifyContent: 'center',
       borderWidth: 1,
       borderColor: 'rgba(227, 30, 36, 0.25)',
@@ -331,7 +332,7 @@ const createStyles = (t: AppTheme) =>
       gap: 14,
     },
     balanceStrip: {
-      height: 70,
+      minHeight: 70,
       borderRadius: 16,
       paddingHorizontal: 14,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',

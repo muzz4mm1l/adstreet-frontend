@@ -4,7 +4,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -14,6 +13,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
@@ -54,6 +54,7 @@ interface GuruBookingFormViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 320:212 — Guru Booking form with Occasion Type, Preferred Date/Time & Budget Confirmation. */
@@ -68,6 +69,7 @@ export const GuruBookingFormView: React.FC<GuruBookingFormViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const sticky = useStickyBar(120);
@@ -113,6 +115,7 @@ export const GuruBookingFormView: React.FC<GuruBookingFormViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
           onPressAddCompany={onOpenAddCompany}>
           <View style={styles.heroRow}>
             <GuruAvatarTile guru={guru} size={65} />
@@ -170,9 +173,8 @@ export const GuruBookingFormView: React.FC<GuruBookingFormViewProps> = ({
               {OCCASION_OPTIONS.map((opt) => {
                 const active = occasionType === opt;
                 return (
-                  <TouchableOpacity
+                  <HapticPressable
                     key={opt}
-                    activeOpacity={0.8}
                     onPress={() => {
                       Haptics.selectionAsync().catch(() => {});
                       setOccasionType(opt);
@@ -184,7 +186,7 @@ export const GuruBookingFormView: React.FC<GuruBookingFormViewProps> = ({
                       style={[styles.dropChipText, active && styles.dropChipTextActive]}>
                       {opt}
                     </Text>
-                  </TouchableOpacity>
+                  </HapticPressable>
                 );
               })}
             </Animated.View>
@@ -213,9 +215,8 @@ export const GuruBookingFormView: React.FC<GuruBookingFormViewProps> = ({
               {DATE_SLOTS.map((slot) => {
                 const active = preferredDate === slot;
                 return (
-                  <TouchableOpacity
+                  <HapticPressable
                     key={slot}
-                    activeOpacity={0.8}
                     onPress={() => {
                       Haptics.selectionAsync().catch(() => {});
                       setPreferredDate(slot);
@@ -227,7 +228,7 @@ export const GuruBookingFormView: React.FC<GuruBookingFormViewProps> = ({
                       style={[styles.dropChipText, active && styles.dropChipTextActive]}>
                       {slot}
                     </Text>
-                  </TouchableOpacity>
+                  </HapticPressable>
                 );
               })}
             </Animated.View>
@@ -265,6 +266,7 @@ export const GuruBookingFormView: React.FC<GuruBookingFormViewProps> = ({
             </Text>
           </HapticPressable>
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
     </KeyboardAvoidingView>
   );
@@ -324,7 +326,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 4,
     },
     selectorPill: {
-      height: 46,
+      minHeight: 46,
       borderRadius: Radii.pill,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
       borderWidth: 1,
@@ -370,7 +372,7 @@ const createStyles = (t: AppTheme) =>
       color: BrandColors.primary,
     },
     messageBox: {
-      height: 98,
+      minHeight: 98,
       borderRadius: 16,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
       borderWidth: 1,
@@ -388,7 +390,7 @@ const createStyles = (t: AppTheme) =>
       marginTop: 6,
     },
     continueBtn: {
-      height: 50,
+      minHeight: 50,
       borderRadius: 16,
       backgroundColor: ADBOOKS_PALETTE.accentRed,
       alignItems: 'center',

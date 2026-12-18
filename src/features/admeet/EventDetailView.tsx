@@ -5,6 +5,7 @@ import {
   NativeSyntheticEvent,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { Text } from '@/components/ui/AppText';
@@ -14,6 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { iosShadow,
   BrandColors,
   Radii,
@@ -50,6 +52,7 @@ interface EventDetailViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 231:3883 — Full Event Detail (Gurus, Agenda, Organizers, Audience, Sponsors, Tickets & Packages, Gallery). */
@@ -62,6 +65,7 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
@@ -73,6 +77,9 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
     event.tiers[0]?.id ?? 'default',
   );
   const [galleryIndex, setGalleryIndex] = useState(0);
+  const { width: winW } = useWindowDimensions();
+  const galleryW = winW - 32;
+  const galleryStride = galleryW + 12;
 
   const selectedTier: AdMeetTicketTier =
     event.tiers.find((t) => t.id === selectedTierId) ??
@@ -85,7 +92,7 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
 
   const handleGalleryScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const x = e.nativeEvent.contentOffset.x;
-    const idx = Math.round(x / 180);
+    const idx = Math.round(x / galleryStride);
     if (idx !== galleryIndex && idx >= 0 && idx < GALLERY_IMAGES.length) {
       setGalleryIndex(idx);
     }
@@ -105,6 +112,7 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
           // Disabled AdMeet feature (My Tickets):
           // onPressRightPill={onOpenTickets}
           // rightPillLabel="My Tickets"
@@ -278,9 +286,17 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
           showsHorizontalScrollIndicator={false}
           onScroll={handleGalleryScroll}
           scrollEventThrottle={16}
+          snapToInterval={galleryStride}
+          snapToAlignment="start"
+          decelerationRate="fast"
+          disableIntervalMomentum
           contentContainerStyle={styles.galleryRow}
           renderItem={({ item }) => (
-            <Image source={item} style={styles.galleryImg} contentFit="cover" />
+            <Image
+              source={item}
+              style={[styles.galleryImg, { width: galleryW, height: Math.round(galleryW * 0.58) }]}
+              contentFit="cover"
+            />
           )}
         />
 
@@ -295,6 +311,13 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
 
         {/* Bottom CTA: Buy Ticket */}
         <View style={styles.bottomActions}>
+          {event.isPast ? (
+            <View style={[styles.buyBtn, { opacity: 0.55 }]} accessibilityRole="text">
+              <Text maxFontSizeMultiplier={1.2} style={styles.buyText}>
+                This event has ended
+              </Text>
+            </View>
+          ) : (
           <HapticPressable
             haptic="medium"
             scaleTo={0.97}
@@ -307,6 +330,7 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
               Buy Ticket
             </Text>
           </HapticPressable>
+          )}
 
           {/* Disabled AdMeet feature (Session Info & Live Room):
           <HapticPressable
@@ -324,6 +348,7 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
           </HapticPressable>
           */}
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
     </View>
   );
@@ -440,7 +465,7 @@ const createStyles = (t: AppTheme) =>
     },
     orgQuote: {
       fontSize: 13,
-      lineHeight: 18,
+      lineHeight: 20,
       color: t.textSecondary,
       textAlign: 'center',
     },
@@ -582,7 +607,7 @@ const createStyles = (t: AppTheme) =>
       gap: 10,
     },
     buyBtn: {
-      height: 50,
+      minHeight: 50,
       borderRadius: 16,
       backgroundColor: ADMEET_PALETTE.accentRed,
       alignItems: 'center',
@@ -599,7 +624,7 @@ const createStyles = (t: AppTheme) =>
       color: '#FFFFFF',
     },
     sessionBtn: {
-      height: 44,
+      minHeight: 44,
       borderRadius: 14,
       backgroundColor: t.surface,
       borderWidth: 1,

@@ -1,6 +1,6 @@
 import { useAppTheme } from '@/theme/useAppTheme';
 import React, { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { useLocalSearchParams } from 'expo-router';
 import { SplashScreenView } from '@/features/splash/SplashScreenView';
@@ -17,6 +17,7 @@ import { AdLeaksFlowView, AdLeaksStep } from '@/features/adleaks/AdLeaksFlowView
 import { AdGuruFlowView, AdGuruStep } from '@/features/adguru/AdGuruFlowView';
 import type { AdGuruTab } from '@/features/adguru/adGuruData';
 import { AdReadFlowView, AdReadStep } from '@/features/adread/AdReadFlowView';
+import { AdTalentFlowView } from '@/features/adtalent/AdTalentFlowView';
 import { AdProFlowView } from '@/features/adpro/AdProFlowView';
 import { AdBooksFlowView, AdBooksStep } from '@/features/adbooks/AdBooksFlowView';
 import type { AdBooksHubTab } from '@/features/adbooks/adBooksData';
@@ -40,6 +41,7 @@ import type { HomeTab } from '@/features/home/LiquidTabBar';
 import { GlobalTabBar } from '@/components/navigation/FloatingTabBarOverlay';
 import { BlurTargetView } from 'expo-blur';
 import { SwitzerFonts } from '@/constants/typography';
+import { HapticPressable } from '@/components/ui/HapticPressable';
 
 type AppScreen = 'splash' | 'onboarding' | 'signup' | 'fontsize' | 'home';
 const APP_SCREENS: readonly AppScreen[] = ['splash', 'onboarding', 'signup', 'fontsize', 'home'];
@@ -167,9 +169,9 @@ export default function AppEntry() {
 
   const [currentScreen, setCurrentScreen] = useState<AppScreen>(initialScreen);
   // Category page shown on top of Home (Home stays mounted underneath, so back is a pure slide-off).
-  // Dev deep link: /?screen=home&open=adbazaar|adleaks|adguru|adread|adbooks|admeet|adpro|wallet
+  // Dev deep link: /?screen=home&open=adbazaar|adleaks|adguru|adread|adbooks|admeet|adpro|adtalent|wallet
   const [openCategory, setOpenCategory] = useState<
-    'adbazaar' | 'adleaks' | 'adguru' | 'adread' | 'adbooks' | 'admeet' | 'adpro' | 'wallet' | null
+    'adbazaar' | 'adleaks' | 'adguru' | 'adread' | 'adbooks' | 'admeet' | 'adpro' | 'adtalent' | 'wallet' | null
   >(
     __DEV__ && (params.open === 'adbazaar' || params.open === 'creators')
       ? 'adbazaar'
@@ -185,6 +187,8 @@ export default function AppEntry() {
                 ? 'admeet'
                 : __DEV__ && params.open === 'adpro'
                   ? 'adpro'
+                  : __DEV__ && params.open === 'adtalent'
+                    ? 'adtalent'
                   : __DEV__ && params.open === 'wallet'
                     ? 'wallet'
                     : null,
@@ -196,11 +200,34 @@ export default function AppEntry() {
   const [selectedBazaarCategory, setSelectedBazaarCategory] = useState<AdBazaarQuickCategory | null>(
     __DEV__ && params.open === 'creators' ? ADBAZAAR_QUICK_CATEGORIES[0] : null,
   );
+  const [adMeetEventId, setAdMeetEventId] = useState<string | undefined>(undefined);
+  const [adLeakArticleId, setAdLeakArticleId] = useState<string | undefined>(undefined);
+  // Opened a page from My Profile / My Jobs: Back returns there instead of to Home.
+  const [returnTo, setReturnTo] = useState<{
+    kind: 'listings' | 'proposals' | 'wallet' | 'adtalent';
+    step: AccountSubRoute;
+  } | null>(null);
+  // While a page opened from My Profile slides back, show My Profile underneath (not Home).
+  const renderReturnPreview = (kind: 'listings' | 'proposals' | 'wallet' | 'adtalent') =>
+    returnTo?.kind === kind ? (
+      <AccountFlowView initialStep={returnTo.step} onBack={() => {}} />
+    ) : null;
+  const backToAccount = (kind: 'listings' | 'proposals' | 'wallet' | 'adtalent') => {
+    if (returnTo?.kind !== kind) return false;
+    setOpenAccountStep(returnTo.step);
+    return true;
+  };
+  const [adTalentJobId, setAdTalentJobId] = useState<string | undefined>(undefined);
+  const [adReadEpisodeId, setAdReadEpisodeId] = useState<string | undefined>(undefined);
+  const [adGuruItemId, setAdGuruItemId] = useState<string | undefined>(undefined);
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
   const [applyJob, setApplyJob] = useState<JobListing | null>(null);
   const [openAccountStep, setOpenAccountStep] = useState<AccountSubRoute | null>(
     __DEV__ && params.open === 'account' ? (devAccountStep ?? 'profile') : null,
   );
+  useEffect(() => {
+    if (openAccountStep) setReturnTo(null);
+  }, [openAccountStep]);
   // Floating tab bar tapped on an inner page: close every pushed page and show that Home tab.
   const [homeTab, setHomeTab] = useState<HomeTab>(
     __DEV__ && params.tab === 'search'
@@ -217,6 +244,7 @@ export default function AppEntry() {
   const [addTapKey, setAddTapKey] = useState(0);
   // Tapping + on the floating bar while AdLeaks is open starts a new article.
   const [leakSubmitKey, setLeakSubmitKey] = useState(0);
+  const [booksAddKey, setBooksAddKey] = useState(0);
   // Side menu is hosted here, outside the blur target: on Android a Modal inside it never shows.
   const menuHandlersRef = useRef<HomeMenuHandlers | null>(null);
   // + tapped on the AdBazaar page: the Add flow opens as an overlay ON TOP of AdBazaar (like AdLeaks keeps
@@ -226,10 +254,34 @@ export default function AppEntry() {
   useEffect(() => {
     if (openCategory !== 'adbazaar') setBazaarAddOpen(false);
   }, [openCategory]);
+  const prevHomeTabRef = useRef<HomeTab>(homeTab);
+  useEffect(() => {
+    const prev = prevHomeTabRef.current;
+    prevHomeTabRef.current = homeTab;
+    if (prev === 'add' && homeTab !== 'add' && returnTo?.kind === 'listings') {
+      if (homeTab === 'home') setOpenAccountStep(returnTo.step);
+      else setReturnTo(null);
+    }
+  }, [homeTab, returnTo]);
   const goToHomeTab = (tab: HomeTab) => {
+    setReturnTo(null);
     setProposalsOpen(false);
+    if (tab === 'profile') {
+      // Profile opens the My Profile page over Home (the bar's search slot was replaced by it).
+      setBazaarAddOpen(false);
+      setApplyJob(null);
+      setSelectedJob(null);
+      setSelectedBazaarCategory(null);
+      setOpenCategory(null);
+      setOpenAccountStep('profile');
+      return;
+    }
     if (tab === 'add' && openCategory === 'adleaks') {
       setLeakSubmitKey((k) => k + 1);
+      return;
+    }
+    if (tab === 'add' && openCategory === 'adbooks') {
+      setBooksAddKey((k) => k + 1);
       return;
     }
     if (tab === 'add' && openCategory === 'adbazaar') {
@@ -385,6 +437,7 @@ export default function AppEntry() {
           <HomeScreenView
             menuHandlersRef={menuHandlersRef}
             tab={homeTab}
+            renderAddRootPrevious={returnTo?.kind === 'listings' ? () => renderReturnPreview('listings') : undefined}
             addTapKey={addTapKey}
             initialJobStep={devJobStep}
             initialChatStep={devChatStep}
@@ -400,6 +453,7 @@ export default function AppEntry() {
               setCurrentScreen('signup');
             }}
             onMenuSelect={(item) => {
+              setReturnTo(null);
               setOpenCategory(null);
               setSelectedBazaarCategory(null);
               setSelectedJob(null);
@@ -412,6 +466,7 @@ export default function AppEntry() {
             }}
             onOpenNotifications={() => goToHomeTab('notifications')}
             onSelectCategory={(cat) => {
+              setReturnTo(null);
               setOpenAccountStep(null);
               if (cat.type === 'adbazaar') setOpenCategory('adbazaar');
               else if (cat.type === 'adleaks') setOpenCategory('adleaks');
@@ -426,6 +481,8 @@ export default function AppEntry() {
               } else if (cat.type === 'admeet') {
                 setAdMeetStep(devMeetStep ?? 'hub');
                 setOpenCategory('admeet');
+              } else if (cat.type === 'adtalent') {
+                setOpenCategory('adtalent');
               } else if (cat.type === 'adpro') {
                 setOpenCategory('adpro');
               } else console.log('Selected category:', cat.name);
@@ -433,7 +490,24 @@ export default function AppEntry() {
             onPressJob={(job) => setSelectedJob(job)}
             onOpenAdBazaar={() => setOpenCategory('adbazaar')}
             onOpenAdLeaks={() => setOpenCategory('adleaks')}
+            onOpenItem={(module, id) => {
+              setOpenAccountStep(null);
+              if (module === 'adguru') {
+                setAdGuruItemId(id);
+                setAdGuruStep('hub');
+              } else if (module === 'admeet') {
+                setAdMeetEventId(id);
+                setAdMeetStep('hub');
+              } else if (module === 'adread') {
+                setAdReadEpisodeId(id);
+                setAdReadStep('player');
+              } else {
+                setAdLeakArticleId(id);
+              }
+              setOpenCategory(module);
+            }}
             onOpenWallet={() => {
+              setReturnTo({ kind: 'wallet', step: 'profile' });
               setOpenAccountStep(null);
               setOpenCategory('wallet');
             }}
@@ -446,10 +520,13 @@ export default function AppEntry() {
         <View style={StyleSheet.absoluteFill}>
           <WalletFlowView
             initialStep={devWalletStep}
-            onBack={() => setOpenCategory(null)}
+            onBack={() => {
+              setOpenCategory(null);
+              backToAccount('wallet');
+            }}
             onOpenSearch={() => goToHomeTab('search')}
             onOpenNotifications={() => goToHomeTab('notifications')}
-            renderPreviousScreen={() => <HomeScreenView />}
+            renderPreviousScreen={() => renderReturnPreview('wallet') ?? <HomeScreenView />}
           />
         </View>
       )}
@@ -460,9 +537,11 @@ export default function AppEntry() {
           <AdMeetFlowView
             onOpenNotifications={() => goToHomeTab('notifications')}
             initialStep={devMeetStep}
+            initialEventId={adMeetEventId}
             onStepChange={setAdMeetStep}
             onBack={() => {
               setAdMeetStep('hub');
+              setAdMeetEventId(undefined);
               setOpenCategory(null);
             }}
             onOpenSearch={() => goToHomeTab('search')}
@@ -475,12 +554,29 @@ export default function AppEntry() {
       {currentScreen === 'home' && openCategory === 'adbooks' && (
         <View style={StyleSheet.absoluteFill}>
           <AdBooksFlowView
+            addCompanyKey={booksAddKey}
             onOpenNotifications={() => goToHomeTab('notifications')}
             initialStep={devBooksStep}
             initialTab={devBooksTab}
             onBack={() => setOpenCategory(null)}
             onOpenSearch={() => goToHomeTab('search')}
             renderPreviousScreen={() => <HomeScreenView />}
+          />
+        </View>
+      )}
+
+      {/* 5. AdTalent jobs module (over Home) */}
+      {currentScreen === 'home' && openCategory === 'adtalent' && (
+        <View style={StyleSheet.absoluteFill}>
+          <AdTalentFlowView
+            onOpenNotifications={() => goToHomeTab('notifications')}
+            initialJobId={adTalentJobId}
+            onBack={() => {
+              setAdTalentJobId(undefined);
+              setOpenCategory(null);
+              backToAccount('adtalent');
+            }}
+            renderPreviousScreen={() => renderReturnPreview('adtalent') ?? <HomeScreenView />}
           />
         </View>
       )}
@@ -502,10 +598,12 @@ export default function AppEntry() {
         <View style={StyleSheet.absoluteFill}>
           <AdReadFlowView
             onOpenNotifications={() => goToHomeTab('notifications')}
-            initialStep={devReadStep}
+            initialStep={adReadEpisodeId ? 'player' : devReadStep}
+            initialEpisodeId={adReadEpisodeId}
             onStepChange={setAdReadStep}
             onBack={() => {
               setAdReadStep('hub');
+              setAdReadEpisodeId(undefined);
               setOpenCategory(null);
             }}
             onOpenSearch={() => goToHomeTab('search')}
@@ -521,9 +619,11 @@ export default function AppEntry() {
             onOpenNotifications={() => goToHomeTab('notifications')}
             initialStep={devGuruStep}
             initialTab={devGuruTab}
+            initialItemId={adGuruItemId}
             onStepChange={setAdGuruStep}
             onBack={() => {
               setAdGuruStep('hub');
+              setAdGuruItemId(undefined);
               setOpenCategory(null);
             }}
             onOpenSearch={() => goToHomeTab('search')}
@@ -537,9 +637,13 @@ export default function AppEntry() {
         <View style={StyleSheet.absoluteFill}>
           <AdLeaksFlowView
             onOpenNotifications={() => goToHomeTab('notifications')}
-            initialStep={devLeakStep}
+            initialStep={adLeakArticleId ? 'article' : devLeakStep}
+            initialArticleId={adLeakArticleId}
             submitRequestKey={leakSubmitKey}
-            onBack={() => setOpenCategory(null)}
+            onBack={() => {
+              setAdLeakArticleId(undefined);
+              setOpenCategory(null);
+            }}
             onOpenSearch={() => goToHomeTab('search')}
             renderPreviousScreen={() => <HomeScreenView />}
           />
@@ -628,7 +732,14 @@ export default function AppEntry() {
             onSubmitted={(job, d) => {
               addProposal(job, d.message, d.budget);
               // brief beat to show "Proposal Sent", then land on My Proposals
-              setTimeout(() => goToHomeTab('add'), 700);
+              setTimeout(() => {
+                setApplyJob(null);
+                setSelectedJob(null);
+                setSelectedBazaarCategory(null);
+                setOpenCategory(null);
+                setOpenAccountStep(null);
+                setProposalsOpen(true);
+              }, 700);
             }}
             renderPreviousScreen={() => (
               <JobDetailsScreenView job={selectedJob} onBack={() => {}} />
@@ -643,6 +754,32 @@ export default function AppEntry() {
           <AccountFlowView
             initialStep={openAccountStep}
             onBack={() => setOpenAccountStep(null)}
+            onOpenListings={() => {
+              setReturnTo({ kind: 'listings', step: 'profile' });
+              setOpenAccountStep(null);
+              menuHandlersRef.current?.onOpenAdsListing?.();
+            }}
+            onOpenJobs={() => {
+              setReturnTo({ kind: 'adtalent', step: 'my-jobs' });
+              setOpenAccountStep(null);
+              setAdTalentJobId(undefined);
+              setOpenCategory('adtalent');
+            }}
+            onOpenJob={(id) => {
+              setReturnTo({ kind: 'adtalent', step: 'my-jobs' });
+              setOpenAccountStep(null);
+              setAdTalentJobId(id);
+              setOpenCategory('adtalent');
+            }}
+            onOpenProposals={() => {
+              setReturnTo({ kind: 'proposals', step: 'profile' });
+              setOpenAccountStep(null);
+              setProposalsOpen(true);
+            }}
+            onOpenWallet={() => {
+              setOpenAccountStep(null);
+              setOpenCategory('wallet');
+            }}
             onOpenSearch={() => goToHomeTab('search')}
             onOpenNotifications={() => goToHomeTab('notifications')}
             onLogoutComplete={() => {
@@ -659,7 +796,11 @@ export default function AppEntry() {
       {currentScreen === 'home' && proposalsOpen && (
         <View style={[StyleSheet.absoluteFill, { zIndex: 26 }]}>
           <FreelancerFlow
-            onClose={() => setProposalsOpen(false)}
+            onClose={() => {
+              setProposalsOpen(false);
+              backToAccount('proposals');
+            }}
+            renderPreviousScreen={returnTo?.kind === 'proposals' ? () => renderReturnPreview('proposals') : undefined}
             onOpenMenu={() => setHomeMenuOpen(true)}
             onOpenSearch={() => goToHomeTab('search')}
             onOpenNotifications={() => goToHomeTab('notifications')}
@@ -687,17 +828,22 @@ export default function AppEntry() {
           // || (openCategory === 'admeet' && adMeetStep === 'live-session')
         ) && (
         <GlobalTabBar
-          active={bazaarAddOpen && openCategory === 'adbazaar' ? 'add' : homeTab}
+          active={openAccountStep ? 'profile' : bazaarAddOpen && openCategory === 'adbazaar' ? 'add' : homeTab}
           onChange={goToHomeTab}
           androidBlurTarget={blurTargetRef}
-          showAdd={openCategory === 'adbazaar' || openCategory === 'adleaks' || homeTab === 'add'}
+          showAdd={
+            openCategory === 'adbazaar' ||
+            openCategory === 'adleaks' ||
+            openCategory === 'adbooks' ||
+            homeTab === 'add'
+          }
         />
       )}
 
-      {/* Dev helper pill for fast UI inspection */}
-      {__DEV__ && (
+      {/* Dev helper pill for fast UI inspection (hidden on Home: no Replay Flow button) */}
+      {__DEV__ && currentScreen !== 'home' && (
         <View style={styles.devBar}>
-          <TouchableOpacity
+          <HapticPressable
             testID="dev-next"
             accessibilityLabel="dev-next"
             style={styles.devButton}
@@ -719,9 +865,8 @@ export default function AppEntry() {
               {currentScreen === 'onboarding' && 'Next: Log in ➔'}
               {currentScreen === 'signup' && 'Next: Text size ➔'}
               {currentScreen === 'fontsize' && 'Next: Home ➔'}
-              {currentScreen === 'home' && '↺ Replay Flow'}
             </Text>
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
       )}
     </View>

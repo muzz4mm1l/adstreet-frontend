@@ -3,7 +3,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text } from '@/components/ui/AppText';
@@ -14,6 +13,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
@@ -180,8 +180,7 @@ export const AdReadPlayerView: React.FC<AdReadPlayerViewProps> = ({
                   {formatTime(currentSec)} / {formatTime(episode.totalDurationSec)}
                 </Text>
               </View>
-              <TouchableOpacity
-                activeOpacity={0.8}
+              <HapticPressable
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
                   setIsExpanded((v) => !v);
@@ -195,20 +194,19 @@ export const AdReadPlayerView: React.FC<AdReadPlayerViewProps> = ({
                   size={18}
                   color="#FFFFFF"
                 />
-              </TouchableOpacity>
+              </HapticPressable>
             </View>
 
             {/* Center Transport Controls */}
             <View style={styles.centerControls}>
-              <TouchableOpacity
-                activeOpacity={0.75}
+              <HapticPressable
                 onPress={() => seekBy(-30)}
                 hitSlop={10}
                 accessibilityRole="button"
                 accessibilityLabel="Previous section"
                 style={styles.skipIconBtn}>
                 <Ionicons name="play-skip-back-outline" size={22} color="#FFFFFF" />
-              </TouchableOpacity>
+              </HapticPressable>
 
               <HapticPressable
                 haptic="medium"
@@ -226,22 +224,20 @@ export const AdReadPlayerView: React.FC<AdReadPlayerViewProps> = ({
                 />
               </HapticPressable>
 
-              <TouchableOpacity
-                activeOpacity={0.75}
+              <HapticPressable
                 onPress={() => seekBy(30)}
                 hitSlop={10}
                 accessibilityRole="button"
                 accessibilityLabel="Next section"
                 style={styles.skipIconBtn}>
                 <Ionicons name="play-skip-forward-outline" size={22} color="#FFFFFF" />
-              </TouchableOpacity>
+              </HapticPressable>
             </View>
 
             {/* Bottom -15s / +15s & Scrubber Bar */}
             <View style={styles.playerBottomArea}>
               <View style={styles.skipRow}>
-                <TouchableOpacity
-                  activeOpacity={0.75}
+                <HapticPressable
                   onPress={() => seekBy(-15)}
                   hitSlop={8}
                   accessibilityRole="button"
@@ -251,10 +247,9 @@ export const AdReadPlayerView: React.FC<AdReadPlayerViewProps> = ({
                   <Text maxFontSizeMultiplier={1} style={styles.jumpText}>
                     15
                   </Text>
-                </TouchableOpacity>
+                </HapticPressable>
 
-                <TouchableOpacity
-                  activeOpacity={0.75}
+                <HapticPressable
                   onPress={() => seekBy(15)}
                   hitSlop={8}
                   accessibilityRole="button"
@@ -264,7 +259,7 @@ export const AdReadPlayerView: React.FC<AdReadPlayerViewProps> = ({
                   <Text maxFontSizeMultiplier={1} style={styles.jumpText}>
                     15
                   </Text>
-                </TouchableOpacity>
+                </HapticPressable>
               </View>
 
               <Pressable
@@ -413,6 +408,7 @@ export const AdReadPlayerView: React.FC<AdReadPlayerViewProps> = ({
             </HapticPressable>
           </Animated.View>
         )}
+        <PoweredBy />
       </Animated.ScrollView>
     </View>
   );
@@ -554,7 +550,7 @@ const createStyles = (t: AppTheme) =>
     },
     tabPill: {
       flex: 1,
-      height: 36,
+      minHeight: 36,
       borderRadius: 10,
       alignItems: 'center',
       justifyContent: 'center',
@@ -678,7 +674,7 @@ const createStyles = (t: AppTheme) =>
       color: t.textSecondary,
     },
     discussionCta: {
-      height: 46,
+      minHeight: 46,
       borderRadius: 14,
       backgroundColor: ADREAD_PALETTE.accentRed,
       flexDirection: 'row',

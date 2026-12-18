@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -78,8 +78,7 @@ export const AdReadHeader: React.FC<AdReadHeaderProps> = ({
             </View>
           </HapticPressable>
 
-          <TouchableOpacity
-            activeOpacity={0.8}
+          <HapticPressable
             onPress={onPressBrand}
             disabled={!onPressBrand}
             accessibilityRole={onPressBrand ? 'button' : undefined}
@@ -96,7 +95,7 @@ export const AdReadHeader: React.FC<AdReadHeaderProps> = ({
               style={styles.brandEmblem}
               contentFit="contain"
             />
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
 
         <View style={styles.topRightGroup}>
@@ -136,7 +135,7 @@ export const AdReadHeader: React.FC<AdReadHeaderProps> = ({
       <View style={styles.moduleRow}>
         <View style={styles.badgeLeft}>
           {showBackChevron && onBack && (
-            <TouchableOpacity
+            <HapticPressable
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
                 onBack();
@@ -146,7 +145,7 @@ export const AdReadHeader: React.FC<AdReadHeaderProps> = ({
               accessibilityLabel="Go back"
               style={styles.backChevronBtn}>
               <Ionicons name="chevron-back" size={20} color={theme.text} />
-            </TouchableOpacity>
+            </HapticPressable>
           )}
           <Image
             source={ADREAD_BADGE}
@@ -211,7 +210,7 @@ const createStyles = (t: AppTheme) =>
     brandBadge: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 28,
+      minHeight: 28,
       paddingStart: 20,
     },
     brandEmblem: {
@@ -226,7 +225,7 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 4,
       paddingStart: 10,
       paddingEnd: 8,
-      height: 22,
+      minHeight: 22,
       justifyContent: 'center',
       borderWidth: 1,
       borderColor: 'rgba(227, 30, 36, 0.25)',
@@ -243,7 +242,7 @@ const createStyles = (t: AppTheme) =>
       color: BrandColors.primary,
     },
     rightPillBtn: {
-      height: 34,
+      minHeight: 34,
       paddingHorizontal: 14,
       borderRadius: 14,
       backgroundColor: ADREAD_PALETTE.accentRed,

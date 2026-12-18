@@ -45,6 +45,8 @@ const clamp = (v: number, lo: number, hi: number) => {
 export interface AvatarCropperProps {
   visible: boolean;
   image: AvatarImage;
+  /** Shape of the crop window: a circle (sign-up) or a rounded square (matches Edit Profile). */
+  shape?: 'circle' | 'square';
   onCancel: () => void;
   /** `source` is the (possibly rotated) uncropped image, so it can be re-cropped later. */
   onDone: (result: AvatarImage, source: AvatarImage) => void;
@@ -59,6 +61,7 @@ export interface AvatarCropperProps {
 export const AvatarCropper: React.FC<AvatarCropperProps> = ({
   visible,
   image,
+  shape = 'circle',
   onCancel,
   onDone,
 }) => {
@@ -190,6 +193,8 @@ export const AvatarCropper: React.FC<AvatarCropperProps> = ({
   // Dimming mask: a huge ring whose hole is exactly the crop circle.
   const ring = Math.max(stageW, stageH);
   const maskSize = frame + ring * 2;
+  // Corner radius of the crop window (a rounded square keeps the Edit Profile avatar proportions).
+  const holeRadius = shape === 'square' ? Math.round(frame * 0.2) : frame / 2;
 
   return (
     <Modal
@@ -247,7 +252,7 @@ export const AvatarCropper: React.FC<AvatarCropperProps> = ({
               height: maskSize,
               left: (stageW - maskSize) / 2,
               top: (stageH - maskSize) / 2,
-              borderRadius: maskSize / 2,
+              borderRadius: holeRadius + ring,
               borderWidth: ring,
               borderColor: DIM,
             }}
@@ -261,7 +266,7 @@ export const AvatarCropper: React.FC<AvatarCropperProps> = ({
               height: frame + 2,
               left: (stageW - frame - 2) / 2,
               top: (stageH - frame - 2) / 2,
-              borderRadius: (frame + 2) / 2,
+              borderRadius: holeRadius + 1,
               borderWidth: 3,
               borderColor: 'rgba(255, 255, 255, 0.92)',
             }}

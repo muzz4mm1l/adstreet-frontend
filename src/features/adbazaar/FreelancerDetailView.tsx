@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -56,15 +56,14 @@ export const FreelancerDetailView: React.FC<FreelancerDetailViewProps> = ({
 
           {/* Header */}
           <View style={[styles.header, { paddingTop: Math.max(insets.top, 16) + 8 }]}>
-            <TouchableOpacity
+            <HapticPressable
               onPress={onBack}
-              activeOpacity={0.7}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               accessibilityRole="button"
               accessibilityLabel="Back"
               style={styles.backBtn}>
               <Ionicons name="chevron-back" size={20} color={theme.text} />
-            </TouchableOpacity>
+            </HapticPressable>
             <Text style={styles.headerTitle}>Freelancer Profile</Text>
             <View style={styles.headerSpacer} />
           </View>
@@ -369,7 +368,7 @@ const createStyles = (t: AppTheme) =>
     },
     ctaBtn: {
       marginTop: 8,
-      height: 52,
+      minHeight: 52,
       borderRadius: 999,
       backgroundColor: BrandColors.primary,
       flexDirection: 'row',

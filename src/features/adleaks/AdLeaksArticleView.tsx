@@ -9,6 +9,7 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { Shadows, iosShadow } from '@/constants/theme';
 import { AppTheme } from '@/theme/colors';
@@ -26,6 +27,7 @@ interface AdLeaksArticleViewProps {
   onOpenMenu?: () => void;
   onOpenProfile?: () => void;
   onPressBrand?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** AdLeaks Article Detail screen (Figma 07 - AdLeaks - 02 / node 230:2587). */
@@ -38,6 +40,7 @@ export const AdLeaksArticleView: React.FC<AdLeaksArticleViewProps> = ({
   onOpenMenu,
   onOpenProfile,
   onPressBrand,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
@@ -78,6 +81,7 @@ export const AdLeaksArticleView: React.FC<AdLeaksArticleViewProps> = ({
         <AdLeaksHeader
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
+          onOpenNotifications={onOpenNotifications}
           showBackChevron
           onBack={onBack}>
           {/* Hero Cover Image */}
@@ -222,6 +226,7 @@ export const AdLeaksArticleView: React.FC<AdLeaksArticleViewProps> = ({
             </View>
           ) : null}
         </Animated.View>
+        <PoweredBy />
       </Animated.ScrollView>
       <StickyTopBar logo="adleaks" sticky={sticky} title="AdLeaks" onBack={onBack} onOpenMenu={onOpenMenu} onScrollToTop={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} />
     </View>
@@ -351,7 +356,7 @@ const createStyles = (t: AppTheme) => {
       gap: 10,
     },
     readMoreBtn: {
-      height: 30,
+      minHeight: 30,
       paddingHorizontal: 12,
       borderRadius: 10,
       backgroundColor: ADLEAKS_PALETTE.accent,

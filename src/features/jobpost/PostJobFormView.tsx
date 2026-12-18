@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -36,6 +35,7 @@ import {
 } from './jobPostData';
 import { CalendarPickerSheet } from './CalendarPickerSheet';
 import { JOBPOST_PALETTE, PostJobHeader } from './PostJobHeader';
+import { PostCostPill } from './PostCostPill';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 type PickerField = 'category' | 'duration' | 'budget' | 'validTillDate' | null;
@@ -232,16 +232,17 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
             paddingBottom: keyboard.visible ? keyboardInset + 24 : insets.bottom + 96,
           }}>
           <PostJobHeader
-            onMenuOrBack={onOpenMenu}
+            onMenuOrBack={onBack}
+            showBackInTopNav
             onOpenSearch={onOpenSearch}
             onOpenNotifications={onOpenNotifications}
             showAdBazaarBadge
-            showBackChevronOnBadge
-            onBackChevron={onBack}>
+            badgeInTopRow>
             <View style={styles.titleRow}>
               <Text style={styles.screenTitle} accessibilityRole="header">
                 {isEditing ? 'Edit Ad Post' : 'Post an Ad'}
               </Text>
+              {isEditing ? null : <PostCostPill />}
             </View>
           </PostJobHeader>
 
@@ -471,13 +472,13 @@ export const PostJobFormView: React.FC<PostJobFormViewProps> = ({
           <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
             <View style={styles.sheetHeaderRow}>
               <Text style={styles.sheetTitle}>{pickerConfig.title}</Text>
-              <TouchableOpacity
+              <HapticPressable
                 onPress={() => setActivePicker(null)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 accessibilityRole="button"
                 accessibilityLabel="Close picker">
                 <Ionicons name="close" size={22} color={theme.textSecondary} />
-              </TouchableOpacity>
+              </HapticPressable>
             </View>
             <ScrollView
               style={{ maxHeight: 380 }}
@@ -622,7 +623,7 @@ const createStyles = (t: AppTheme) => {
       gap: 10,
     },
     pillField: {
-      height: 50,
+      minHeight: 50,
       borderRadius: 50,
       borderWidth: 1,
       borderColor: fieldBorder,
@@ -666,7 +667,7 @@ const createStyles = (t: AppTheme) => {
       paddingVertical: 0,
     },
     checkboxRow: {
-      height: 50,
+      minHeight: 50,
       borderRadius: 50,
       borderWidth: 1,
       borderColor: fieldBorder,
@@ -694,7 +695,7 @@ const createStyles = (t: AppTheme) => {
       flex: 1,
     },
     reviewBtn: {
-      height: 56,
+      minHeight: 56,
       borderRadius: 16,
       backgroundColor: JOBPOST_PALETTE.accent,
       alignItems: 'center',

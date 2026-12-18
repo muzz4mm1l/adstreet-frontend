@@ -4,7 +4,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -22,6 +21,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
 import { AppTheme } from '@/theme/colors';
@@ -60,6 +60,7 @@ interface CreateEventWizardViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 239:380, 242:758, 243:906, 243:1196 — 5-Step Create Event Wizard. */
@@ -70,6 +71,7 @@ export const CreateEventWizardView: React.FC<CreateEventWizardViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
@@ -214,6 +216,7 @@ export const CreateEventWizardView: React.FC<CreateEventWizardViewProps> = ({
           onOpenMenu={onOpenMenu}
           onPressBrand={onPressBrand}
           onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
           onPressRightPill={onOpenTickets}
           rightPillLabel="My Tickets"
           title="Create Event"
@@ -384,22 +387,22 @@ export const CreateEventWizardView: React.FC<CreateEventWizardViewProps> = ({
                   Price: PKR {ticketPrice.toLocaleString()}
                 </Text>
                 <View style={styles.stepperBtns}>
-                  <TouchableOpacity
+                  <HapticPressable
                     onPress={() => {
                       Haptics.selectionAsync().catch(() => {});
                       setTicketPrice((p) => Math.max(0, p - 500));
                     }}
                     style={styles.stepArrowBtn}>
                     <Ionicons name="chevron-down" size={16} color={theme.text} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </HapticPressable>
+                  <HapticPressable
                     onPress={() => {
                       Haptics.selectionAsync().catch(() => {});
                       setTicketPrice((p) => p + 500);
                     }}
                     style={styles.stepArrowBtn}>
                     <Ionicons name="chevron-up" size={16} color={theme.text} />
-                  </TouchableOpacity>
+                  </HapticPressable>
                 </View>
               </View>
 
@@ -408,22 +411,22 @@ export const CreateEventWizardView: React.FC<CreateEventWizardViewProps> = ({
                   Quantity: {ticketQty} seats
                 </Text>
                 <View style={styles.stepperBtns}>
-                  <TouchableOpacity
+                  <HapticPressable
                     onPress={() => {
                       Haptics.selectionAsync().catch(() => {});
                       setTicketQty((q) => Math.max(10, q - 25));
                     }}
                     style={styles.stepArrowBtn}>
                     <Ionicons name="chevron-down" size={16} color={theme.text} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </HapticPressable>
+                  <HapticPressable
                     onPress={() => {
                       Haptics.selectionAsync().catch(() => {});
                       setTicketQty((q) => q + 25);
                     }}
                     style={styles.stepArrowBtn}>
                     <Ionicons name="chevron-up" size={16} color={theme.text} />
-                  </TouchableOpacity>
+                  </HapticPressable>
                 </View>
               </View>
             </View>
@@ -460,22 +463,22 @@ export const CreateEventWizardView: React.FC<CreateEventWizardViewProps> = ({
                   Price: PKR {sponsorPrice.toLocaleString()}
                 </Text>
                 <View style={styles.stepperBtns}>
-                  <TouchableOpacity
+                  <HapticPressable
                     onPress={() => {
                       Haptics.selectionAsync().catch(() => {});
                       setSponsorPrice((p) => Math.max(5000, p - 5000));
                     }}
                     style={styles.stepArrowBtn}>
                     <Ionicons name="chevron-down" size={16} color={theme.text} />
-                  </TouchableOpacity>
-                  <TouchableOpacity
+                  </HapticPressable>
+                  <HapticPressable
                     onPress={() => {
                       Haptics.selectionAsync().catch(() => {});
                       setSponsorPrice((p) => p + 5000);
                     }}
                     style={styles.stepArrowBtn}>
                     <Ionicons name="chevron-up" size={16} color={theme.text} />
-                  </TouchableOpacity>
+                  </HapticPressable>
                 </View>
               </View>
 
@@ -563,6 +566,7 @@ export const CreateEventWizardView: React.FC<CreateEventWizardViewProps> = ({
             </View>
           )}
         </Animated.View>
+        <PoweredBy />
       </Animated.ScrollView>
     </KeyboardAvoidingView>
   );
@@ -668,7 +672,7 @@ const createStyles = (t: AppTheme) =>
       ...iosShadow(Shadows.card),
     },
     pillInput: {
-      height: 46,
+      minHeight: 46,
       borderRadius: Radii.pill,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
       borderWidth: 1,
@@ -680,7 +684,7 @@ const createStyles = (t: AppTheme) =>
     dateInputWrap: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 46,
+      minHeight: 46,
       borderRadius: Radii.pill,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
       borderWidth: 1,
@@ -695,7 +699,7 @@ const createStyles = (t: AppTheme) =>
       paddingVertical: 0,
     },
     textareaInput: {
-      height: 98,
+      minHeight: 98,
       borderRadius: 16,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
       borderWidth: 1,
@@ -732,7 +736,7 @@ const createStyles = (t: AppTheme) =>
       borderColor: ADMEET_PALETTE.accentRed,
     },
     stepperInput: {
-      height: 46,
+      minHeight: 46,
       borderRadius: Radii.pill,
       backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.82)',
       borderWidth: 1,
@@ -803,7 +807,7 @@ const createStyles = (t: AppTheme) =>
     },
     backBtn: {
       flex: 1,
-      height: 48,
+      minHeight: 48,
       borderRadius: 16,
       alignItems: 'center',
       justifyContent: 'center',
@@ -824,7 +828,7 @@ const createStyles = (t: AppTheme) =>
     },
     nextBtn: {
       flex: 1,
-      height: 48,
+      minHeight: 48,
       borderRadius: 16,
       backgroundColor: ADMEET_PALETTE.accentRed,
       alignItems: 'center',
@@ -841,7 +845,7 @@ const createStyles = (t: AppTheme) =>
       color: '#FFFFFF',
     },
     publishBtn: {
-      height: 50,
+      minHeight: 50,
       borderRadius: 16,
       backgroundColor: ADMEET_PALETTE.accentRed,
       alignItems: 'center',

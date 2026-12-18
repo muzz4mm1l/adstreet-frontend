@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { PanResponder, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { PanResponder, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -11,6 +11,7 @@ import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 import { BrandColors, Radii, Shadows } from '@/constants/theme';
 import {
   FONT_SCALE_MAX,
+  FONT_SCALE_OFFSET,
   FONT_SCALE_MIN,
   FONT_SCALE_STEP,
   setFontScale,
@@ -18,6 +19,7 @@ import {
 } from '@/store/fontScale';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
+import { HapticPressable } from '@/components/ui/HapticPressable';
 
 const THUMB = 28;
 const STEPS = Math.round((FONT_SCALE_MAX - FONT_SCALE_MIN) / FONT_SCALE_STEP);
@@ -85,7 +87,7 @@ export const FontSizeView: React.FC<FontSizeViewProps> = ({ onContinue }) => {
 
   // The preview is drawn at `value` while every Text is already multiplied by the applied scale,
   // so divide it out: final size = base * value.
-  const k = value / applied;
+  const k = (value + FONT_SCALE_OFFSET) / (applied + FONT_SCALE_OFFSET);
   const px = (n: number) => n * k;
 
   const stepBy = (d: number) => {
@@ -158,13 +160,13 @@ export const FontSizeView: React.FC<FontSizeViewProps> = ({ onContinue }) => {
         </View>
 
         <View style={styles.sliderRow}>
-          <TouchableOpacity
+          <HapticPressable
             onPress={() => stepBy(-1)}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="Smaller text">
             <Text style={styles.aSmall}>A</Text>
-          </TouchableOpacity>
+          </HapticPressable>
 
           <View
             style={styles.touchArea}
@@ -186,13 +188,13 @@ export const FontSizeView: React.FC<FontSizeViewProps> = ({ onContinue }) => {
             <View pointerEvents="none" style={[styles.thumb, { left: thumbX }]} />
           </View>
 
-          <TouchableOpacity
+          <HapticPressable
             onPress={() => stepBy(1)}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="Larger text">
             <Text style={styles.aLarge}>A</Text>
-          </TouchableOpacity>
+          </HapticPressable>
         </View>
       </Animated.View>
 
@@ -200,17 +202,16 @@ export const FontSizeView: React.FC<FontSizeViewProps> = ({ onContinue }) => {
         entering={enter(3)}
         style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
         <GradientButton title="Continue" showArrow onPress={confirm} style={styles.cta} />
-        <TouchableOpacity
+        <HapticPressable
           onPress={() => {
             Haptics.selectionAsync().catch(() => {});
             setValue(1);
           }}
-          activeOpacity={0.7}
           hitSlop={10}
           accessibilityRole="button"
           accessibilityLabel="Reset to default size">
           <Text style={styles.reset}>Reset to default</Text>
-        </TouchableOpacity>
+        </HapticPressable>
       </Animated.View>
 
       </ScrollView>

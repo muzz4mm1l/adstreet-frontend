@@ -7,7 +7,6 @@ import {
   ScrollView,
   StyleSheet,
   Pressable,
-  TouchableOpacity,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -47,6 +46,7 @@ import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { ExploreCloud } from './ExploreCloud';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { ListingBadges } from './ListingBadges';
 import { JobListing } from './PopularJobs';
@@ -182,7 +182,7 @@ const FeaturedOpportunityCard: React.FC<{
             </Text>
           </LinearGradient>
           <View style={styles.featuredTitleTextCol}>
-            <Text style={styles.jobTitleFeatured} numberOfLines={2}>
+            <Text style={styles.jobTitleFeatured} numberOfLines={3}>
               {item.title}
             </Text>
             <Text style={styles.jobCompany} numberOfLines={2}>
@@ -223,16 +223,20 @@ const FeaturedOpportunityCard: React.FC<{
 const LatestListingCard: React.FC<{
   item: AdBazaarOpportunity;
   showPastelWash?: boolean;
-  applied?: boolean;
   onPressCard: () => void;
-  onApply: () => void;
-}> = React.memo(({ item, showPastelWash, applied, onPressCard, onApply }) => {
-  const isProvider = true; // anyone can apply (seeker/provider split removed for now)
+}> = React.memo(({ item, showPastelWash, onPressCard }) => {
   const styles = useThemedStyles(createStyles);
   const theme = useAppTheme();
 
   return (
-    <View style={styles.jobCard}>
+    <HapticPressable
+      haptic="light"
+      scaleTo={0.985}
+      borderRadius={20}
+      onPress={onPressCard}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.title} by ${item.company}, Est. budget ${item.budgetShort}`}
+      style={styles.jobCard}>
       {showPastelWash ? (
         <LinearGradient
           colors={[theme.washPink, theme.surface, theme.washBlue]}
@@ -245,55 +249,35 @@ const LatestListingCard: React.FC<{
 
       <ListingBadges featured={item.featured} promoted={item.promoted} />
 
-      <View style={styles.listingTopRow}>
-        <HapticPressable haptic="light" scaleTo={0.985} borderRadius={0} onPress={onPressCard} accessibilityRole="button" accessibilityLabel={`${item.title} by ${item.company}, Est. budget ${item.budgetShort}`} style={styles.listingMainText}>
-          <Text style={styles.jobTitleListing} numberOfLines={2}>
-            {item.title}
-          </Text>
-          <Text style={styles.jobCompany} numberOfLines={2}>
-            {item.company}
-          </Text>
-        </HapticPressable>
-
-        {isProvider ? (
-          <HapticPressable
-            haptic={applied ? 'none' : 'medium'}
-            scaleTo={0.94}
-            borderRadius={10}
-            onPress={onApply}
-            hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
-            accessibilityRole="button"
-            accessibilityLabel={applied ? `Proposal sent for ${item.title}` : `Send proposal for ${item.title}`}
-            style={[styles.primarySmallBtn, applied && styles.appliedSmallBtn]}>
-            <Text maxFontSizeMultiplier={1.3} style={styles.primarySmallBtnText}>
-              {applied ? 'Sent' : 'Send proposal'}
-            </Text>
-          </HapticPressable>
-        ) : null}
-      </View>
+      <Text style={styles.jobTitleListing} numberOfLines={3}>
+        {item.title}
+      </Text>
+      <Text style={styles.jobCompany} numberOfLines={2}>
+        {item.company}
+      </Text>
 
       <View style={styles.jobFooterSplitRow}>
         <View style={styles.jobFooterMeta}>
           <View style={[styles.tagPill, { backgroundColor: item.tagBg }]}>
-            <Text maxFontSizeMultiplier={1.3} style={[styles.tagPillText, { color: item.tagColor }]}>
+            <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={[styles.tagPillText, { color: item.tagColor }]}>
               {item.tag}
             </Text>
           </View>
-          <Text maxFontSizeMultiplier={1.3} style={styles.postedText}>
+          <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={styles.postedText}>
             {item.posted}
           </Text>
         </View>
-
-        <View style={styles.budgetTintPill}>
-          <Text maxFontSizeMultiplier={1.25} style={styles.budgetLabelText}>
-            Est. budget:{' '}
-          </Text>
-          <Text maxFontSizeMultiplier={1.25} style={styles.budgetValueText}>
-            {item.budgetShort}
-          </Text>
-        </View>
       </View>
-    </View>
+
+      <View style={styles.budgetTintPill}>
+        <Text maxFontSizeMultiplier={1.25} numberOfLines={1} style={styles.budgetLabelText}>
+          Est. budget:{' '}
+        </Text>
+        <Text maxFontSizeMultiplier={1.25} numberOfLines={1} style={styles.budgetValueText}>
+          {item.budgetShort}
+        </Text>
+      </View>
+    </HapticPressable>
   );
 });
 
@@ -335,10 +319,10 @@ const LatestListingCard: React.FC<{
           </LinearGradient>
 
           <View style={styles.freelancerNameBlock}>
-            <Text style={styles.freelancerName} numberOfLines={1}>
+            <Text style={styles.freelancerName} numberOfLines={2}>
               {item.name}
             </Text>
-            <Text style={styles.freelancerRole} numberOfLines={1}>
+            <Text style={styles.freelancerRole} numberOfLines={2}>
               {item.role}
             </Text>
           </View>
@@ -725,7 +709,7 @@ const LatestListingCard: React.FC<{
                 />
                 </Animated.View>
                 {query.length > 0 ? (
-                  <TouchableOpacity
+                  <HapticPressable
                     onPress={() => setQuery('')}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     accessibilityRole="button"
@@ -735,7 +719,7 @@ const LatestListingCard: React.FC<{
                       size={17}
                       color={isDark ? theme.textMuted : BAZAAR_PALETTE.muted}
                     />
-                  </TouchableOpacity>
+                  </HapticPressable>
                 ) : null}
                 {searchOpen ? null : (
                   <Pressable
@@ -754,11 +738,11 @@ const LatestListingCard: React.FC<{
                 <Text style={styles.activeFilterLabel}>
                   Filtered by: {activeQuickCat?.label ?? effectiveCategoryFilter}
                 </Text>
-                <TouchableOpacity
+                <HapticPressable
                   onPress={clearAllFilters}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                   <Text style={styles.clearFilterText}>Reset</Text>
-                </TouchableOpacity>
+                </HapticPressable>
               </View>
             ) : null}
 
@@ -843,9 +827,7 @@ const LatestListingCard: React.FC<{
                       <LatestListingCard
                         item={item}
                         showPastelWash={idx === 0}
-                        applied={Boolean(appliedJobIds[item.id])}
                         onPressCard={() => handleOpenJob(item)}
-                        onApply={() => handleApplyInline(item)}
                       />
                     </Animated.View>
                   ))}
@@ -944,6 +926,7 @@ const LatestListingCard: React.FC<{
                 </HapticPressable>
               </View>
             </View>
+            <PoweredBy />
           </Animated.ScrollView>
           {inPeek ? null : (
             <StickyTopBar logo="adbazaar"
@@ -999,13 +982,13 @@ const LatestListingCard: React.FC<{
                             <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
                               <View style={styles.sheetHeaderRow}>
                                 <Text style={styles.sheetTitle}>Post an Ad on AdBazaar</Text>
-                                <TouchableOpacity
+                                <HapticPressable
                                   onPress={() => setPostJobOpen(false)}
                                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                                   accessibilityRole="button"
                                   accessibilityLabel="Close">
                                   <Ionicons name="close" size={22} color={theme.textSecondary} />
-                                </TouchableOpacity>
+                                </HapticPressable>
                               </View>
 
                               <Text style={styles.inputLabel}>Role or Brief Title</Text>
@@ -1043,13 +1026,13 @@ const LatestListingCard: React.FC<{
                             <View style={[styles.sheetBody, { backgroundColor: theme.surface }]}>
                               <View style={styles.sheetHeaderRow}>
                                 <Text style={styles.sheetTitle}>AdBazaar Activity</Text>
-                                <TouchableOpacity
+                                <HapticPressable
                                   onPress={() => setNotificationsOpen(false)}
                                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                                   accessibilityRole="button"
                                   accessibilityLabel="Close notifications">
                                   <Ionicons name="close" size={22} color={theme.textSecondary} />
-                                </TouchableOpacity>
+                                </HapticPressable>
                               </View>
                               <Text style={styles.sheetBio}>
                                 2 new featured opportunities match your Strategy & Digital Marketing profile.
@@ -1115,7 +1098,7 @@ const createStyles = (t: AppTheme) => {
                       brandBadge: {
                         flexDirection: 'row',
                       alignItems: 'center',
-                      height: 30,
+                      minHeight: 30,
                       justifyContent: 'center',
     },
                       brandPill: {
@@ -1125,7 +1108,7 @@ const createStyles = (t: AppTheme) => {
                       borderColor: BrandColors.primary,
                       paddingStart: 22,
                       paddingEnd: 9,
-                      height: 22,
+                      minHeight: 22,
                       marginStart: 13,
                       justifyContent: 'center',
                       ...iosShadow(Shadows.card),
@@ -1160,7 +1143,7 @@ const createStyles = (t: AppTheme) => {
                       coinPill: {
                         flexDirection: 'row',
                       alignItems: 'center',
-                      height: 34,
+                      minHeight: 34,
                       backgroundColor: isDark ? 'rgba(255, 255, 255, 0.10)' : 'rgba(255, 255, 255, 0.55)',
                       borderWidth: 1,
                       borderColor: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.86)',
@@ -1258,7 +1241,7 @@ const createStyles = (t: AppTheme) => {
                       marginTop: 14,
     },
                       searchBox: {
-                        height: 46,
+                        minHeight: 46,
                       borderRadius: 23,
                       backgroundColor: glassFill,
                       borderWidth: 1,
@@ -1300,7 +1283,7 @@ const createStyles = (t: AppTheme) => {
                       gap: 8,
     },
                       quickCategoryChip: {
-                        height: 40,
+                        minHeight: 40,
                       borderRadius: 14,
                       backgroundColor: glassFill,
                       borderWidth: 1,
@@ -1429,6 +1412,7 @@ const createStyles = (t: AppTheme) => {
     },
                       listingMainText: {
                         flex: 1,
+                      minWidth: 0,
                       gap: 8,
     },
                       jobTitleFeatured: {
@@ -1467,6 +1451,7 @@ const createStyles = (t: AppTheme) => {
     },
                       jobFooterSplitRow: {
                         flexDirection: 'row',
+                      flexWrap: 'wrap',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: 8,
@@ -1501,6 +1486,9 @@ const createStyles = (t: AppTheme) => {
                       borderColor: isDark ? t.border : 'rgba(255, 255, 255, 0.78)',
     },
                       budgetTintPill: {
+                        alignSelf: 'flex-start',
+                        flexShrink: 1,
+                        minWidth: 0,
                         flexDirection: 'row',
                       alignItems: 'center',
                       paddingHorizontal: 9,
@@ -1518,8 +1506,8 @@ const createStyles = (t: AppTheme) => {
                       color: ink,
     },
                       primarySmallBtn: {
-                        backgroundColor: BAZAAR_PALETTE.accent,
-                      height: 28,
+                      backgroundColor: BAZAAR_PALETTE.accent,
+                      minHeight: 28,
                       paddingHorizontal: 14,
                       borderRadius: 10,
                       alignItems: 'center',
@@ -1647,7 +1635,7 @@ const createStyles = (t: AppTheme) => {
                       color: ink,
     },
                       viewProfileBtn: {
-                        height: 32,
+                        minHeight: 32,
                       borderRadius: 10,
                       backgroundColor: BAZAAR_PALETTE.accent,
                       alignItems: 'center',
@@ -1814,7 +1802,7 @@ const createStyles = (t: AppTheme) => {
                       color: t.textSecondary,
     },
                       sheetInput: {
-                        height: 46,
+                        minHeight: 46,
                       borderRadius: 12,
                       borderWidth: 1,
                       borderColor: t.border,
@@ -1824,7 +1812,7 @@ const createStyles = (t: AppTheme) => {
                       color: t.text,
     },
                       sheetPrimaryBtn: {
-                        height: 46,
+                        minHeight: 46,
                       borderRadius: 14,
                       backgroundColor: BAZAAR_PALETTE.accent,
                       alignItems: 'center',

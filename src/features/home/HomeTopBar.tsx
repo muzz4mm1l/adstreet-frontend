@@ -9,7 +9,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { StyleSheet, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text, AnimatedText } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,6 +19,7 @@ import { openWallet } from '@/store/navActions';
 import { useAccountState } from '@/store/account';
 import { useAppTheme } from '@/theme/useAppTheme';
 import { SwitzerFonts } from '@/constants/typography';
+import { HapticPressable } from '@/components/ui/HapticPressable';
 
 // Last balance this header showed. Kept at module level so a header that mounts after coins were
 // earned elsewhere (e.g. buying a pack, then going back Home) still plays the coin reward.
@@ -104,6 +105,8 @@ interface HomeTopBarProps {
   hideBrandAndSearch?: boolean;
   /** Also hides the notification bell. */
   hideBell?: boolean;
+  /** Rendered right after the menu/back button, in the same row (e.g. a module logo). */
+  leftAccessory?: React.ReactNode;
 }
 
 /**
@@ -125,6 +128,7 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
   minimal = false,
   hideBrandAndSearch = false,
   hideBell = false,
+  leftAccessory,
 }) => {
   const unreadCount = useUnreadNotificationsCount();
   const pulse = usePulseCount();
@@ -169,14 +173,13 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
   const bellIconColor = notificationsActive ? '#FFFFFF' : iconColor;
 
   const bellButton = (
-    <TouchableOpacity
+    <HapticPressable
       ref={bellRef}
       onLayout={() => bellRef.current?.measureInWindow((x, _y, w) => setBellCenterX(x + w / 2))}
       onPress={onOpenNotifications}
-      activeOpacity={0.75}
       accessibilityRole="button"
       accessibilityLabel="Notifications"
-      style={[styles.iconButton, chipStyle, { backgroundColor: bellChipBg }]}>
+      style={[styles.iconButton, chipStyle, { backgroundColor: bellChipBg, overflow: 'visible' }]}>
       <Animated.View style={bellJiggle}>
       <Ionicons
         name={notificationsActive ? 'notifications' : 'notifications-outline'}
@@ -187,7 +190,7 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
       {unreadCount > 0 && !notificationsActive && (
         <View style={[styles.notificationDot, { backgroundColor: onBrand ? '#FFFFFF' : '#EC2029' }]} />
       )}
-    </TouchableOpacity>
+    </HapticPressable>
   );
 
   if (minimal) {
@@ -195,15 +198,14 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
     return (
       <View style={styles.topBar}>
         {onBack ? (
-          <TouchableOpacity
+          <HapticPressable
             onPress={onBack}
-            activeOpacity={0.75}
             accessibilityRole="button"
             accessibilityLabel="Go back"
             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             style={[styles.iconButton, chipStyle, { backgroundColor: chipBg }]}>
             <Ionicons name="arrow-back" size={bellIconSize} color={iconColor} />
-          </TouchableOpacity>
+          </HapticPressable>
         ) : (
           <View style={[styles.iconButton, chipStyle]} />
         )}
@@ -216,19 +218,17 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
     <View style={styles.topBar}>
       <View style={[styles.leftGroup, { gap: leftGap }]}>
       {onBack ? (
-        <TouchableOpacity
+        <HapticPressable
           onPress={onBack}
-          activeOpacity={0.75}
           accessibilityRole="button"
           accessibilityLabel="Go back"
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           style={[styles.iconButton, chipStyle, { backgroundColor: chipBg }]}>
           <Ionicons name="arrow-back" size={bellIconSize} color={iconColor} />
-        </TouchableOpacity>
+        </HapticPressable>
       ) : (
-        <TouchableOpacity
+        <HapticPressable
           onPress={onOpenMenu}
-          activeOpacity={0.75}
           accessibilityRole="button"
           accessibilityLabel="Open menu"
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
@@ -238,8 +238,10 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
             <View style={[styles.hamburgerBar, { width: Math.round(12.5 * scale), backgroundColor: iconColor }]} />
             <View style={[styles.hamburgerBar, { width: Math.round(8.5 * scale), backgroundColor: iconColor }]} />
           </View>
-        </TouchableOpacity>
+        </HapticPressable>
       )}
+
+      {leftAccessory}
 
       {hideBrandAndSearch ? null : (
       <View style={[styles.brandBadge, { height: emblemSize }]}>
@@ -279,21 +281,19 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
 
       <View style={[styles.rightActionsGroup, { gap: rightGap }]}>
         {hideBrandAndSearch ? null : (
-        <TouchableOpacity
+        <HapticPressable
           onPress={onOpenSearch}
-          activeOpacity={0.75}
           accessibilityRole="button"
           accessibilityLabel="Search"
           style={[styles.iconButton, chipStyle, { backgroundColor: chipBg }]}>
           <Ionicons name="search-outline" size={iconSize} color={iconColor} />
-        </TouchableOpacity>
+        </HapticPressable>
         )}
 
         {hideBell ? null : bellButton}
 
-        <TouchableOpacity
+        <HapticPressable
           onPress={onOpenWallet ?? openWallet}
-          activeOpacity={0.75}
           accessibilityRole="button"
           accessibilityLabel={`AdCoins wallet, ${adCoins} coins`}
           style={[
@@ -323,7 +323,7 @@ export const HomeTopBar: React.FC<HomeTopBarProps> = ({
             {adCoins}
           </Text>
           <CoinGainFx id={gain.id} delta={gain.delta} spin={coinPop} />
-        </TouchableOpacity>
+        </HapticPressable>
       </View>
     </View>
   );
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     borderColor: '#E31E24',
     paddingStart: 22,
     paddingEnd: 9,
-    height: 22,
+    minHeight: 22,
     marginStart: 13,
     justifyContent: 'center',
   },
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
   coinPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 36,
+    minHeight: 36,
     borderRadius: 14,
     paddingStart: 8,
     paddingEnd: 9,

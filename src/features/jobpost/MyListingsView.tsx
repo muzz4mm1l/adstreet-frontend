@@ -70,7 +70,8 @@ export const MyListingsView: React.FC<MyListingsViewProps> = ({
         onMenuOrBack={onOpenMenu}
         onOpenSearch={onOpenSearch}
         onOpenNotifications={onOpenNotifications}
-        showAdBazaarBadge>
+        showAdBazaarBadge
+        badgeInTopRow>
         <View style={styles.titleToggleRow}>
           <Text style={styles.screenTitle} accessibilityRole="header">
             My Listings
@@ -428,7 +429,7 @@ const createStyles = (t: AppTheme) => {
       alignItems: 'center',
       justifyContent: 'center',
       gap: 6,
-      height: 36,
+      minHeight: 36,
       borderRadius: 999,
       backgroundColor: isDark ? t.surface : 'rgba(255, 255, 255, 0.72)',
       borderWidth: 1,
@@ -576,7 +577,7 @@ const createStyles = (t: AppTheme) => {
     },
     outlineActionBtn: {
       flex: 1,
-      height: 30,
+      minHeight: 30,
       borderRadius: 10,
       borderWidth: 1,
       borderColor: JOBPOST_PALETTE.accent,

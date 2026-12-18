@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,6 +20,7 @@ interface AdBooksHeaderProps {
   onOpenMenu?: () => void;
   onPressBrand?: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
   onPressAddCompany?: () => void;
   showBadge?: boolean;
   showBackChevron?: boolean;
@@ -34,6 +35,7 @@ export const AdBooksHeader: React.FC<AdBooksHeaderProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
   onPressAddCompany,
   showBadge = true,
   showBackChevron = false,
@@ -64,119 +66,46 @@ export const AdBooksHeader: React.FC<AdBooksHeaderProps> = ({
       {/* TopNav */}
       <View style={styles.topBar}>
         <View style={styles.topLeftGroup}>
+          {onBack ? (
+            <HapticPressable
+              haptic="light"
+              scaleTo={0.93}
+              borderRadius={18}
+              onPress={onBack}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              style={styles.topCircleBtn}>
+              <Ionicons name="chevron-back" size={20} color={theme.text} />
+            </HapticPressable>
+          ) : null}
+
+          <Image
+            source={ADBOOKS_BADGE}
+            style={styles.moduleBadge}
+            contentFit="contain"
+            accessibilityLabel="ADBOOKS"
+          />
+        </View>
+
+        <View style={styles.topRightGroup}>
           <HapticPressable
             haptic="light"
             scaleTo={0.93}
             borderRadius={18}
-            onPress={onOpenMenu}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            onPress={onOpenNotifications}
+            hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel="Open menu"
+            accessibilityLabel="Notifications"
             style={styles.topCircleBtn}>
-            <View style={styles.hamburgerIcon}>
-              <View style={[styles.hamburgerBar, { width: 14 }]} />
-              <View style={[styles.hamburgerBar, { width: 11.5 }]} />
-              <View style={[styles.hamburgerBar, { width: 8 }]} />
-            </View>
+            <Ionicons name="notifications-outline" size={18} color={theme.text} />
           </HapticPressable>
-
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={onPressBrand}
-            disabled={!onPressBrand}
-            accessibilityRole={onPressBrand ? 'button' : undefined}
-            accessibilityLabel="AdStreet Home"
-            style={styles.brandBadge}>
-            <View style={styles.brandPill}>
-              <Text maxFontSizeMultiplier={1.2} style={styles.brandText}>
-                <Text style={styles.brandTextAd}>AD</Text>
-                <Text style={styles.brandTextStreet}>STREET</Text>
-              </Text>
-            </View>
-            <Image
-              source={BRAND_EMBLEM}
-              style={styles.brandEmblem}
-              contentFit="contain"
-            />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.topRightGroup}>
-          {onOpenSearch && (
-            <HapticPressable
-              haptic="selection"
-              scaleTo={0.93}
-              borderRadius={18}
-              onPress={onOpenSearch}
-              hitSlop={6}
-              accessibilityRole="button"
-              accessibilityLabel="Search"
-              style={styles.topCircleBtn}>
-              <Ionicons name="search-outline" size={18} color={theme.text} />
-            </HapticPressable>
-          )}
-
-          {onPressAddCompany && (
-            <HapticPressable
-              haptic="light"
-              scaleTo={0.96}
-              borderRadius={14}
-              onPress={onPressAddCompany}
-              hitSlop={4}
-              accessibilityRole="button"
-              accessibilityLabel="Add Company"
-              style={styles.rightPillBtn}>
-              <Text maxFontSizeMultiplier={1.2} style={styles.rightPillText}>
-                Add Company
-              </Text>
-            </HapticPressable>
-          )}
         </View>
       </View>
-
-      {/* Badge / Back Chevron Row */}
-      {(showBadge || (showBackChevron && !inlineTitleWithBack)) && (
-        <View style={styles.moduleRow}>
-          {showBackChevron && onBack && (
-            <TouchableOpacity
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-                onBack();
-              }}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              accessibilityRole="button"
-              accessibilityLabel="Go back"
-              style={styles.backChevronBtn}>
-              <Ionicons name="chevron-back" size={20} color={theme.text} />
-            </TouchableOpacity>
-          )}
-          {showBadge && (
-            <Image
-              source={ADBOOKS_BADGE}
-              style={styles.moduleBadge}
-              contentFit="contain"
-              accessibilityLabel="ADBOOKS"
-            />
-          )}
-        </View>
-      )}
 
       {/* Optional inline back + title (e.g. Order Summary 320:322) */}
       {inlineTitleWithBack && title ? (
         <View style={styles.inlineTitleRow}>
-          {showBackChevron && onBack && (
-            <TouchableOpacity
-              onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-                onBack();
-              }}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              accessibilityRole="button"
-              accessibilityLabel="Go back"
-              style={styles.backChevronBtn}>
-              <Ionicons name="chevron-back" size={20} color={theme.text} />
-            </TouchableOpacity>
-          )}
           <Text maxFontSizeMultiplier={1.2} style={styles.inlineTitleText}>
             {title}
           </Text>
@@ -240,7 +169,7 @@ const createStyles = (t: AppTheme) =>
     brandBadge: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 28,
+      minHeight: 28,
       paddingStart: 20,
     },
     brandEmblem: {
@@ -255,7 +184,7 @@ const createStyles = (t: AppTheme) =>
       borderRadius: 4,
       paddingStart: 10,
       paddingEnd: 8,
-      height: 22,
+      minHeight: 22,
       justifyContent: 'center',
       borderWidth: 1,
       borderColor: 'rgba(227, 30, 36, 0.25)',
@@ -272,7 +201,7 @@ const createStyles = (t: AppTheme) =>
       color: BrandColors.primary,
     },
     rightPillBtn: {
-      height: 34,
+      minHeight: 34,
       paddingHorizontal: 14,
       borderRadius: 14,
       backgroundColor: ADBOOKS_PALETTE.accentRed,

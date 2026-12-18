@@ -1,17 +1,27 @@
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useMemo, useRef, useState } from 'react';
 import {
-  FlatList,
   Platform,
+  Pressable,
+  ScrollView,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  Extrapolation,
+  FadeInDown,
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow,
@@ -40,6 +50,58 @@ import {
   EventPricePill,
 } from './AdMeetParts';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
+
+interface PastEventCardProps {
+  event: AdMeetEvent;
+  onPress: (event: AdMeetEvent) => void;
+}
+
+/** Compact card for an event that has already been held. */
+const PastEventCard = memo<PastEventCardProps>(({ event, onPress }) => {
+  const styles = useThemedStyles(createStyles);
+  return (
+    <View style={styles.pastSlot}>
+      <View style={styles.cardShell}>
+        <HapticPressable
+          haptic="light"
+          scaleTo={0.985}
+          borderRadius={18}
+          onPress={() => onPress(event)}
+          accessibilityRole="button"
+          accessibilityLabel={`Open ${event.title}, past event`}
+          style={styles.pastInner}>
+          <View style={styles.pastCoverWrap}>
+            <Image
+              source={event.customCoverUri ? { uri: event.customCoverUri } : ADMEET_COVERS[event.coverVariant]}
+              style={styles.pastCover}
+              contentFit="cover"
+            />
+            <View style={styles.pastCoverDim} />
+          </View>
+          <View style={styles.pastBody}>
+            <View style={styles.pastTopRow}>
+              <View style={styles.endedPill}>
+                <Text maxFontSizeMultiplier={1.2} style={styles.endedText}>
+                  Ended · {event.dateLabel}
+                </Text>
+              </View>
+            </View>
+            <Text maxFontSizeMultiplier={1.2} style={styles.cardTitle} numberOfLines={2}>
+              {event.title}
+            </Text>
+            <View style={styles.metaRow}>
+              <EventFormatBadge label={event.formatTag} />
+              <EventLocationMeta city={event.city} />
+            </View>
+            <Text maxFontSizeMultiplier={1.2} style={styles.pastAttended}>
+              {event.viewerCount} attended
+            </Text>
+          </View>
+        </HapticPressable>
+      </View>
+    </View>
+  );
+});
 
 interface EventCardProps {
   event: AdMeetEvent;
@@ -163,9 +225,66 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
   const [selectedCat, setSelectedCat] = useState<AdMeetCategoryId | null>(null);
   const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
 
-  const visibleEvents = useMemo(() => {
+  const searchInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchExpand = useSharedValue(0);
+  const searchFullW = useSharedValue(0);
+  const searchFocus = useSharedValue(0);
+  const searchBoxAnim = useAnimatedStyle(() => ({
+    width: searchFullW.value > 0 ? interpolate(searchExpand.value, [0, 1], [46, searchFullW.value]) : 46,
+    borderColor: searchFocus.value > 0.5 ? 'rgba(236, 32, 41, 0.45)' : theme.border,
+  }));
+  const searchInputAnim = useAnimatedStyle(() => ({
+    opacity: interpolate(searchExpand.value, [0.35, 1], [0, 1], Extrapolation.CLAMP),
+  }));
+  const sectionAnim = useAnimatedStyle(() => ({
+    height: interpolate(searchExpand.value, [0, 1], [48, 108]),
+  }));
+  const chipsAnim = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: interpolate(searchExpand.value, [0, 1], [62, 0]) },
+      { translateY: interpolate(searchExpand.value, [0, 1], [0, 60]) },
+    ],
+  }));
+  const chipsSpacerAnim = useAnimatedStyle(() => ({
+    width: interpolate(searchExpand.value, [0, 1], [0, 8]),
+  }));
+  const openSearch = () => {
+    setSearchOpen(true);
+    searchExpand.value = withTiming(1, { duration: 320, easing: Easing.out(Easing.quad) });
+    setTimeout(() => searchInputRef.current?.focus(), 140);
+  };
+  const closeSearchIfEmpty = () => {
+    if (query.length > 0) return;
+    searchExpand.value = withTiming(0, { duration: 280, easing: Easing.out(Easing.quad) });
+    setSearchOpen(false);
+  };
+
+  const viewToggleEl = (
+    <View style={styles.viewToggle}>
+      {(['grid', 'list'] as const).map((m) => (
+        <HapticPressable
+          key={m}
+          haptic="selection"
+          scaleTo={0.94}
+          borderRadius={10}
+          onPress={() => setViewMode(m)}
+          accessibilityRole="button"
+          accessibilityLabel={m === 'grid' ? 'Grid view' : 'List view'}
+          style={[styles.toggleIconBtn, viewMode === m && styles.toggleIconActive]}>
+          <Ionicons
+            name={m === 'grid' ? 'grid-outline' : 'list-outline'}
+            size={m === 'grid' ? 16 : 18}
+            color={viewMode === m ? '#FFFFFF' : theme.text}
+          />
+        </HapticPressable>
+      ))}
+    </View>
+  );
+
+  const matchesFilters = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return events.filter((ev) => {
+    return (ev: AdMeetEvent) => {
       if (selectedCat && ev.categoryId !== selectedCat) return false;
       if (!q) return true;
       return (
@@ -173,8 +292,17 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
         ev.city.toLowerCase().includes(q) ||
         ev.formatTag.toLowerCase().includes(q)
       );
-    });
-  }, [events, selectedCat, query]);
+    };
+  }, [selectedCat, query]);
+
+  const visibleEvents = useMemo(
+    () => events.filter((ev) => !ev.isPast && matchesFilters(ev)),
+    [events, matchesFilters],
+  );
+  const pastEvents = useMemo(
+    () => events.filter((ev) => ev.isPast && matchesFilters(ev)),
+    [events, matchesFilters],
+  );
 
   return (
     <View style={styles.root}>
@@ -206,110 +334,98 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
               // Disabled AdMeet feature (My Tickets):
               // onPressRightPill={onOpenTickets}
               // rightPillLabel="My Tickets"
-            >
-              <Text maxFontSizeMultiplier={1.2} style={styles.heroTitle}>
-                Inspiring Marketing Events & Meet UPS
-              </Text>
-            </ModuleBannerHeader>
+            />
 
-            {/* Search + Grid/List View Toggle */}
-            <View style={styles.searchRow}>
-              <View style={styles.searchBox}>
-                <Ionicons name="search-outline" size={18} color={BrandColors.primary} />
-                <TextInput
-                  value={query}
-                  onChangeText={setQuery}
-                  placeholder="Search events"
-                  placeholderTextColor={theme.textMuted}
-                  returnKeyType="search"
-                  style={styles.searchInput}
-                />
-                {query.length > 0 && (
-                  <TouchableOpacity
+            {/* Search icon + categories (same UI/animation as AdBazaar) */}
+            <Animated.View
+              style={[styles.searchSection, sectionAnim]}
+              onLayout={(e) => {
+                searchFullW.value = e.nativeEvent.layout.width - 32;
+              }}>
+              <Animated.View style={[styles.chipsLayer, chipsAnim]}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={styles.catRow}>
+                  <Animated.View style={chipsSpacerAnim} />
+                  {ADMEET_CATEGORY_CHIPS.map((chip) => {
+                    const active = selectedCat === chip.id;
+                    return (
+                      <HapticPressable
+                        key={chip.id}
+                        haptic="selection"
+                        scaleTo={0.95}
+                        borderRadius={14}
+                        onPress={() => setSelectedCat((prev) => (prev === chip.id ? null : chip.id))}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        accessibilityLabel={chip.label}
+                        style={[styles.catChip, active && styles.catChipSelected]}>
+                        <Image source={ADMEET_CHIP_ICONS[chip.id]} style={styles.chipIcon} contentFit="contain" />
+                        <Text maxFontSizeMultiplier={1.3} style={styles.catLabel}>
+                          {chip.label}
+                        </Text>
+                      </HapticPressable>
+                    );
+                  })}
+                </ScrollView>
+              </Animated.View>
+
+              <Animated.View style={[styles.searchBox, styles.searchBoxFixed, searchBoxAnim]}>
+                <Ionicons name="search-outline" size={17} color={BrandColors.primary} />
+                <Animated.View
+                  style={[{ flex: 1, marginLeft: 12 }, searchInputAnim]}
+                  pointerEvents={searchOpen ? 'auto' : 'none'}>
+                  <TextInput
+                    ref={searchInputRef}
+                    value={query}
+                    onChangeText={setQuery}
+                    onFocus={() => {
+                      searchFocus.value = withTiming(1, { duration: 180 });
+                    }}
+                    onBlur={() => {
+                      searchFocus.value = withTiming(0, { duration: 180 });
+                      closeSearchIfEmpty();
+                    }}
+                    placeholder="Search events"
+                    placeholderTextColor={theme.textMuted}
+                    style={styles.searchInput}
+                    autoCorrect={false}
+                    autoComplete="off"
+                    returnKeyType="search"
+                    underlineColorAndroid="transparent"
+                    selectionColor={BrandColors.primary}
+                    cursorColor={BrandColors.primary}
+                    accessibilityLabel="Search events"
+                  />
+                </Animated.View>
+                {query.length > 0 ? (
+                  <HapticPressable
                     onPress={() => setQuery('')}
                     hitSlop={8}
                     accessibilityRole="button"
                     accessibilityLabel="Clear search">
-                    <Ionicons name="close-circle" size={18} color={theme.textMuted} />
-                  </TouchableOpacity>
-                )}
-              </View>
-
-              <View style={styles.viewToggle}>
-                <HapticPressable
-                  haptic="selection"
-                  scaleTo={0.94}
-                  borderRadius={10}
-                  onPress={() => setViewMode('grid')}
-                  accessibilityRole="button"
-                  accessibilityLabel="Grid view"
-                  style={[
-                    styles.toggleIconBtn,
-                    viewMode === 'grid' && styles.toggleIconActive,
-                  ]}>
-                  <Ionicons
-                    name="grid-outline"
-                    size={16}
-                    color={viewMode === 'grid' ? '#FFFFFF' : theme.text}
-                  />
-                </HapticPressable>
-
-                <HapticPressable
-                  haptic="selection"
-                  scaleTo={0.94}
-                  borderRadius={10}
-                  onPress={() => setViewMode('list')}
-                  accessibilityRole="button"
-                  accessibilityLabel="List view"
-                  style={[
-                    styles.toggleIconBtn,
-                    viewMode === 'list' && styles.toggleIconActive,
-                  ]}>
-                  <Ionicons
-                    name="list-outline"
-                    size={18}
-                    color={viewMode === 'list' ? '#FFFFFF' : theme.text}
-                  />
-                </HapticPressable>
-              </View>
-            </View>
-
-            {/* 4 Event Filter Pills */}
-            <View style={styles.chipsWrap}>
-              {ADMEET_CATEGORY_CHIPS.map((chip) => {
-                const active = selectedCat === chip.id;
-                return (
-                  <HapticPressable
-                    key={chip.id}
-                    haptic="selection"
-                    scaleTo={0.96}
-                    borderRadius={14}
-                    onPress={() =>
-                      setSelectedCat((prev) => (prev === chip.id ? null : chip.id))
-                    }
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    style={[styles.chipBtn, active && styles.chipBtnActive]}>
-                    <Image
-                      source={ADMEET_CHIP_ICONS[chip.id]}
-                      style={styles.chipIcon}
-                      contentFit="contain"
-                    />
-                    <Text
-                      maxFontSizeMultiplier={1.15}
-                      style={[styles.chipText, active && styles.chipTextActive]}>
-                      {chip.label}
-                    </Text>
+                    <Ionicons name="close-circle" size={17} color={theme.textMuted} />
                   </HapticPressable>
-                );
-              })}
-            </View>
+                ) : null}
+                {searchOpen ? null : (
+                  <Pressable
+                    style={StyleSheet.absoluteFill}
+                    onPress={openSearch}
+                    accessibilityRole="button"
+                    accessibilityLabel="Search events"
+                  />
+                )}
+              </Animated.View>
+            </Animated.View>
 
             {/* Events Heading */}
             <View style={styles.sectionHeaderRow}>
               <Text maxFontSizeMultiplier={1.25} style={styles.sectionTitle}>
                 Events
               </Text>
+              {viewToggleEl}
               {/* Disabled AdMeet features (+ Create Event / + Create Room):
               <View style={styles.hostActionsRow}>
                 <HapticPressable
@@ -361,6 +477,23 @@ export const AdMeetHubView: React.FC<AdMeetHubViewProps> = ({
             </HapticPressable>
           </View>
         }
+        ListFooterComponent={
+          <View>
+            {pastEvents.length > 0 ? (
+              <>
+                <View style={styles.sectionHeaderRow}>
+                  <Text maxFontSizeMultiplier={1.25} style={styles.sectionTitle}>
+                    Past Events
+                  </Text>
+                </View>
+                {pastEvents.map((ev) => (
+                  <PastEventCard key={ev.id} event={ev} onPress={onSelectEvent} />
+                ))}
+              </>
+            ) : null}
+            <PoweredBy />
+          </View>
+        }
         renderItem={({ item, index }) => (
           <EventListingCard
             event={item}
@@ -389,36 +522,58 @@ const createStyles = (t: AppTheme) =>
       color: t.text,
       marginTop: 14,
     },
-    searchRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      paddingHorizontal: 16,
-      gap: 8,
-      marginTop: 2,
-    },
     searchBox: {
-      flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
-      height: 45,
-      borderRadius: 16,
-      paddingHorizontal: 14,
-      gap: 10,
-      backgroundColor: t.scheme === 'dark' ? t.surface : 'rgba(255,255,255,0.78)',
+      minHeight: 46,
+      borderRadius: Radii.pill,
+      backgroundColor: t.surface,
       borderWidth: 1,
-      borderColor: t.scheme === 'dark' ? t.border : 'rgba(255,255,255,0.92)',
-      ...iosShadow(Shadows.card),
+      borderColor: t.border,
+      paddingHorizontal: 16,
+      gap: 10,
+      ...Shadows.card,
     },
     searchInput: {
       flex: 1,
+      fontFamily: SwitzerFonts.regular,
       fontSize: 14,
       color: t.text,
       paddingVertical: 0,
+      includeFontPadding: false,
+    },
+    searchSection: { paddingHorizontal: 16, marginTop: 14 },
+    chipsLayer: { position: 'absolute', top: 0, left: 0, right: 0 },
+    searchBoxFixed: { position: 'absolute', top: 1, left: 16, paddingHorizontal: 14.5, overflow: 'hidden' },
+    catRow: { paddingEnd: 16 + 62, paddingVertical: 4, gap: 8 },
+    catChip: {
+      minHeight: 40,
+      borderRadius: 14,
+      backgroundColor: t.surface,
+      borderWidth: 1,
+      borderColor: t.border,
+      paddingHorizontal: 11,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 7,
+      ...Shadows.card,
+    },
+    catChipSelected: {
+      borderColor: BrandColors.primary,
+      backgroundColor: t.scheme === 'dark' ? t.primaryTint : '#FFF2F2',
+    },
+    catLabel: {
+      fontFamily: SuisseFonts.worksMedium,
+      fontSize: 16,
+      lineHeight: 22,
+      letterSpacing: -0.4,
+      includeFontPadding: false,
+      color: t.text,
     },
     viewToggle: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 45,
+      minHeight: 45,
       padding: 4,
       borderRadius: 14,
       gap: 4,
@@ -427,16 +582,8 @@ const createStyles = (t: AppTheme) =>
       borderColor: t.border,
       ...iosShadow(Shadows.card),
     },
-    toggleIconBtn: {
-      width: 36,
-      height: 36,
-      borderRadius: 10,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    toggleIconActive: {
-      backgroundColor: ADMEET_PALETTE.accentRed,
-    },
+    toggleIconBtn: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+    toggleIconActive: { backgroundColor: ADMEET_PALETTE.accentRed },
     chipsWrap: {
       flexDirection: 'row',
       flexWrap: 'wrap',
@@ -447,7 +594,7 @@ const createStyles = (t: AppTheme) =>
     chipBtn: {
       flexDirection: 'row',
       alignItems: 'center',
-      height: 40,
+      minHeight: 40,
       paddingHorizontal: 12,
       borderRadius: 14,
       gap: 7,
@@ -516,6 +663,45 @@ const createStyles = (t: AppTheme) =>
       paddingHorizontal: 16,
       marginBottom: 12,
     },
+    pastSlot: {
+      paddingHorizontal: 16,
+      marginBottom: 12,
+    },
+    pastInner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      padding: 10,
+    },
+    pastCoverWrap: {
+      width: 84,
+      height: 84,
+      borderRadius: 14,
+      overflow: 'hidden',
+    },
+    pastCover: { width: '100%', height: '100%' },
+    pastCoverDim: {
+      ...StyleSheet.absoluteFill,
+      backgroundColor: 'rgba(0,0,0,0.28)',
+    },
+    pastBody: { flex: 1, gap: 6 },
+    pastTopRow: { flexDirection: 'row', alignItems: 'center' },
+    endedPill: {
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: Radii.pill,
+      backgroundColor: t.scheme === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.06)',
+    },
+    endedText: {
+      fontFamily: SwitzerFonts.semibold,
+      fontSize: 12,
+      color: t.textMuted,
+    },
+    pastAttended: {
+      fontFamily: SwitzerFonts.regular,
+      fontSize: 12,
+      color: t.textMuted,
+    },
     gridSlot: {
       flex: 1,
     },
@@ -571,7 +757,7 @@ const createStyles = (t: AppTheme) =>
       gap: 8,
     },
     registerBtn: {
-      height: 36,
+      minHeight: 36,
       borderRadius: 10,
       backgroundColor: ADMEET_PALETTE.accentRed,
       alignItems: 'center',

@@ -58,11 +58,25 @@ const INITIAL_TRANSACTIONS: WalletTransaction[] = [
     amountLabel: '+50',
   },
   {
+    id: 'tx-d1',
+    kind: 'debit',
+    title: 'Applied to Senior Brand Designer',
+    timestampLabel: 'Sep 16, 2026, 03:40 PM',
+    amountLabel: '-15',
+  },
+  {
     id: 'tx-2',
     kind: 'debit',
     title: 'AdPoints Spend',
     timestampLabel: 'Sep 15, 2026, 10:15 AM',
     amountLabel: '-50',
+  },
+  {
+    id: 'tx-d2',
+    kind: 'debit',
+    title: 'Featured listing boost',
+    timestampLabel: 'Sep 14, 2026, 01:05 PM',
+    amountLabel: '-25',
   },
   {
     id: 'tx-3',
@@ -72,6 +86,13 @@ const INITIAL_TRANSACTIONS: WalletTransaction[] = [
     amountLabel: '+50',
   },
   {
+    id: 'tx-d3',
+    kind: 'debit',
+    title: 'Booked Guru session',
+    timestampLabel: 'Sep 11, 2026, 06:30 PM',
+    amountLabel: '-30',
+  },
+  {
     id: 'tx-4',
     kind: 'debit',
     title: 'AdPoints Spend',
@@ -79,11 +100,25 @@ const INITIAL_TRANSACTIONS: WalletTransaction[] = [
     amountLabel: '-50',
   },
   {
+    id: 'tx-d4',
+    kind: 'debit',
+    title: 'Applied to Social Media Manager',
+    timestampLabel: 'Sep 07, 2026, 11:20 AM',
+    amountLabel: '-12',
+  },
+  {
     id: 'tx-5',
     kind: 'credit',
     title: 'Purchased AdCoins',
     timestampLabel: 'Sep 04, 2026, 11:00 AM',
     amountLabel: '+50',
+  },
+  {
+    id: 'tx-d5',
+    kind: 'debit',
+    title: 'Paid promotion for listing',
+    timestampLabel: 'Sep 02, 2026, 09:10 AM',
+    amountLabel: '-20',
   },
 ];
 
@@ -150,7 +185,11 @@ async function hydrateOnce() {
       levelXp: typeof parsed.levelXp === 'number' ? parsed.levelXp : state.levelXp,
       transactions:
         Array.isArray(parsed.transactions) && parsed.transactions.length > 0
-          ? parsed.transactions
+          ? [
+              ...parsed.transactions,
+              // sample history added after this was first saved
+              ...INITIAL_TRANSACTIONS.filter((t) => !parsed.transactions!.some((p) => p.id === t.id)),
+            ]
           : state.transactions,
     };
     updateAccountProfile({ adCoins: state.adCoins });
@@ -213,6 +252,50 @@ export function redeemAdPointsForCoins(pointsCost: number, coinsEarned: number):
   return true;
 }
 
+/** Current AdCoins balance (the single balance used by every feature that charges coins). */
+export function getAdCoinBalance(): number {
+  return state.adCoins;
+}
+
+/**
+ * Charges AdCoins for an action (applying, booking, promoting...) and records it in Transaction History.
+ * Returns false, changing nothing, when the balance is too low.
+ */
+export function spendAdCoins(amount: number, title: string): boolean {
+  if (amount <= 0) return true;
+  if (state.adCoins < amount) return false;
+  const nextCoins = state.adCoins - amount;
+  const tx: WalletTransaction = {
+    id: `tx-${Date.now()}`,
+    kind: 'debit',
+    title,
+    timestampLabel: 'Just now',
+    amountLabel: `-${amount}`,
+  };
+  state = { ...state, adCoins: nextCoins, transactions: [tx, ...state.transactions] };
+  updateAccountProfile({ adCoins: nextCoins });
+  notify();
+  persist();
+  return true;
+}
+
+/** Adds AdCoins (e.g. a quick top-up) and records it in Transaction History. */
+export function creditAdCoins(amount: number, title: string) {
+  if (amount <= 0) return;
+  const nextCoins = state.adCoins + amount;
+  const tx: WalletTransaction = {
+    id: `tx-${Date.now()}`,
+    kind: 'credit',
+    title,
+    timestampLabel: 'Just now',
+    amountLabel: `+${amount}`,
+  };
+  state = { ...state, adCoins: nextCoins, transactions: [tx, ...state.transactions] };
+  updateAccountProfile({ adCoins: nextCoins });
+  notify();
+  persist();
+}
+
 export function useWalletStore(): WalletStoreState {
   const [snapshot, setSnapshot] = useState<WalletStoreState>(state);
 
@@ -227,3 +310,6 @@ export function useWalletStore(): WalletStoreState {
 
   return snapshot;
 }
+
+// Load the saved wallet at app start, so a spend before the wallet screen is opened can't overwrite it.
+hydrateOnce();

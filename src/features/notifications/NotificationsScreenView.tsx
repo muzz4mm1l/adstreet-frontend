@@ -13,6 +13,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
 import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar';
@@ -115,7 +116,7 @@ const NotificationCard = memo<RowProps>(({ item, index, reduceMotion, onPress })
               </View>
 
               <View style={styles.metaRight}>
-                <Text maxFontSizeMultiplier={1.25} style={styles.timeText} numberOfLines={1}>
+                <Text maxFontSizeMultiplier={1.25} style={styles.timeText} numberOfLines={2}>
                   {item.timeLabel}
                 </Text>
                 {!item.read && <View style={styles.unreadDot} />}
@@ -202,7 +203,7 @@ export const NotificationsScreenView: React.FC<NotificationsScreenViewProps> = (
             maxFontSizeMultiplier={1.3}
             accessibilityRole="header"
             style={styles.pageTitle}
-            numberOfLines={1}>
+            numberOfLines={2}>
             Notifications
           </Text>
 
@@ -281,6 +282,7 @@ export const NotificationsScreenView: React.FC<NotificationsScreenViewProps> = (
           styles.listContent,
           { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
         ]}
+        ListFooterComponent={<PoweredBy />}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         refreshControl={
           <RefreshControl
@@ -334,7 +336,7 @@ const createStyles = (t: AppTheme) =>
       flexShrink: 1,
     },
     markReadBtn: {
-      height: 34,
+      minHeight: 34,
       paddingHorizontal: 14,
       borderRadius: 14,
       borderWidth: 1,

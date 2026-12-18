@@ -87,6 +87,23 @@ export const ADBOOKS_PALETTE = {
   disabledText: '#9CA3AF',
 } as const;
 
+export type CompanyDirectoryFilter =
+  | 'All'
+  | 'Agencies'
+  | 'Digital'
+  | 'Production'
+  | 'Karachi'
+  | 'Lahore';
+
+export const COMPANY_DIRECTORY_FILTERS: CompanyDirectoryFilter[] = [
+  'All',
+  'Agencies',
+  'Digital',
+  'Production',
+  'Karachi',
+  'Lahore',
+];
+
 export const GURU_DIRECTORY_FILTERS: GuruDirectoryFilter[] = [
   'All',
   'AdBazaar',
@@ -528,11 +545,7 @@ export function createGuruBooking(input: {
   paymentMethod: AdBooksPaymentMethod;
   adCoinCost?: number;
 }): AdBooksBooking {
-  const nextBalance =
-    input.paymentMethod === 'adcoins' && input.adCoinCost
-      ? Math.max(0, state.adCoinBalance - input.adCoinCost)
-      : state.adCoinBalance;
-
+  // AdCoins are charged from the shared wallet by the caller (spendAdCoins), not here.
   const created: AdBooksBooking = {
     id: `bk-${Date.now()}`,
     guruId: input.guruId,
@@ -546,7 +559,6 @@ export function createGuruBooking(input: {
 
   state = {
     ...state,
-    adCoinBalance: nextBalance,
     bookings: [created, ...state.bookings],
   };
   notify();

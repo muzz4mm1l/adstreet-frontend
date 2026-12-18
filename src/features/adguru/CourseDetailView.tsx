@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { iosShadow, BrandColors, Radii, Shadows } from '@/constants/theme';
 import { appToast } from '@/lib/toast';
@@ -34,6 +35,7 @@ interface CourseDetailViewProps {
   onOpenMenu: () => void;
   onPressBrand: () => void;
   onOpenSearch?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 /** Figma 252:2565 — Course hero card, Guru badge, Enroll Now CTA, Syllabus & bullet points. */
@@ -45,6 +47,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
   onOpenMenu,
   onPressBrand,
   onOpenSearch,
+  onOpenNotifications,
 }) => {
   const styles = useThemedStyles(createStyles);
   const sticky = useStickyBar(120);
@@ -70,6 +73,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
         onOpenMenu={onOpenMenu}
         onPressBrand={onPressBrand}
         onOpenSearch={onOpenSearch}
+        onOpenNotifications={onOpenNotifications}
         onPressRightPill={onOpenMyCourses}
         rightPillLabel="My Courses"
       />
@@ -146,6 +150,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
             </Text>
           </View>
         )}
+        <PoweredBy />
       </Animated.ScrollView>
     </View>
   );
@@ -162,7 +167,7 @@ const createStyles = (t: AppTheme) =>
       paddingTop: 8,
     },
     heroCard: {
-      height: 170,
+      minHeight: 170,
       borderRadius: Radii.lg,
       overflow: 'hidden',
       backgroundColor: t.surfaceAlt,
@@ -196,7 +201,7 @@ const createStyles = (t: AppTheme) =>
       gap: 12,
     },
     enrollBtn: {
-      height: 36,
+      minHeight: 36,
       paddingHorizontal: 18,
       borderRadius: 10,
       backgroundColor: BrandColors.primary,

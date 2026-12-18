@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, useWindowDimensions, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, {
   useSharedValue,
@@ -222,30 +222,33 @@ export const RadarGraphic: React.FC<RadarGraphicProps> = ({
         <View
           pointerEvents="none"
           style={[styles.absoluteCenter, { width: size, height: size }]}>
-          <Animated.View
-            style={[
-              styles.rippleCircle,
-              { width: size, height: size, borderRadius: size / 2 },
-              ringColor ? { borderColor: ringColor } : null,
-              wave0Style,
-            ]}
-          />
-          <Animated.View
-            style={[
-              styles.rippleCircle,
-              { width: size, height: size, borderRadius: size / 2 },
-              ringColor ? { borderColor: ringColor } : null,
-              wave1Style,
-            ]}
-          />
-          <Animated.View
-            style={[
-              styles.rippleCircle,
-              { width: size, height: size, borderRadius: size / 2 },
-              ringColor ? { borderColor: ringColor } : null,
-              wave2Style,
-            ]}
-          />
+          {[wave0Style, wave1Style, wave2Style].map((waveStyle, i) =>
+            Platform.OS === "ios" ? (
+              // iOS: a pre-drawn ring bitmap. Only scale/opacity change, so no border is redrawn per frame.
+              <Animated.View
+                key={i}
+                style={[styles.rippleImageWrap, { width: size, height: size }, waveStyle]}>
+                <Image
+                  source={require("@/assets/images/radar-ring.png")}
+                  style={{ width: size, height: size }}
+                  tintColor={ringColor ?? "rgba(255, 255, 255, 0.85)"}
+                  contentFit="fill"
+                  transition={0}
+                  cachePolicy="memory-disk"
+                />
+              </Animated.View>
+            ) : (
+              <Animated.View
+                key={i}
+                style={[
+                  styles.rippleCircle,
+                  { width: size, height: size, borderRadius: size / 2 },
+                  ringColor ? { borderColor: ringColor } : null,
+                  waveStyle,
+                ]}
+              />
+            )
+          )}
         </View>
       )}
 
@@ -262,7 +265,12 @@ export const RadarGraphic: React.FC<RadarGraphicProps> = ({
       />
 
       {/* 5. Center 3D Ruby Diamond Emblem Image (Exact asset matched to Splash Screen) */}
-      <Animated.View style={[styles.emblemContainer, emblemStyle]}>
+      <Animated.View
+        shouldRasterizeIOS
+        style={[
+          styles.emblemContainer,
+          emblemStyle,
+        ]}>
         <Image
           source={require('@/assets/images/splash-logo-clean.png')}
           style={{ width: emblemSize, height: emblemSize }}
@@ -304,6 +312,9 @@ const styles = StyleSheet.create({
     borderWidth: 1.0,
     borderColor: 'rgba(255, 255, 255, 0.85)',
     backgroundColor: 'transparent',
+  },
+  rippleImageWrap: {
+    position: 'absolute',
   },
   ambientGlow: {
     position: 'absolute',

@@ -78,7 +78,7 @@ export const EventLocationMeta: React.FC<{ city: string }> = ({ city }) => {
   return (
     <View style={styles.locRow}>
       <Ionicons name="location-sharp" size={12} color={BrandColors.primary} />
-      <Text maxFontSizeMultiplier={1.2} style={styles.locText} numberOfLines={1}>
+      <Text maxFontSizeMultiplier={1.2} style={styles.locText} numberOfLines={2}>
         {city}
       </Text>
     </View>
@@ -102,7 +102,7 @@ export const SpeakerMiniTile: React.FC<{ speaker: AdMeetSpeaker }> = ({ speaker 
         <Text maxFontSizeMultiplier={1.15} style={styles.speakerName} numberOfLines={2}>
           {speaker.name}
         </Text>
-        <Text maxFontSizeMultiplier={1.15} style={styles.speakerRole} numberOfLines={1}>
+        <Text maxFontSizeMultiplier={1.15} style={styles.speakerRole} numberOfLines={2}>
           {speaker.role}
         </Text>
       </View>

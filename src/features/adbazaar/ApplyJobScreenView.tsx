@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import { Text, TextInput } from '@/components/ui/AppText';
@@ -19,12 +18,15 @@ import { StickyTopBar, useStickyBar } from '@/components/navigation/StickyTopBar
 import { ScreenStatusBar } from '@/components/navigation/ScreenStatusBar';
 import { SwipeBackContainer, SwipeBackHandle } from '@/components/navigation/SwipeBackContainer';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { CenterModal } from '@/components/ui/CenterModal';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { HomeTopBar } from '@/features/home/HomeTopBar';
 import { AppTheme } from '@/theme/colors';
 import { useAppTheme, useThemedStyles } from '@/theme/useAppTheme';
 import { JobListing } from './PopularJobs';
+import { appToast } from '@/lib/toast';
+import { getAdCoinBalance, spendAdCoins } from '@/features/wallet/walletData';
 import { SuisseFonts, SwitzerFonts } from '@/constants/typography';
 
 const ACCENT = '#EC2029';
@@ -151,6 +153,14 @@ export const ApplyJobScreenView: React.FC<Props> = ({
   const canSubmit = proposal.trim().length > 0 && budget.trim().length > 0;
   const submit = () => {
     if (!canSubmit || submitted) return;
+    if (!spendAdCoins(ADCOIN_COST, `Proposal for ${job.title}`)) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+      appToast.warning(
+        'Insufficient AdCoins',
+        `You need ${ADCOIN_COST - getAdCoinBalance()} more AdCoins to send this proposal. Top up from My Wallet.`,
+      );
+      return;
+    }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     setSubmitted(true);
     playSound('success');
@@ -334,6 +344,7 @@ export const ApplyJobScreenView: React.FC<Props> = ({
                 </View>
               ) : null}
             </Animated.View>
+            <PoweredBy />
           </Animated.ScrollView>
         </KeyboardAvoidingView>
         <StickyTopBar logo="adbazaar" sticky={sticky} title="Submit Proposal" onBack={handleHeaderBack} />
@@ -343,17 +354,17 @@ export const ApplyJobScreenView: React.FC<Props> = ({
         <CenterModal visible={ratingOpen} onClose={() => setRatingOpen(false)}>
           <View style={styles.dialogHeader}>
             <Text style={styles.dialogTitle}>Ratings to this ad</Text>
-            <TouchableOpacity
+            <HapticPressable
               onPress={() => setRatingOpen(false)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               accessibilityRole="button"
               accessibilityLabel="Close">
               <Ionicons name="close" size={22} color={theme.textMuted} />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
           <View style={styles.starsRow} accessibilityRole="adjustable" accessibilityLabel={`${stars} of 5 stars`}>
             {[1, 2, 3, 4, 5].map((n) => (
-              <TouchableOpacity
+              <HapticPressable
                 key={n}
                 onPress={() => {
                   Haptics.selectionAsync().catch(() => {});
@@ -363,20 +374,20 @@ export const ApplyJobScreenView: React.FC<Props> = ({
                 accessibilityRole="button"
                 accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`}>
                 <Ionicons name={n <= stars ? 'star' : 'star-outline'} size={34} color={ACCENT} />
-              </TouchableOpacity>
+              </HapticPressable>
             ))}
           </View>
           <View style={styles.photoRow}>
             {ratingPhotos.map((uri) => (
               <View key={uri} style={styles.photoWrap}>
                 <Image source={{ uri }} style={styles.photo} contentFit="cover" />
-                <TouchableOpacity
+                <HapticPressable
                   onPress={() => setRatingPhotos((p) => p.filter((u) => u !== uri))}
                   style={styles.photoRemove}
                   accessibilityRole="button"
                   accessibilityLabel="Remove photo">
                   <Ionicons name="close" size={12} color="#FFFFFF" />
-                </TouchableOpacity>
+                </HapticPressable>
               </View>
             ))}
             <View style={styles.flex} />
@@ -426,13 +437,13 @@ export const ApplyJobScreenView: React.FC<Props> = ({
         <CenterModal visible={disputeOpen} onClose={() => setDisputeOpen(false)}>
           <View style={styles.dialogHeader}>
             <Text style={[styles.dialogTitle, styles.centered]}>Ad Dispute</Text>
-            <TouchableOpacity
+            <HapticPressable
               onPress={() => setDisputeOpen(false)}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               accessibilityRole="button"
               accessibilityLabel="Close">
               <Ionicons name="close" size={22} color={theme.textMuted} />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
           <View style={styles.disputeCard}>
             <LinearGradient colors={['#F0545B', '#B3161D']} style={styles.shield}>
@@ -576,7 +587,7 @@ const createStyles = (t: AppTheme) => {
     optionText: { fontSize: 14, color: ink },
     optionTextActive: { color: ACCENT, fontFamily: SwitzerFonts.semibold },
     browseBtn: {
-      height: 34,
+      minHeight: 34,
       borderRadius: 17,
       marginRight: -10,
       paddingHorizontal: 20,
@@ -599,7 +610,7 @@ const createStyles = (t: AppTheme) => {
     },
     coin: { width: 18, height: 18 },
     submitBtn: {
-      height: 50,
+      minHeight: 50,
       borderRadius: 14,
       backgroundColor: ACCENT,
       alignItems: 'center',

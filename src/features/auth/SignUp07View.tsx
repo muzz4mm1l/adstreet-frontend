@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Platform, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import { Text } from '@/components/ui/AppText';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, Radii, Shadows, SurfaceColors } from '@/constants/theme';
@@ -32,7 +32,7 @@ export const SignUp07View: React.FC<SignUp07ViewProps> = ({
 
       {/* Portfolio Box (Empty State) */}
       <View style={styles.portfolioBox}>
-        <Text style={styles.emptyText} numberOfLines={1}>
+        <Text style={styles.emptyText} numberOfLines={2}>
           No portfolio uploaded yet
         </Text>
 
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   },
   portfolioBox: {
     width: '100%',
-    height: 56,
+    minHeight: 56,
     borderRadius: Radii.pill,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     marginEnd: 10,
   },
   uploadPortfolioBtn: {
-    height: 42,
+    minHeight: 42,
     paddingHorizontal: 16,
     backgroundColor: BrandColors.primary,
     borderRadius: Radii.pill,
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     fontFamily: SwitzerFonts.semibold,
   },
   continueButton: {
-    height: 52,
+    minHeight: 52,
     backgroundColor: BrandColors.primary,
     borderRadius: Radii.pill,
     alignItems: 'center',

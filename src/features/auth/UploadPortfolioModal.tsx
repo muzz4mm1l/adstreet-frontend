@@ -3,7 +3,6 @@ import {
   View,
   StyleSheet,
   Platform,
-  TouchableOpacity,
   Modal,
   KeyboardAvoidingView,
 } from 'react-native';
@@ -106,9 +105,8 @@ export const UploadPortfolioModal: React.FC<UploadPortfolioModalProps> = ({
           entering={FadeIn.duration(200)}
           exiting={FadeOut.duration(180)}
           style={styles.backdrop}>
-          <TouchableOpacity
+          <HapticPressable
             style={StyleSheet.absoluteFill}
-            activeOpacity={1}
             onPress={handleClose}
           />
         </Animated.View>
@@ -122,7 +120,7 @@ export const UploadPortfolioModal: React.FC<UploadPortfolioModalProps> = ({
           <View style={styles.headerRow}>
             <View style={styles.headerSpacer} />
             <Text style={styles.headerTitle}>Upload</Text>
-            <TouchableOpacity
+            <HapticPressable
               onPress={handleClose}
               hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               style={styles.closeButton}>
@@ -131,7 +129,7 @@ export const UploadPortfolioModal: React.FC<UploadPortfolioModalProps> = ({
                 size={22}
                 color={SurfaceColors.textSecondary}
               />
-            </TouchableOpacity>
+            </HapticPressable>
           </View>
 
           {/* Media Attachments Strip */}
@@ -144,12 +142,12 @@ export const UploadPortfolioModal: React.FC<UploadPortfolioModalProps> = ({
                   contentFit="cover"
                   transition={150}
                 />
-                <TouchableOpacity
+                <HapticPressable
                   onPress={() => handleRemoveAttachment(item.id)}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   style={styles.removeBadge}>
                   <Ionicons name="close" size={11} color="#666666" />
-                </TouchableOpacity>
+                </HapticPressable>
               </View>
             ))}
 
@@ -288,7 +286,7 @@ const styles = StyleSheet.create({
   },
   captionWrapper: {
     width: '100%',
-    height: 48,
+    minHeight: 48,
     borderRadius: Radii.pill,
     borderWidth: 1,
     borderColor: 'rgba(0, 0, 0, 0.08)',
@@ -303,7 +301,7 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   uploadButton: {
-    height: 48,
+    minHeight: 48,
     backgroundColor: BrandColors.primary,
     borderRadius: Radii.pill,
     alignItems: 'center',

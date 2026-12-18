@@ -12,6 +12,7 @@ import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FLOATING_BAR_CLEARANCE } from '@/components/navigation/FloatingTabBarOverlay';
+import { PoweredBy } from '@/components/ui/PoweredBy';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { HapticPressable } from '@/components/ui/HapticPressable';
 import { BrandColors, Radii, Shadows, iosShadow } from '@/constants/theme';
@@ -76,15 +77,6 @@ export const PaymentMethodsView: React.FC<SubViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <AccountProfileHeader
-        rightAction="edit"
-        onBack={onBack}
-        onOpenMenu={onOpenMenu}
-        onOpenSearch={onOpenSearch}
-        onOpenNotifications={onOpenNotifications}
-        onPressEdit={onEditProfile}
-      />
-
       <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         ref={sticky.scrollRef}
         onScroll={sticky.onScroll}
@@ -94,6 +86,18 @@ export const PaymentMethodsView: React.FC<SubViewProps> = ({
           styles.scrollContent,
           { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
         ]}>
+        {/* Header scrolls away with the page; the slim sticky bar takes over */}
+        <View style={styles.headerBleed}>
+          <AccountProfileHeader
+          rightAction="edit"
+          onBack={onBack}
+          onOpenMenu={onOpenMenu}
+          onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
+          onPressEdit={onEditProfile}
+          />
+        </View>
+
         <View style={styles.headerRow}>
           <Text style={styles.sectionTitle}>Payment Methods</Text>
           <HapticPressable
@@ -152,6 +156,7 @@ export const PaymentMethodsView: React.FC<SubViewProps> = ({
             </View>
           )}
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
       <StickyTopBar sticky={sticky} title="Payment Methods" logo="adstreet" onBack={onBack} />
 
@@ -221,15 +226,6 @@ export const SecuritySettingsView: React.FC<SubViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <AccountProfileHeader
-        rightAction="edit"
-        onBack={onBack}
-        onOpenMenu={onOpenMenu}
-        onOpenSearch={onOpenSearch}
-        onOpenNotifications={onOpenNotifications}
-        onPressEdit={onEditProfile}
-      />
-
       <Animated.ScrollView keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled"
         ref={sticky.scrollRef}
         onScroll={sticky.onScroll}
@@ -239,6 +235,18 @@ export const SecuritySettingsView: React.FC<SubViewProps> = ({
           styles.scrollContent,
           { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
         ]}>
+        {/* Header scrolls away with the page; the slim sticky bar takes over */}
+        <View style={styles.headerBleed}>
+          <AccountProfileHeader
+          rightAction="edit"
+          onBack={onBack}
+          onOpenMenu={onOpenMenu}
+          onOpenSearch={onOpenSearch}
+          onOpenNotifications={onOpenNotifications}
+          onPressEdit={onEditProfile}
+          />
+        </View>
+
         <Text style={styles.sectionTitle}>Security</Text>
 
         <View style={styles.list}>
@@ -306,6 +314,7 @@ export const SecuritySettingsView: React.FC<SubViewProps> = ({
             </View>
           </View>
         </View>
+        <PoweredBy />
       </Animated.ScrollView>
       <StickyTopBar sticky={sticky} title="Security" logo="adstreet" onBack={onBack} />
     </View>
@@ -356,15 +365,6 @@ export const HelpSupportView: React.FC<SubViewProps> = ({
 
   return (
     <View style={styles.root}>
-      <AccountProfileHeader
-        rightAction="edit"
-        onBack={onBack}
-        onOpenMenu={onOpenMenu}
-        onOpenSearch={onOpenSearch}
-        onOpenNotifications={onOpenNotifications}
-        onPressEdit={onEditProfile}
-      />
-
       <KeyboardAvoidingView
         style={styles.flexOne}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -378,6 +378,18 @@ export const HelpSupportView: React.FC<SubViewProps> = ({
             styles.scrollContent,
             { paddingBottom: insets.bottom + FLOATING_BAR_CLEARANCE },
           ]}>
+          {/* Header scrolls away with the page; the slim sticky bar takes over */}
+          <View style={styles.headerBleed}>
+            <AccountProfileHeader
+            rightAction="edit"
+            onBack={onBack}
+            onOpenMenu={onOpenMenu}
+            onOpenSearch={onOpenSearch}
+            onOpenNotifications={onOpenNotifications}
+            onPressEdit={onEditProfile}
+            />
+          </View>
+
           <Text style={styles.sectionTitle}>Help & Support</Text>
 
           <View style={styles.list}>
@@ -436,6 +448,7 @@ export const HelpSupportView: React.FC<SubViewProps> = ({
               </HapticPressable>
             </View>
           </View>
+          <PoweredBy />
         </Animated.ScrollView>
       </KeyboardAvoidingView>
       <StickyTopBar sticky={sticky} title="Help & Support" logo="adstreet" onBack={onBack} />
@@ -450,6 +463,8 @@ const createStyles = (t: AppTheme) =>
       backgroundColor: t.scheme === 'dark' ? t.canvas : '#F9F2F2',
     },
     flexOne: { flex: 1 },
+    // cancels scrollContent's padding so the header spans the full width at the very top
+    headerBleed: { marginHorizontal: -16, marginTop: -18, marginBottom: 18 },
     scrollContent: {
       paddingHorizontal: 16,
       paddingTop: 18,
@@ -469,7 +484,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 14,
     },
     addBtn: {
-      height: 30,
+      minHeight: 30,
       paddingHorizontal: 12,
       borderRadius: 10,
       backgroundColor: BrandColors.primary,
@@ -567,7 +582,7 @@ const createStyles = (t: AppTheme) =>
       fontFamily: SwitzerFonts.semibold,
     },
     sheetInput: {
-      height: 46,
+      minHeight: 46,
       borderRadius: 12,
       borderWidth: 1,
       borderColor: t.border,
@@ -583,7 +598,7 @@ const createStyles = (t: AppTheme) =>
       marginBottom: 10,
     },
     primaryCta: {
-      height: 50,
+      minHeight: 50,
       borderRadius: 14,
       backgroundColor: BrandColors.primary,
       alignItems: 'center',
